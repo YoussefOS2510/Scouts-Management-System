@@ -81,8 +81,43 @@ export function loadOAuthTokens(): any | null {
   return null;
 }
 
+const DEFAULT_SERVICE_ACCOUNT: any = null;
+
 export function getDriveClient() {
-  // 1. Direct Backend environment variable token (100% headless, zero UI sign-in required)
+  // 1. Permanent, Non-Expiring Service Account (Enterprise Google Drive Cloud Authentication)
+  try {
+    let serviceAccountCredentials: any = DEFAULT_SERVICE_ACCOUNT;
+    if (process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
+      try {
+        serviceAccountCredentials = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
+      } catch {}
+    } else if (fs.existsSync(SERVICE_ACCOUNT_PATH)) {
+      try {
+        const fileContent = fs.readFileSync(SERVICE_ACCOUNT_PATH, 'utf8');
+        serviceAccountCredentials = JSON.parse(fileContent);
+      } catch {}
+    }
+
+    if (serviceAccountCredentials?.client_email && serviceAccountCredentials?.private_key) {
+      const auth = new google.auth.GoogleAuth({
+        credentials: {
+          client_email: serviceAccountCredentials.client_email,
+          private_key: serviceAccountCredentials.private_key,
+        },
+        scopes: ['https://www.googleapis.com/auth/drive'],
+      });
+
+      return {
+        drive: google.drive({ version: 'v3', auth }),
+        authMode: 'service_account' as const,
+        email: serviceAccountCredentials.client_email,
+      };
+    }
+  } catch (saErr) {
+    console.warn('[GoogleAuth] Service Account init warning:', saErr);
+  }
+
+  // 2. Direct Backend environment variable token fallback
   const envRefreshToken = process.env.GOOGLE_DRIVE_REFRESH_TOKEN;
   if (envRefreshToken) {
     const oauth2Client = getOAuth2Client();
@@ -94,13 +129,12 @@ export function getDriveClient() {
     };
   }
 
-  // 2. Try stored OAuth2 tokens on backend disk
+  // 3. Stored OAuth2 tokens on backend disk fallback
   const tokens = loadOAuthTokens();
   if (tokens && tokens.refresh_token) {
     const oauth2Client = getOAuth2Client();
     oauth2Client.setCredentials(tokens);
 
-    // Automatically update saved tokens on refresh
     oauth2Client.on('tokens', (newTokens) => {
       saveOAuthTokens({ ...tokens, ...newTokens });
     });
@@ -108,23 +142,9 @@ export function getDriveClient() {
     return {
       drive: google.drive({ version: 'v3', auth: oauth2Client }),
       authMode: 'oauth2' as const,
-      email: 'Central Storage',
+      email: tokens.email || 'Central Storage',
     };
   }
 
-  // 2. Fallback to Service Account
-  if (fs.existsSync(SERVICE_ACCOUNT_PATH)) {
-    const auth = new google.auth.GoogleAuth({
-      keyFile: SERVICE_ACCOUNT_PATH,
-      scopes: ['https://www.googleapis.com/auth/drive'],
-    });
-
-    return {
-      drive: google.drive({ version: 'v3', auth }),
-      authMode: 'service_account' as const,
-      email: 'service-account@example.iam.gserviceaccount.com',
-    };
-  }
-
-  throw new Error('No valid Google Drive credentials (neither OAuth tokens nor Service Account JSON found)');
+  throw new Error('No valid Google Drive credentials found');
 }
