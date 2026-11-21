@@ -235,6 +235,9 @@ function AttendancePageContent() {
   const [records, setRecords] = useState<Record<string, { status?: AttendanceStatus; notes: string }>>({});
   const [saveNotification, setSaveNotification] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveSeqRef = useRef<number>(0);
 
   // Modal States
   const [isNewEventModalOpen, setIsNewEventModalOpen] = useState<boolean>(false);
@@ -405,6 +408,21 @@ function AttendancePageContent() {
     return events.find((e) => e.id === selectedSessionId) || null;
   }, [events, selectedSessionId]);
 
+  // Clear pending auto-save timer when switching session/unit or unmounting
+  useEffect(() => {
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    setAutoSaveStatus('idle');
+    return () => {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+    };
+  }, [selectedSessionId, selectedUnitId]);
+
   // Auto-open Tamam AI scanner if navigated with ?scanTamam=1
   useEffect(() => {
     if (queryScanTamam === '1' && activeEvent && canTakeAttendance && !didAutoOpenScanRef.current) {
@@ -444,8 +462,8 @@ function AttendancePageContent() {
     // 2. Status filter
     if (statusFilter !== 'all') {
       result = result.filter((m) => {
-        const st = records[m.id]?.status;
-        if (statusFilter === 'unselected') return !st;
+        const st = records[m.id]?.status || 'absent';
+        if (statusFilter === 'unselected') return false;
         if (statusFilter === 'present') return st === 'present';
         if (statusFilter === 'absent') return st === 'absent';
         if (statusFilter === 'excused_late') return st === 'excused' || st === 'late';
@@ -506,42 +524,45 @@ function AttendancePageContent() {
       }
     } catch {}
     setRecords(updated);
+    scheduleAutoSave(updated, 200);
   };
 
-  // Reset to no selection
+  // Reset all scouts to absent
   const handleClearAll = () => {
     if (!canTakeAttendance || !selectedSessionId) return;
+    const resetRecords: Record<string, { status?: AttendanceStatus; notes: string }> = {};
+    activeMembers.forEach((m) => {
+      resetRecords[m.id] = { status: 'absent', notes: '' };
+    });
     try {
       if (typeof window !== 'undefined' && selectedSessionId) {
-        localStorage.removeItem(`scouts_att_draft_${selectedSessionId}`);
+        localStorage.setItem(`scouts_att_draft_${selectedSessionId}`, JSON.stringify(resetRecords));
       }
     } catch {}
-    setRecords({});
+    setRecords(resetRecords);
+    scheduleAutoSave(resetRecords, 200);
   };
 
-  // Toggle status
+  // Toggle status (defaulting any unselected/deselected scout to absent)
   const handleStatusChange = (memberId: string, status: AttendanceStatus) => {
     if (!canTakeAttendance || !selectedSessionId) return;
     setRecords((prev) => {
-      const isCurrentlySelected = prev[memberId]?.status === status;
-      let nextState: Record<string, { status?: AttendanceStatus; notes: string }>;
-      if (isCurrentlySelected) {
-        nextState = { ...prev };
-        delete nextState[memberId];
-      } else {
-        nextState = {
-          ...prev,
-          [memberId]: {
-            status,
-            notes: prev[memberId]?.notes || '',
-          },
-        };
-      }
+      const currentStatus = prev[memberId]?.status || 'absent';
+      const nextStatus: AttendanceStatus =
+        currentStatus === status && status !== 'absent' ? 'absent' : status;
+      const nextState: Record<string, { status?: AttendanceStatus; notes: string }> = {
+        ...prev,
+        [memberId]: {
+          status: nextStatus,
+          notes: prev[memberId]?.notes || '',
+        },
+      };
       try {
         if (typeof window !== 'undefined' && selectedSessionId) {
           localStorage.setItem(`scouts_att_draft_${selectedSessionId}`, JSON.stringify(nextState));
         }
       } catch {}
+      scheduleAutoSave(nextState, 400);
       return nextState;
     });
   };
@@ -553,7 +574,7 @@ function AttendancePageContent() {
       const nextState = {
         ...prev,
         [memberId]: {
-          status: prev[memberId]?.status,
+          status: prev[memberId]?.status || 'absent',
           notes,
         },
       };
@@ -562,6 +583,7 @@ function AttendancePageContent() {
           localStorage.setItem(`scouts_att_draft_${selectedSessionId}`, JSON.stringify(nextState));
         }
       } catch {}
+      scheduleAutoSave(nextState, 700);
       return nextState;
     });
   };
@@ -764,11 +786,12 @@ function AttendancePageContent() {
     } catch {}
 
     setRecords(updated);
+    scheduleAutoSave(updated, 200);
     setIsScanModalOpen(false);
     setSaveNotification(
       language === 'ar'
-        ? `تم رصد حضور ${appliedCount} كشاف تلقائياً من صور التمام! يمكنك المراجعة والتعديل يدوياً ثم الضغط على "حفظ حضور الفعالية".`
-        : `Populated attendance for ${appliedCount} scouts from Tamam photos! Review or edit manually, then click Save.`
+        ? `تم رصد وحفظ حضور ${appliedCount} كشاف تلقائياً من صور التمام! يمكنك المراجعة أو التعديل في أي وقت.`
+        : `Populated and auto-saving attendance for ${appliedCount} scouts from Tamam photos!`
     );
     setTimeout(() => setSaveNotification(null), 7000);
   };
@@ -942,29 +965,51 @@ function AttendancePageContent() {
     }
   };
 
-  // Save Attendance for active event
-  const handleSaveAttendance = () => {
+  // Persist attendance snapshot to PostgreSQL (used by both auto-save & manual save)
+  const persistAttendance = (
+    recordsSnapshot: Record<string, { status?: AttendanceStatus; notes: string }>,
+    sessionSnapshot: {
+      sessionId: string;
+      unitId: number;
+      sessionDate: string;
+      sessionTitle: string;
+    },
+    options: { showBanner?: boolean } = {}
+  ) => {
     if (!canTakeAttendance) return;
-    if (!selectedSessionId || !activeEvent) {
-      alert(language === 'ar' ? 'يرجى تحديد أو إنشاء فعالية أولاً' : 'Please set an event first');
-      return;
-    }
-
+    const reqSeq = ++saveSeqRef.current;
     setIsSaving(true);
-    const payloadRecords = Object.entries(records).map(([mId, rec]) => ({
-      memberId: mId,
-      status: rec.status,
-      notes: rec.notes,
-    }));
+    setAutoSaveStatus('saving');
+
+    const unitMembers = members.filter((m) => m.unit_id === sessionSnapshot.unitId);
+    const seenIds = new Set<string>();
+    const payloadRecords = unitMembers.map((m) => {
+      seenIds.add(m.id);
+      return {
+        memberId: m.id,
+        status: recordsSnapshot[m.id]?.status || 'absent',
+        notes: recordsSnapshot[m.id]?.notes || '',
+      };
+    });
+
+    Object.entries(recordsSnapshot).forEach(([mId, rec]) => {
+      if (!seenIds.has(mId)) {
+        payloadRecords.push({
+          memberId: mId,
+          status: rec.status || 'absent',
+          notes: rec.notes || '',
+        });
+      }
+    });
 
     fetch('/api/attendance', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        sessionId: selectedSessionId,
-        unitId: selectedUnitId,
-        sessionDate: activeEvent.session_date,
-        sessionTitle: activeEvent.session_title,
+        sessionId: sessionSnapshot.sessionId,
+        unitId: sessionSnapshot.unitId,
+        sessionDate: sessionSnapshot.sessionDate,
+        sessionTitle: sessionSnapshot.sessionTitle,
         recordedBy: currentUser?.id,
         records: payloadRecords,
       }),
@@ -972,66 +1017,136 @@ function AttendancePageContent() {
       .then((r) => r.json())
       .then((data) => {
         if (data.success) {
-          // Clear draft from localStorage since committed
           try {
-            if (typeof window !== 'undefined' && selectedSessionId) {
-              localStorage.removeItem(`scouts_att_draft_${selectedSessionId}`);
+            if (typeof window !== 'undefined') {
+              localStorage.removeItem(`scouts_att_draft_${sessionSnapshot.sessionId}`);
+              window.history.replaceState(
+                null,
+                '',
+                `/attendance?sessionId=${sessionSnapshot.sessionId}&unitId=${sessionSnapshot.unitId}`
+              );
             }
           } catch {}
 
-          // Ensure URL reflects active event session
-          if (typeof window !== 'undefined' && selectedSessionId) {
-            window.history.replaceState(null, '', `/attendance?sessionId=${selectedSessionId}&unitId=${selectedUnitId}`);
+          if (reqSeq === saveSeqRef.current) {
+            setAutoSaveStatus('saved');
           }
 
-          setSaveNotification(
-            language === 'ar'
-              ? `تم حفظ كشف حضور فعالية "${activeEvent.session_title}" بنجاح!`
-              : `Attendance for "${activeEvent.session_title}" saved successfully!`
-          );
-          setTimeout(() => setSaveNotification(null), 4500);
+          if (options.showBanner) {
+            setSaveNotification(
+              language === 'ar'
+                ? `تم حفظ كشف حضور فعالية "${sessionSnapshot.sessionTitle}" بنجاح!`
+                : `Attendance for "${sessionSnapshot.sessionTitle}" saved successfully!`
+            );
+            setTimeout(() => setSaveNotification(null), 4500);
+          }
 
-          // Update event in local list
+          const counts = data.counts || {
+            total_records: payloadRecords.length,
+            present_count: payloadRecords.filter((r) => r.status === 'present').length,
+            absent_count: payloadRecords.filter((r) => r.status === 'absent').length,
+            excused_count: payloadRecords.filter((r) => r.status === 'excused').length,
+            late_count: payloadRecords.filter((r) => r.status === 'late').length,
+          };
+
           setEvents((prev) =>
             prev.map((e) =>
-              e.id === selectedSessionId
+              e.id === sessionSnapshot.sessionId
                 ? {
                     ...e,
-                    total_records: payloadRecords.length,
-                    present_count: payloadRecords.filter((r) => r.status === 'present').length,
-                    absent_count: payloadRecords.filter((r) => r.status === 'absent').length,
-                    excused_count: payloadRecords.filter((r) => r.status === 'excused').length,
-                    late_count: payloadRecords.filter((r) => r.status === 'late').length,
+                    total_records: counts.total_records,
+                    present_count: counts.present_count,
+                    absent_count: counts.absent_count,
+                    excused_count: counts.excused_count,
+                    late_count: counts.late_count,
                   }
                 : e
             )
           );
         } else {
-          alert(data.error || 'Failed to save attendance');
+          if (reqSeq === saveSeqRef.current) {
+            setAutoSaveStatus('error');
+          }
+          if (options.showBanner) {
+            alert(data.error || 'Failed to save attendance');
+          }
         }
       })
       .catch((err) => {
         console.error('Save attendance error:', err);
-        alert('Database connection error while saving attendance');
+        if (reqSeq === saveSeqRef.current) {
+          setAutoSaveStatus('error');
+        }
+        if (options.showBanner) {
+          alert('Database connection error while saving attendance');
+        }
       })
-      .finally(() => setIsSaving(false));
+      .finally(() => {
+        if (reqSeq === saveSeqRef.current) {
+          setIsSaving(false);
+        }
+      });
   };
 
-  // Aggregate stats for currently marked roster
+  // Debounced auto-save scheduler
+  const scheduleAutoSave = (
+    nextRecords: Record<string, { status?: AttendanceStatus; notes: string }>,
+    delayMs = 450
+  ) => {
+    if (!canTakeAttendance || !selectedSessionId || !activeEvent) return;
+    const snapshot = {
+      sessionId: selectedSessionId,
+      unitId: selectedUnitId,
+      sessionDate: activeEvent.session_date,
+      sessionTitle: activeEvent.session_title,
+    };
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
+    setAutoSaveStatus('saving');
+    autoSaveTimerRef.current = setTimeout(() => {
+      autoSaveTimerRef.current = null;
+      persistAttendance(nextRecords, snapshot, { showBanner: false });
+    }, delayMs);
+  };
+
+  // Manual Save (flushes any pending auto-save immediately)
+  const handleSaveAttendance = () => {
+    if (!canTakeAttendance) return;
+    if (!selectedSessionId || !activeEvent) {
+      alert(language === 'ar' ? 'يرجى تحديد أو إنشاء فعالية أولاً' : 'Please set an event first');
+      return;
+    }
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    persistAttendance(
+      records,
+      {
+        sessionId: selectedSessionId,
+        unitId: selectedUnitId,
+        sessionDate: activeEvent.session_date,
+        sessionTitle: activeEvent.session_title,
+      },
+      { showBanner: true }
+    );
+  };
+
+  // Aggregate stats for currently marked roster (unmarked scouts default to absent)
   const stats = useMemo(() => {
     let present = 0;
     let absent = 0;
     let excused = 0;
     let late = 0;
-    let unselected = 0;
+    const unselected = 0;
 
     activeMembers.forEach((m) => {
-      const st = records[m.id]?.status;
+      const st = records[m.id]?.status || 'absent';
       if (st === 'present') present++;
-      else if (st === 'absent') absent++;
       else if (st === 'excused') excused++;
       else if (st === 'late') late++;
-      else unselected++;
+      else absent++;
     });
 
     const total = activeMembers.length;
@@ -1342,10 +1457,35 @@ function AttendancePageContent() {
                 <button
                   onClick={handleSaveAttendance}
                   disabled={isSaving}
-                  className="flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer bg-sky-600 hover:bg-sky-500 text-white shadow-xs"
+                  className={`flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs ${
+                    autoSaveStatus === 'error'
+                      ? 'bg-rose-600 hover:bg-rose-500 text-white'
+                      : autoSaveStatus === 'saved'
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                      : 'bg-sky-600 hover:bg-sky-500 text-white'
+                  }`}
                 >
-                  {isSaving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                  <span>{t('save_event_attendance')}</span>
+                  {isSaving || autoSaveStatus === 'saving' ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span>{language === 'ar' ? 'جاري الحفظ التلقائي...' : 'Auto-saving...'}</span>
+                    </>
+                  ) : autoSaveStatus === 'saved' ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span>{language === 'ar' ? 'تم الحفظ تلقائياً' : 'Auto-saved'}</span>
+                    </>
+                  ) : autoSaveStatus === 'error' ? (
+                    <>
+                      <AlertCircle className="w-4 h-4" />
+                      <span>{language === 'ar' ? 'فشل الحفظ - إعادة المحاولة' : 'Save failed - Retry'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      <span>{language === 'ar' ? 'حفظ تلقائي مفعّل' : 'Auto-save Active'}</span>
+                    </>
+                  )}
                 </button>
               ) : null}
             </div>
@@ -1605,18 +1745,20 @@ function AttendancePageContent() {
                   {language === 'ar' ? `الكل (${activeMembers.length})` : `All (${activeMembers.length})`}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('unselected')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
-                    statusFilter === 'unselected'
-                      ? 'bg-sky-600 text-white font-semibold shadow-2xs'
-                      : 'bg-neutral-100 dark:bg-[#1E293B] text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700'
-                  }`}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
-                  <span>{language === 'ar' ? `لم يُرصد (${stats.unselected})` : `Pending (${stats.unselected})`}</span>
-                </button>
+                {stats.unselected > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter('unselected')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                      statusFilter === 'unselected'
+                        ? 'bg-sky-600 text-white font-semibold shadow-2xs'
+                        : 'bg-neutral-100 dark:bg-[#1E293B] text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                    }`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                    <span>{language === 'ar' ? `لم يُرصد (${stats.unselected})` : `Pending (${stats.unselected})`}</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -1720,7 +1862,7 @@ function AttendancePageContent() {
                     <div className="divide-y divide-neutral-200/80 dark:divide-neutral-800/60">
                       {group.members.map((member) => {
                         const current = records[member.id];
-                        const currentStatus = current?.status;
+                        const currentStatus: AttendanceStatus = current?.status || 'absent';
 
                         return (
                           <div
@@ -1856,7 +1998,7 @@ function AttendancePageContent() {
                     <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                       {group.members.map((member) => {
                         const current = records[member.id];
-                        const currentStatus = current?.status;
+                        const currentStatus: AttendanceStatus = current?.status || 'absent';
 
                         return (
                           <div

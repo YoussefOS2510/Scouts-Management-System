@@ -284,25 +284,77 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Save individual member records in high-performance batch
+    // Save individual member records in high-performance batch (auto-marking unmarked active unit members as absent)
+    let savedCounts = {
+      total_records: 0,
+      present_count: 0,
+      absent_count: 0,
+      excused_count: 0,
+      late_count: 0,
+    };
+
     if (Array.isArray(records)) {
-      const validRecords = records.filter(
-        (rec: any) =>
+      let resolvedUnitId = unitId && !isNaN(Number(unitId)) && Number(unitId) > 0 ? Number(unitId) : null;
+      if (!resolvedUnitId) {
+        const sessUnitRows = await query(
+          `SELECT unit_id FROM attendance_sessions WHERE id = @sid LIMIT 1`,
+          [{ name: 'sid', type: sql.UniqueIdentifier, value: targetSessionId }]
+        );
+        if (sessUnitRows.length > 0 && sessUnitRows[0].unit_id) {
+          resolvedUnitId = Number(sessUnitRows[0].unit_id);
+        }
+      }
+
+      const submittedMap = new Map<string, { status: string; notes: string | null }>();
+      for (const rec of records) {
+        if (
           rec &&
           rec.memberId &&
           isUUID(rec.memberId) &&
           rec.status &&
           ['present', 'absent', 'excused', 'late'].includes(rec.status)
-      );
+        ) {
+          submittedMap.set(String(rec.memberId), {
+            status: rec.status,
+            notes: rec.notes ? String(rec.notes) : null,
+          });
+        }
+      }
 
-      if (validRecords.length > 0) {
+      const finalRecords: { memberId: string; status: string; notes: string | null }[] = [];
+      const seenIds = new Set<string>();
+
+      if (resolvedUnitId) {
+        const unitMemberRows = await query(
+          `SELECT id FROM members WHERE unit_id = @unitId AND is_active = TRUE`,
+          [{ name: 'unitId', type: sql.Int, value: resolvedUnitId }]
+        );
+        for (const m of unitMemberRows) {
+          const mId = String(m.id);
+          seenIds.add(mId);
+          const sub = submittedMap.get(mId);
+          finalRecords.push({
+            memberId: mId,
+            status: sub ? sub.status : 'absent',
+            notes: sub ? sub.notes : null,
+          });
+        }
+      }
+
+      for (const [mId, sub] of submittedMap.entries()) {
+        if (!seenIds.has(mId)) {
+          finalRecords.push({ memberId: mId, status: sub.status, notes: sub.notes });
+        }
+      }
+
+      if (finalRecords.length > 0) {
         // Multi-row batch upsert in a single network round-trip
         const valuesSql: string[] = [];
         const params: any[] = [
           { name: 'targetSessionId', type: sql.UniqueIdentifier, value: targetSessionId },
         ];
 
-        validRecords.forEach((rec: any, idx: number) => {
+        finalRecords.forEach((rec, idx) => {
           const mParam = `m_${idx}`;
           const sParam = `s_${idx}`;
           const nParam = `n_${idx}`;
@@ -324,12 +376,20 @@ export async function POST(request: NextRequest) {
           params
         );
 
-        // Sync removal: delete records for this session that are not in validRecords
-        const idList = validRecords.map((r: any) => `'${r.memberId}'`).join(',');
+        // Sync removal: delete records for this session that are not in finalRecords
+        const idList = finalRecords.map((r) => `'${r.memberId}'`).join(',');
         await query(
           `DELETE FROM attendance_records WHERE session_id = @sid AND member_id NOT IN (${idList})`,
           [{ name: 'sid', type: sql.UniqueIdentifier, value: targetSessionId }]
         );
+
+        savedCounts = {
+          total_records: finalRecords.length,
+          present_count: finalRecords.filter((r) => r.status === 'present').length,
+          absent_count: finalRecords.filter((r) => r.status === 'absent').length,
+          excused_count: finalRecords.filter((r) => r.status === 'excused').length,
+          late_count: finalRecords.filter((r) => r.status === 'late').length,
+        };
       } else {
         await query(
           `DELETE FROM attendance_records WHERE session_id = @sid`,
@@ -348,7 +408,7 @@ export async function POST(request: NextRequest) {
         [{ name: 'id', type: sql.UniqueIdentifier, value: targetSessionId }]
       );
       const s = sessInfo[0];
-      const recCount = records ? records.length : 0;
+      const recCount = savedCounts.total_records || (records ? records.length : 0);
       const sTitle = s?.session_title || sessionTitle || 'فعالية';
       const sDate = s?.session_date || sessionDate;
       const sUnitId = s?.unit_id || unitId;
@@ -375,6 +435,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       sessionId: targetSessionId,
+      counts: savedCounts,
       message: 'Attendance saved successfully',
     });
   } catch (error: any) {

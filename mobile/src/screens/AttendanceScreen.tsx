@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -39,6 +39,8 @@ export const AttendanceScreen: React.FC = () => {
   const [draftRecords, setDraftRecords] = useState<Record<string, AttendanceStatus>>({});
   const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPatrolId, setSelectedPatrolId] = useState<string>('all');
@@ -75,8 +77,14 @@ export const AttendanceScreen: React.FC = () => {
     [patrols, selectedUnitId]
   );
 
-  // Sync draftRecords when currentEvent changes
+  // Sync draftRecords when currentEvent changes (default unmarked scouts to 'absent')
   useEffect(() => {
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    setAutoSaveStatus('idle');
+
     if (!currentEvent) {
       setDraftRecords({});
       setDraftNotes({});
@@ -85,36 +93,75 @@ export const AttendanceScreen: React.FC = () => {
     }
     const baseRecords: Record<string, AttendanceStatus> = {};
     unitMembers.forEach((m) => {
-      baseRecords[m.id] = currentEvent.records?.[m.id] || 'present';
+      baseRecords[m.id] = currentEvent.records?.[m.id] || 'absent';
     });
     setDraftRecords(baseRecords);
     setDraftNotes(currentEvent.notes || {});
     setHasUnsavedChanges(false);
+
+    return () => {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+    };
   }, [currentEvent, unitMembers]);
 
   const canRecord = can('attendance:record', selectedUnitId);
   const canCreateEvent = can('event:create', selectedUnitId);
 
-  const handleSetStatus = (memberId: string, status: AttendanceStatus) => {
+  const scheduleAutoSave = (
+    eventId: string,
+    nextRecords: Record<string, AttendanceStatus>,
+    nextNotes: Record<string, string>,
+    delayMs = 450
+  ) => {
     if (!canRecord) return;
-    setDraftRecords((prev) => ({ ...prev, [memberId]: status }));
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
+    setAutoSaveStatus('saving');
+    autoSaveTimerRef.current = setTimeout(async () => {
+      autoSaveTimerRef.current = null;
+      const ok = await saveAttendance(eventId, nextRecords, nextNotes, { silent: true });
+      setAutoSaveStatus(ok ? 'saved' : 'error');
+      if (ok) {
+        setHasUnsavedChanges(false);
+      }
+    }, delayMs);
+  };
+
+  const handleSetStatus = (memberId: string, status: AttendanceStatus) => {
+    if (!canRecord || !currentEvent) return;
+    const nextRecords = { ...draftRecords, [memberId]: status };
+    setDraftRecords(nextRecords);
     setHasUnsavedChanges(true);
+    scheduleAutoSave(currentEvent.id, nextRecords, draftNotes, 400);
   };
 
   const handleMarkAllPresent = () => {
-    if (!canRecord) return;
+    if (!canRecord || !currentEvent) return;
     const allPresent: Record<string, AttendanceStatus> = {};
     unitMembers.forEach((m) => {
       allPresent[m.id] = 'present';
     });
     setDraftRecords(allPresent);
     setHasUnsavedChanges(true);
+    scheduleAutoSave(currentEvent.id, allPresent, draftNotes, 200);
   };
 
   const handleSave = async () => {
     if (!currentEvent) return;
-    await saveAttendance(currentEvent.id, draftRecords, draftNotes);
-    setHasUnsavedChanges(false);
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    setAutoSaveStatus('saving');
+    const ok = await saveAttendance(currentEvent.id, draftRecords, draftNotes);
+    setAutoSaveStatus(ok ? 'saved' : 'error');
+    if (ok) {
+      setHasUnsavedChanges(false);
+    }
   };
 
   const handleCreateNewEvent = async () => {
@@ -139,7 +186,7 @@ export const AttendanceScreen: React.FC = () => {
     let excused = 0;
     let late = 0;
     unitMembers.forEach((m) => {
-      const st = draftRecords[m.id] || 'present';
+      const st = draftRecords[m.id] || 'absent';
       if (st === 'present') present++;
       else if (st === 'absent') absent++;
       else if (st === 'excused') excused++;
@@ -151,7 +198,7 @@ export const AttendanceScreen: React.FC = () => {
   const filteredMembers = useMemo(() => {
     return unitMembers.filter((m) => {
       if (selectedPatrolId !== 'all' && m.patrol_id !== selectedPatrolId) return false;
-      const st = draftRecords[m.id] || 'present';
+      const st = draftRecords[m.id] || 'absent';
       if (statusFilter !== 'all' && st !== statusFilter) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -436,7 +483,7 @@ export const AttendanceScreen: React.FC = () => {
 
             {/* 5. Member Roll-Call List */}
             {filteredMembers.map((member) => {
-              const currentStatus = draftRecords[member.id] || 'present';
+              const currentStatus = draftRecords[member.id] || 'absent';
               const pat = unitPatrols.find((p) => p.id === member.patrol_id);
               const isRedFlag = member.consecutive_absences >= 3;
 
@@ -552,8 +599,12 @@ export const AttendanceScreen: React.FC = () => {
                     <TextInput
                       value={draftNotes[member.id] || ''}
                       onChangeText={(txt) => {
-                        setDraftNotes((prev) => ({ ...prev, [member.id]: txt }));
+                        const nextNotes = { ...draftNotes, [member.id]: txt };
+                        setDraftNotes(nextNotes);
                         setHasUnsavedChanges(true);
+                        if (currentEvent) {
+                          scheduleAutoSave(currentEvent.id, draftRecords, nextNotes, 700);
+                        }
                       }}
                       placeholder={
                         isAr
@@ -583,19 +634,42 @@ export const AttendanceScreen: React.FC = () => {
                   style={[
                     styles.savePrimaryBtn,
                     {
-                      backgroundColor: hasUnsavedChanges ? theme.accent : theme.primary,
+                      backgroundColor:
+                        autoSaveStatus === 'error'
+                          ? theme.danger
+                          : autoSaveStatus === 'saved'
+                          ? theme.success
+                          : hasUnsavedChanges
+                          ? theme.accent
+                          : theme.primary,
                     },
                   ]}
                 >
-                  <Ionicons name="cloud-upload-outline" size={20} color="#FFFFFF" />
+                  <Ionicons
+                    name={
+                      autoSaveStatus === 'saved'
+                        ? 'checkmark-circle-outline'
+                        : 'cloud-upload-outline'
+                    }
+                    size={20}
+                    color="#FFFFFF"
+                  />
                   <Text style={styles.savePrimaryText}>
-                    {hasUnsavedChanges
+                    {autoSaveStatus === 'saving'
                       ? isAr
-                        ? 'حفظ تعديلات التمام في قاعدة البيانات'
-                        : 'Save Attendance Changes to DB'
+                        ? 'جاري الحفظ التلقائي...'
+                        : 'Auto-saving...'
+                      : autoSaveStatus === 'saved'
+                      ? isAr
+                        ? 'تم الحفظ التلقائي في قاعدة البيانات'
+                        : 'Auto-saved to Database'
+                      : autoSaveStatus === 'error'
+                      ? isAr
+                        ? 'فشل الحفظ - اضغط لإعادة المحاولة'
+                        : 'Save Failed - Tap to Retry'
                       : isAr
-                      ? 'تأكيد وحفظ سجل الحضور'
-                      : 'Confirm & Save Roll-Call'}
+                      ? 'الحفظ التلقائي مفعّل'
+                      : 'Auto-save Active'}
                   </Text>
                 </TouchableOpacity>
 
