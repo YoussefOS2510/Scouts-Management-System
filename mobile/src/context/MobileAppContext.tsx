@@ -150,7 +150,12 @@ interface MobileAppContextValue {
 
   createEvent: (event: Omit<AttendanceSession, 'id' | 'records' | 'created_by'>) => Promise<AttendanceSession>;
   deleteEvent: (eventId: string) => Promise<void>;
-  saveAttendance: (eventId: string, records: Record<string, AttendanceStatus>, notes?: Record<string, string>) => Promise<void>;
+  saveAttendance: (
+    eventId: string,
+    records: Record<string, AttendanceStatus>,
+    notes?: Record<string, string>,
+    options?: { silent?: boolean }
+  ) => Promise<boolean>;
 
   toggleCapabilityModule: (userId: string, moduleId: string, enable: boolean) => Promise<void>;
   hasCapabilityModule: (userId: string, moduleId: string) => boolean;
@@ -873,7 +878,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const unitMembers = members.filter((m) => m.unit_id === eventData.unit_id);
       const initialRecords: Record<string, AttendanceStatus> = {};
       unitMembers.forEach((m) => {
-        initialRecords[m.id] = 'present';
+        initialRecords[m.id] = 'absent';
       });
 
       const newEvent: AttendanceSession = {
@@ -941,31 +946,29 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     async (
       eventId: string,
       records: Record<string, AttendanceStatus>,
-      notes: Record<string, string> = {}
-    ) => {
+      notes: Record<string, string> = {},
+      options: { silent?: boolean } = {}
+    ): Promise<boolean> => {
       const targetEvent = events.find((e) => e.id === eventId);
+      const unitMembers = targetEvent
+        ? members.filter((m) => m.unit_id === targetEvent.unit_id)
+        : [];
+      const normalizedRecords: Record<string, AttendanceStatus> = { ...records };
+      unitMembers.forEach((m) => {
+        if (!normalizedRecords[m.id]) {
+          normalizedRecords[m.id] = 'absent';
+        }
+      });
+
       setEvents((prev) =>
-        prev.map((ev) => (ev.id === eventId ? { ...ev, records: { ...records }, notes: { ...notes } } : ev))
+        prev.map((ev) =>
+          ev.id === eventId
+            ? { ...ev, records: { ...normalizedRecords }, notes: { ...notes } }
+            : ev
+        )
       );
 
-      // Update member consecutive absences / attendance stats optimistically
-      setMembers((prev) =>
-        prev.map((m) => {
-          const st = records[m.id];
-          if (!st) return m;
-          const isAbsent = st === 'absent';
-          const newConsecutive = isAbsent ? m.consecutive_absences + 1 : 0;
-          return {
-            ...m,
-            consecutive_absences: newConsecutive,
-            unexcused_absences_count: isAbsent
-              ? m.unexcused_absences_count + 1
-              : m.unexcused_absences_count,
-          };
-        })
-      );
-
-      if (targetEvent) {
+      if (targetEvent && !options.silent) {
         appendAuditLog(
           'attendance:record',
           `حفظ تمام الحضور: ${targetEvent.title_ar}`,
@@ -976,28 +979,60 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
       if (dbConnected) {
         try {
-          await fetch(`${apiBaseUrl}/api/attendance`, {
+          const payloadRecords = Object.entries(normalizedRecords).map(([memberId, status]) => ({
+            memberId,
+            status: status || 'absent',
+            notes: notes[memberId] || '',
+          }));
+
+          const res = await fetch(`${apiBaseUrl}/api/attendance`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              action: 'save_attendance',
-              event_id: eventId,
-              records,
-              notes,
-              recorded_by: currentUser.id,
+              sessionId: eventId,
+              unitId: targetEvent ? Number(targetEvent.unit_id) : undefined,
+              sessionDate: targetEvent?.date,
+              sessionTitle: targetEvent?.title_ar || targetEvent?.title_en,
+              recordedBy: currentUser.id,
+              records: payloadRecords,
             }),
           });
-        } catch {}
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data?.success) {
+            if (!options.silent) {
+              showToast(
+                lang === 'ar'
+                  ? 'تعذر حفظ سجل الحضور في قاعدة البيانات'
+                  : 'Failed to save attendance to database',
+                'warning'
+              );
+            }
+            return false;
+          }
+        } catch {
+          if (!options.silent) {
+            showToast(
+              lang === 'ar'
+                ? 'تعذر الاتصال بالخادم أثناء حفظ الحضور'
+                : 'Network error while saving attendance',
+              'warning'
+            );
+          }
+          return false;
+        }
       }
 
-      showToast(
-        lang === 'ar'
-          ? 'تم حفظ سجل الحضور والتمام في قاعدة البيانات'
-          : 'Attendance roll-call saved to database!',
-        'success'
-      );
+      if (!options.silent) {
+        showToast(
+          lang === 'ar'
+            ? 'تم حفظ سجل الحضور والتمام في قاعدة البيانات'
+            : 'Attendance roll-call saved to database!',
+          'success'
+        );
+      }
+      return true;
     },
-    [events, appendAuditLog, dbConnected, apiBaseUrl, currentUser.id, showToast, lang]
+    [events, members, appendAuditLog, dbConnected, apiBaseUrl, currentUser.id, showToast, lang]
   );
 
   // Admin & Permissions Actions
