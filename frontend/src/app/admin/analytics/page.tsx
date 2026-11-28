@@ -116,7 +116,7 @@ export default function AnalyticsDashboardPage() {
           <RefreshCw className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
         </div>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-medium">
-          {language === 'ar' ? 'جاري التحقق من الصلاحيات...' : 'Verifying leader permissions...'}
+          {language === 'ar' ? 'بنتأكد من الصلاحيات...' : 'Verifying leader permissions...'}
         </p>
       </div>
     );
@@ -129,18 +129,18 @@ export default function AnalyticsDashboardPage() {
           <ShieldAlert className="w-6 h-6" strokeWidth={1.5} />
         </div>
         <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-          {language === 'ar' ? 'وصول مقيّد: لوحة التحليلات' : 'Restricted Access: Analytics Dashboard'}
+          {language === 'ar' ? 'مش مسموحلك تفتح الإحصائيات' : 'Restricted Access: Analytics Dashboard'}
         </h2>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {language === 'ar'
-            ? 'هذه الشاشة تتطلب صلاحية الاطلاع على التحليلات التنفيذية أو قيادة مرحلة كشفية.'
+            ? 'الشاشة دي محتاجة صلاحية الإحصائيات أو إنك تكون قائد فريق.'
             : 'This dashboard requires permissions to inspect executive telemetry or manage a scout unit.'}
         </p>
         <Link
           href="/"
           className="inline-block px-4 py-2 rounded-md bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-xs transition-colors dark:bg-emerald-700 dark:hover:bg-emerald-600"
         >
-          {language === 'ar' ? 'العودة إلى لوحة التحكم' : 'Return to Dashboard'}
+          {language === 'ar' ? 'رجوع للرئيسية' : 'Return to Dashboard'}
         </Link>
       </div>
     );
@@ -182,7 +182,7 @@ export default function AnalyticsDashboardPage() {
           }`}
         >
           <Layers className="w-3.5 h-3.5" strokeWidth={1.5} />
-          <span>{language === 'ar' ? 'التحليلات التنفيذية للفوج' : 'Executive Overview'}</span>
+          <span>{language === 'ar' ? 'إحصائيات الفوج كله' : 'Executive Overview'}</span>
         </button>
         <button
           onClick={() => setAdminTab('team_attendance')}
@@ -193,7 +193,7 @@ export default function AnalyticsDashboardPage() {
           }`}
         >
           <CalendarCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
-          <span>{language === 'ar' ? 'تحليلات حضور الفرق والطلائع' : 'Team Attendance Analytics'}</span>
+          <span>{language === 'ar' ? 'إحصائيات حضور الفرق' : 'Team Attendance Analytics'}</span>
         </button>
       </div>
 
@@ -211,7 +211,7 @@ export default function AnalyticsDashboardPage() {
               href="/admin/audit-logs"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200/70 dark:bg-[#1E293B] dark:hover:bg-neutral-700/80 text-neutral-800 dark:text-neutral-200 font-semibold text-xs border border-neutral-200 dark:border-neutral-700 transition-colors shrink-0"
             >
-              <span>{language === 'ar' ? 'سجل القادة' : 'Audit Logs'}</span>
+              <span>{language === 'ar' ? 'سجل شغل القادة' : 'Audit Logs'}</span>
               <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
             </Link>
           </div>
@@ -271,7 +271,7 @@ export default function AnalyticsDashboardPage() {
 
             <div className="bg-white dark:bg-[#111827] p-5 rounded-xl border border-neutral-200 dark:border-neutral-800/80 space-y-2.5 flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">{language === 'ar' ? 'نشاط الوحدات' : 'Unit Activity'}</span>
+                <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">{language === 'ar' ? 'نشاط الفرق' : 'Unit Activity'}</span>
                 <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
                   <CalendarCheck className="w-4 h-4" strokeWidth={2} />
                 </div>
@@ -281,7 +281,7 @@ export default function AnalyticsDashboardPage() {
               </div>
               <div className="text-xs text-neutral-500 dark:text-neutral-400">
                 {language === 'ar'
-                  ? `${executiveTotals.rosterSubmission.unitsWithSessions} / ${executiveTotals.rosterSubmission.totalUnits} وحدات`
+                  ? `${executiveTotals.rosterSubmission.unitsWithSessions} / ${executiveTotals.rosterSubmission.totalUnits} فرق`
                   : `${executiveTotals.rosterSubmission.unitsWithSessions} / ${executiveTotals.rosterSubmission.totalUnits} units`}
               </div>
             </div>
@@ -294,7 +294,7 @@ export default function AnalyticsDashboardPage() {
               <div className="flex items-center justify-between pb-3 border-b border-neutral-200/80 dark:border-neutral-800/80">
                 <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
                   <CalendarCheck className="w-4 h-4 text-sky-500" strokeWidth={2} />
-                  <span>{language === 'ar' ? 'الحضور حسب الوحدة' : 'Unit Attendance'}</span>
+                  <span>{language === 'ar' ? 'الحضور حسب الفريق' : 'Unit Attendance'}</span>
                 </h2>
                 <span className="text-xs font-mono text-neutral-600 dark:text-neutral-300 bg-neutral-100 dark:bg-[#1E293B] px-2.5 py-1 rounded-full border border-neutral-200 dark:border-neutral-700/60">
                   {new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-US', {
@@ -363,7 +363,7 @@ export default function AnalyticsDashboardPage() {
                 <div className="pb-3 border-b border-neutral-200/80 dark:border-neutral-800/80">
                   <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
                     <Layers className="w-4 h-4 text-sky-500" strokeWidth={2} />
-                    <span>{language === 'ar' ? 'استهلاك العهدة' : 'Equipment Utilization'}</span>
+                    <span>{language === 'ar' ? 'استخدام العهدة' : 'Equipment Utilization'}</span>
                   </h2>
                 </div>
 
@@ -398,7 +398,7 @@ export default function AnalyticsDashboardPage() {
                 <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#1E293B] border border-neutral-200 dark:border-neutral-700/60 space-y-1 text-xs text-neutral-600 dark:text-neutral-300">
                   <div className="font-medium text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
                     <Info className="w-4 h-4 text-sky-500" />
-                    <span>{language === 'ar' ? 'تنبيه ضغط العهدة' : 'High Utilization Alert'}</span>
+                    <span>{language === 'ar' ? 'تنبيه ضغط على العهدة' : 'High Utilization Alert'}</span>
                   </div>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
                     {categoryUtilization

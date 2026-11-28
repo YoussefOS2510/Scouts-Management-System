@@ -627,7 +627,7 @@ function AttendancePageContent() {
     const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
     if (files.length === 0) {
       setScanError(
-        language === 'ar' ? 'يرجى اختيار ملفات صور صالحة فقط.' : 'Please select valid image files only.'
+        language === 'ar' ? 'اختار صور بس من فضلك.' : 'Please select valid image files only.'
       );
       return;
     }
@@ -651,7 +651,7 @@ function AttendancePageContent() {
       console.error('Image preparation error:', err);
       setScanError(
         err?.message ||
-          (language === 'ar' ? 'تعذر معالجة الصور المرفقة.' : 'Failed to process selected images.')
+          (language === 'ar' ? 'حصلت مشكلة في قراءة الصور.' : 'Failed to process selected images.')
       );
     }
   };
@@ -678,7 +678,7 @@ function AttendancePageContent() {
     if (scanImages.length === 0) {
       setScanError(
         language === 'ar'
-          ? 'يرجى التقاط أو رفع صورة واحدة على الأقل لكشف التمام.'
+          ? 'صور أو ارفع صورة واحدة على الأقل لكشف التمام.'
           : 'Please take or upload at least one Tamam sheet photo.'
       );
       return;
@@ -686,7 +686,7 @@ function AttendancePageContent() {
     if (activeMembers.length === 0) {
       setScanError(
         language === 'ar'
-          ? 'لا يوجد كشافون في هذه الوحدة للمطابقة معهم.'
+          ? 'مفيش كشافة في الفريق ده.'
           : 'No scouts found in this unit to match against.'
       );
       return;
@@ -732,7 +732,7 @@ function AttendancePageContent() {
         }
         setScanError(
           data?.error ||
-            (language === 'ar' ? 'فشل تحليل صور التمام عبر Gemini API.' : 'Failed to analyze Tamam images.')
+            (language === 'ar' ? 'معرفناش نقرأ صور التمام من Gemini API.' : 'Failed to analyze Tamam images.')
         );
         return;
       }
@@ -756,7 +756,7 @@ function AttendancePageContent() {
       setScanError(
         err?.message ||
           (language === 'ar'
-            ? 'تعذر الاتصال بخدمة المسح الذكي.'
+            ? 'حصلت مشكلة في الاتصال بخدمة القراءة الذكية.'
             : 'Could not reach the AI scanner endpoint.')
       );
     } finally {
@@ -822,7 +822,7 @@ function AttendancePageContent() {
     setIsScanModalOpen(false);
     setSaveNotification(
       language === 'ar'
-        ? `تم رصد وحفظ حضور ${appliedCount} كشاف تلقائياً من صور التمام! يمكنك المراجعة أو التعديل في أي وقت.`
+        ? `اتسجل حضور ${appliedCount} كشاف تلقائياً من صور التمام! تقدر تراجع أو تعدل أي حد.`
         : `Populated and auto-saving attendance for ${appliedCount} scouts from Tamam photos!`
     );
     setTimeout(() => setSaveNotification(null), 7000);
@@ -832,7 +832,7 @@ function AttendancePageContent() {
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newEventTitle.trim()) {
-      toast(language === 'ar' ? 'يرجى إدخال اسم الفعالية' : 'Please enter event title', 'warning');
+      toast(language === 'ar' ? 'اكتب اسم النشاط الأول' : 'Please enter event title', 'warning');
       return;
     }
 
@@ -882,7 +882,7 @@ function AttendancePageContent() {
 
         setSaveNotification(
           language === 'ar'
-            ? `تم إنشاء فعالية "${newEvent.session_title}" بنجاح!`
+            ? `نشاط "${newEvent.session_title}" اتضاف تمام!`
             : `Event "${newEvent.session_title}" created successfully!`
         );
         setTimeout(() => setSaveNotification(null), 4000);
@@ -945,7 +945,7 @@ function AttendancePageContent() {
         );
         setIsEditEventModalOpen(false);
         setSaveNotification(
-          language === 'ar' ? 'تم تحديث بيانات الفعالية بنجاح!' : 'Event details updated successfully!'
+          language === 'ar' ? 'النشاط اتعدل تمام!' : 'Event details updated successfully!'
         );
         setTimeout(() => setSaveNotification(null), 4000);
       } else {
@@ -962,13 +962,13 @@ function AttendancePageContent() {
     if (!activeEvent) return;
     const confirmMsg =
       language === 'ar'
-        ? `هل أنت متأكد من حذف فعالية "${activeEvent.session_title}" وسجلات حضورها؟`
+        ? `متأكد إنك عايز تمسح نشاط "${activeEvent.session_title}" وسجلات حضوره؟`
         : `Are you sure you want to delete event "${activeEvent.session_title}" and its attendance records?`;
 
     const ok = await confirm({
-      title: language === 'ar' ? 'حذف الفعالية' : 'Delete Event',
+      title: language === 'ar' ? 'مسح النشاط' : 'Delete Event',
       message: confirmMsg,
-      confirmText: language === 'ar' ? 'حذف' : 'Delete',
+      confirmText: language === 'ar' ? 'امسح' : 'Delete',
       cancelText: language === 'ar' ? 'إلغاء' : 'Cancel',
       destructive: true,
     });
@@ -990,7 +990,7 @@ function AttendancePageContent() {
           setRecords({});
         }
         setSaveNotification(
-          language === 'ar' ? 'تم حذف الفعالية وسجلاتها بنجاح!' : 'Event deleted successfully!'
+          language === 'ar' ? 'النشاط وسجلاته اتمسحوا!' : 'Event deleted successfully!'
         );
         setTimeout(() => setSaveNotification(null), 4000);
       } else {
@@ -1074,7 +1074,7 @@ function AttendancePageContent() {
           if (options.showBanner) {
             setSaveNotification(
               language === 'ar'
-                ? `تم حفظ كشف حضور فعالية "${sessionSnapshot.sessionTitle}" بنجاح!`
+                ? `حضور نشاط "${sessionSnapshot.sessionTitle}" اتحفظ تمام!`
                 : `Attendance for "${sessionSnapshot.sessionTitle}" saved successfully!`
             );
             setTimeout(() => setSaveNotification(null), 4500);
@@ -1153,7 +1153,7 @@ function AttendancePageContent() {
   const handleSaveAttendance = () => {
     if (!canTakeAttendance) return;
     if (!selectedSessionId || !activeEvent) {
-      toast(language === 'ar' ? 'يرجى تحديد أو إنشاء فعالية أولاً' : 'Please set an event first', 'warning');
+      toast(language === 'ar' ? 'اختار أو ضيف نشاط الأول' : 'Please set an event first', 'warning');
       return;
     }
     if (autoSaveTimerRef.current) {
@@ -1222,7 +1222,7 @@ function AttendancePageContent() {
           <RefreshCw className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
         </div>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-medium">
-          {language === 'ar' ? 'جاري التحقق من الصلاحيات...' : 'Verifying leader permissions...'}
+          {language === 'ar' ? 'بنتأكد من الصلاحيات...' : 'Verifying leader permissions...'}
         </p>
       </div>
     );
@@ -1235,7 +1235,7 @@ function AttendancePageContent() {
           <ShieldAlert className="w-7 h-7" strokeWidth={1.5} />
         </div>
         <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-          {language === 'ar' ? 'وصول مقيّد: سجل الحضور والغياب' : 'Restricted Access: Attendance Roster'}
+          {language === 'ar' ? 'مش مسموحلك تفتح سجل الحضور' : 'Restricted Access: Attendance Roster'}
         </h2>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
           {language === 'ar'
@@ -1247,7 +1247,7 @@ function AttendancePageContent() {
             href="/"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold text-xs transition-colors shadow-xs cursor-pointer"
           >
-            {language === 'ar' ? 'العودة للرئيسية' : 'Return to Dashboard'}
+            {language === 'ar' ? 'رجوع للرئيسية' : 'Return to Dashboard'}
           </Link>
         </div>
       </div>
@@ -1277,13 +1277,13 @@ function AttendancePageContent() {
             )}
           </Link>
 
-          <div className="flex items-center gap-1.5 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
             <Link href="/" className="hover:text-sky-500 transition-colors font-bold">
               SMSR
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-neutral-400 rtl:rotate-180" />
             <Link href={selectedUnitId ? `/events?unitId=${selectedUnitId}` : '/events'} className="hover:text-sky-500 transition-colors font-medium">
-              {language === 'ar' ? 'الفعاليات' : 'Events'}
+              {language === 'ar' ? 'الأنشطة' : 'Events'}
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-neutral-400 rtl:rotate-180" />
             <span className="text-neutral-900 dark:text-neutral-100 font-semibold">
@@ -1304,9 +1304,9 @@ function AttendancePageContent() {
         </div>
 
         {/* Tab & View Mode Controls */}
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
           {/* Main View Switcher: Roster vs Analytics */}
-          <div className="inline-flex rounded-xl p-1 bg-neutral-100 dark:bg-[#111827] border border-neutral-200/80 dark:border-neutral-800/80">
+          <div className="inline-flex flex-1 sm:flex-initial rounded-xl p-1 bg-neutral-100 dark:bg-[#111827] border border-neutral-200/80 dark:border-neutral-800/80">
             <button
               onClick={() => setActiveView('roster')}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
@@ -1396,10 +1396,10 @@ function AttendancePageContent() {
               </div>
 
               {/* Event Dropdown Selector */}
-              <div className="flex items-center gap-2 bg-neutral-100 dark:bg-[#0B0F17] rounded-lg px-2.5 py-1.5 border border-neutral-200/80 dark:border-neutral-800/80 flex-1 sm:flex-initial min-w-[220px]">
+              <div className="flex items-center gap-2 bg-neutral-100 dark:bg-[#0B0F17] rounded-lg px-2.5 py-1.5 border border-neutral-200/80 dark:border-neutral-800/80 min-w-0 w-full sm:w-auto sm:min-w-[220px]">
                 <Calendar className="w-4 h-4 text-sky-500 shrink-0" />
                 <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium shrink-0">
-                  {language === 'ar' ? 'الفعالية:' : 'Event:'}
+                  {language === 'ar' ? 'النشاط:' : 'Event:'}
                 </span>
                 <select
                   value={selectedSessionId || ''}
@@ -1409,7 +1409,7 @@ function AttendancePageContent() {
                 >
                   {events.length === 0 ? (
                     <option value="" disabled className="dark:bg-[#111827]">
-                      {language === 'ar' ? 'لا توجد فعاليات مسجلة' : 'No events available'}
+                      {language === 'ar' ? 'مفيش أنشطة' : 'No events available'}
                     </option>
                   ) : (
                     events.map((evt) => (
@@ -1435,7 +1435,7 @@ function AttendancePageContent() {
             </div>
 
             {/* Actions: Batch Mark, Export Excel, Save Session */}
-            <div className="flex items-center gap-2 w-full md:w-auto justify-end pt-2 md:pt-0 border-t md:border-t-0 border-neutral-100 dark:border-neutral-800">
+            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-between sm:justify-end pt-2 md:pt-0 border-t md:border-t-0 border-neutral-100 dark:border-neutral-800">
               {canTakeAttendance && activeEvent && (
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
@@ -1445,10 +1445,10 @@ function AttendancePageContent() {
                       setIsScanModalOpen(true);
                     }}
                     className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                    title={language === 'ar' ? 'مسح كشوف التمام بالذكاء الاصطناعي' : 'Scan Tamam Photos (AI)'}
+                    title={language === 'ar' ? 'قراءة التمام بالـ AI' : 'Scan Tamam Photos (AI)'}
                   >
                     <Camera className="w-3.5 h-3.5" />
-                    <span>{language === 'ar' ? 'مسح التمام (AI)' : 'Scan Tamam (AI)'}</span>
+                    <span>{language === 'ar' ? 'قراءة التمام (AI)' : 'Scan Tamam (AI)'}</span>
                   </button>
                   <button
                     onClick={handleMarkAllPresent}
@@ -1485,7 +1485,7 @@ function AttendancePageContent() {
                     XLSX.writeFile(wb, `attendance-${activeEvent.session_date}.xlsx`);
                     toast(
                       language === 'ar'
-                        ? `تم تصدير كشف "${activeEvent.session_title}" بنجاح`
+                        ? `كشف "${activeEvent.session_title}" اتصدر إكسيل تمام`
                         : `Exported "${activeEvent.session_title}" to Excel`,
                       'success'
                     );
@@ -1493,7 +1493,7 @@ function AttendancePageContent() {
                       action_type: 'attendance_saved',
                       title_ar: `تصدير كشف الحضور: ${activeEvent.session_title}`,
                       title_en: `Exported Attendance: ${activeEvent.session_title}`,
-                      description_ar: `قام ${currentUser?.full_name} بتصدير كشف حضور فعالية "${activeEvent.session_title}" (${activeEvent.session_date})`,
+                      description_ar: `${currentUser?.full_name} صدّر كشف حضور نشاط "${activeEvent.session_title}" (${activeEvent.session_date})`,
                       description_en: `${currentUser?.full_name} exported attendance roster for event "${activeEvent.session_title}"`,
                       unit_id: selectedUnitId,
                     });
@@ -1520,22 +1520,22 @@ function AttendancePageContent() {
                   {isSaving || autoSaveStatus === 'saving' ? (
                     <>
                       <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span>{language === 'ar' ? 'جاري الحفظ التلقائي...' : 'Auto-saving...'}</span>
+                      <span>{language === 'ar' ? 'بيتحفظ تلقائياً...' : 'Auto-saving...'}</span>
                     </>
                   ) : autoSaveStatus === 'saved' ? (
                     <>
                       <Check className="w-4 h-4" />
-                      <span>{language === 'ar' ? 'تم الحفظ تلقائياً' : 'Auto-saved'}</span>
+                      <span>{language === 'ar' ? 'اتحفظ تلقائياً' : 'Auto-saved'}</span>
                     </>
                   ) : autoSaveStatus === 'error' ? (
                     <>
                       <AlertCircle className="w-4 h-4" />
-                      <span>{language === 'ar' ? 'فشل الحفظ - إعادة المحاولة' : 'Save failed - Retry'}</span>
+                      <span>{language === 'ar' ? 'ماتحفظش - جرب تاني' : 'Save failed - Retry'}</span>
                     </>
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      <span>{language === 'ar' ? 'حفظ تلقائي مفعّل' : 'Auto-save Active'}</span>
+                      <span>{language === 'ar' ? 'حفظ تلقائي شغال' : 'Auto-save Active'}</span>
                     </>
                   )}
                 </button>
@@ -1622,7 +1622,7 @@ function AttendancePageContent() {
               </div>
               <div className="space-y-1.5 max-w-md mx-auto">
                 <h3 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-neutral-100">
-                  {language === 'ar' ? 'لم يتم تحديد أي فعالية بعد لهذه الوحدة' : 'No Events Set Yet for this Unit'}
+                  {language === 'ar' ? 'لسه مفيش أنشطة متسجلة للفريق ده' : 'No Events Set Yet for this Unit'}
                 </h3>
                 <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
                   {t('no_events_found')}
@@ -1656,7 +1656,7 @@ function AttendancePageContent() {
                 {/* Enrolled Total */}
                 <div className="flex items-center gap-2">
                   <span className="text-neutral-500 dark:text-neutral-400 font-medium">
-                    {language === 'ar' ? 'المقيدين بالوحدة' : 'Enrolled'}
+                    {language === 'ar' ? 'أعضاء الفريق' : 'Enrolled'}
                   </span>
                   <span className="text-sm sm:text-base font-bold font-mono text-neutral-900 dark:text-neutral-100 tabular-nums">
                     <bdi>{stats.total}</bdi>
@@ -1728,7 +1728,7 @@ function AttendancePageContent() {
                     }}
                     placeholder={
                       language === 'ar'
-                        ? 'بحث بالاسم أو الكود...'
+                        ? 'ابحث بالاسم أو الكود...'
                         : 'Search by name or code...'
                     }
                     className="w-full bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200 dark:border-neutral-800 rounded-xl ps-9 pe-9 py-2 text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all"
@@ -1750,7 +1750,7 @@ function AttendancePageContent() {
                   <div className="flex items-center justify-between sm:justify-start gap-2 text-xs shrink-0 px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 font-medium">
                     <span>
                       {language === 'ar'
-                        ? `مطابق: ${filteredMembers.length} من ${activeMembers.length}`
+                        ? `ظاهر: ${filteredMembers.length} من ${activeMembers.length}`
                         : `Matches: ${filteredMembers.length} of ${activeMembers.length}`}
                     </span>
                     <button
@@ -1761,7 +1761,7 @@ function AttendancePageContent() {
                       }}
                       className="text-[11px] underline hover:no-underline text-sky-600 dark:text-sky-400 cursor-pointer ms-1"
                     >
-                      {language === 'ar' ? 'إلغاء التصفية' : 'Reset'}
+                      {language === 'ar' ? 'الكل' : 'Reset'}
                     </button>
                   </div>
                 )}
@@ -1770,7 +1770,7 @@ function AttendancePageContent() {
               {/* Status Filter Chips */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar text-xs">
                 <span className="text-[11px] text-neutral-400 shrink-0 me-1">
-                  {language === 'ar' ? 'تصفية الحالة:' : 'Filter Status:'}
+                  {language === 'ar' ? 'الحالة:' : 'Filter Status:'}
                 </span>
 
                 <button
@@ -1796,7 +1796,7 @@ function AttendancePageContent() {
                     }`}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
-                    <span>{language === 'ar' ? `لم يُرصد (${stats.unselected})` : `Pending (${stats.unselected})`}</span>
+                    <span>{language === 'ar' ? `لسه ماتسجلش (${stats.unselected})` : `Pending (${stats.unselected})`}</span>
                   </button>
                 )}
 
@@ -1854,15 +1854,15 @@ function AttendancePageContent() {
                     <h4 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                       {searchQuery
                         ? language === 'ar'
-                          ? `لا يوجد كشاف باسم أو كود "${searchQuery}"`
+                          ? `مفيش كشاف بالاسم أو الكود "${searchQuery}"`
                           : `No scouts matching "${searchQuery}"`
                         : language === 'ar'
-                        ? 'لا يوجد كشافون في هذا التصنيف'
+                        ? 'مفيش كشافة هنا'
                         : 'No scouts in this category'}
                     </h4>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
                       {language === 'ar'
-                        ? 'جرّب كتابة اسم آخر أو إلغاء تصفية الحالة'
+                        ? 'جرب تكتب اسم تاني أو شيل الفلتر'
                         : 'Try searching with another name or reset filters'}
                     </p>
                   </div>
@@ -1875,7 +1875,7 @@ function AttendancePageContent() {
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition-colors cursor-pointer shadow-xs"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>{language === 'ar' ? 'عرض جميع الكشافين' : 'Show All Scouts'}</span>
+                    <span>{language === 'ar' ? 'اعرض كل الكشافة' : 'Show All Scouts'}</span>
                   </button>
                 </div>
               ) : (
@@ -2149,8 +2149,8 @@ function AttendancePageContent() {
       {/* 6. MODAL: CREATE / SET NEW EVENT */}
       {/* ========================================================================= */}
       {isNewEventModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp">
             {/* Modal Header */}
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60">
               <div className="flex items-center gap-2.5">
@@ -2163,7 +2163,7 @@ function AttendancePageContent() {
                   </h3>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     {language === 'ar'
-                      ? `تحديد فعالية مع تاريخها لوحدة ${currentUnitObj?.name_ar || ''}`
+                      ? `نشاط جديد وتاريخه لفريق ${currentUnitObj?.name_ar || ''}`
                       : `Set event with date for unit ${currentUnitObj?.name_en || ''}`}
                   </p>
                 </div>
@@ -2182,7 +2182,7 @@ function AttendancePageContent() {
               <div className="space-y-1.5">
                 <label className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-amber-500" />
-                  <span>{language === 'ar' ? 'نماذج جاهزة سريعة:' : 'Quick Presets:'}</span>
+                  <span>{language === 'ar' ? 'اختيارات سريعة:' : 'Quick Presets:'}</span>
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {EVENT_PRESETS.map((preset, idx) => (
@@ -2211,7 +2211,7 @@ function AttendancePageContent() {
                   required
                   value={newEventTitle}
                   onChange={(e) => setNewEventTitle(e.target.value)}
-                  placeholder={language === 'ar' ? 'مثال: اجتماع الجمعة الأسبوعي' : 'e.g. Weekly Friday Meeting'}
+                  placeholder={language === 'ar' ? 'زي: اجتماع الجمعة' : 'e.g. Weekly Friday Meeting'}
                   className="w-full bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
                   dir="auto"
                 />
@@ -2263,7 +2263,7 @@ function AttendancePageContent() {
                   type="text"
                   value={newEventLocation}
                   onChange={(e) => setNewEventLocation(e.target.value)}
-                  placeholder={language === 'ar' ? 'مثال: فناء الكنيسة، أرض المخيم...' : 'e.g. Church Court, Scout Ground...'}
+                  placeholder={language === 'ar' ? 'زي: حوش الكنيسة، أرض المعسكر...' : 'e.g. Church Court, Scout Ground...'}
                   className="w-full bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
                   dir="auto"
                 />
@@ -2278,7 +2278,7 @@ function AttendancePageContent() {
                   rows={2}
                   value={newEventNotes}
                   onChange={(e) => setNewEventNotes(e.target.value)}
-                  placeholder={language === 'ar' ? 'أي تفاصيل أو تعليمات خاصة بالفعالية...' : 'Special notes or instructions...'}
+                  placeholder={language === 'ar' ? 'أي تفاصيل أو ملاحظات للنشاط...' : 'Special notes or instructions...'}
                   className="w-full bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
                   dir="auto"
                 />
@@ -2299,7 +2299,7 @@ function AttendancePageContent() {
                   className="px-5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   {isCreatingEvent ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  <span>{language === 'ar' ? 'إنشاء الفعالية وبدء الحضور' : 'Create Event & Start Roll-Call'}</span>
+                  <span>{language === 'ar' ? 'إضافة النشاط وابدأ الحضور' : 'Create Event & Start Roll-Call'}</span>
                 </button>
               </div>
             </form>
@@ -2311,8 +2311,8 @@ function AttendancePageContent() {
       {/* 7. MODAL: EDIT EVENT */}
       {/* ========================================================================= */}
       {isEditEventModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-md rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp">
             {/* Modal Header */}
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60">
               <div className="flex items-center gap-2">
@@ -2345,7 +2345,7 @@ function AttendancePageContent() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                     {t('event_date')}
@@ -2430,10 +2430,10 @@ function AttendancePageContent() {
       {/* 8. MODAL: AI TAMAM PHOTO SCANNER (GEMINI VISION) */}
       {/* ========================================================================= */}
       {isScanModalOpen && activeEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-3xl max-h-[92vh] rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col animate-scaleUp">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center pt-3 pb-3 px-2.5 sm:p-4 bg-black/65 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-3xl max-h-[92dvh] rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col animate-scaleUp">
             {/* Modal Header */}
-            <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-gradient-to-r from-violet-500/10 via-indigo-500/5 to-transparent dark:from-violet-500/15 dark:via-indigo-500/5 dark:to-transparent shrink-0">
+            <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-gradient-to-r from-violet-500/10 via-indigo-500/5 to-transparent dark:from-violet-500/15 dark:via-indigo-500/5 dark:to-transparent shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-xs shrink-0">
                   <Sparkles className="w-4 h-4" />
@@ -2441,12 +2441,12 @@ function AttendancePageContent() {
                 <div>
                   <h3 className="font-bold text-sm sm:text-base text-neutral-900 dark:text-neutral-100">
                     {language === 'ar'
-                      ? 'مسح كشوف التمام بالذكاء الاصطناعي (Gemini AI)'
+                      ? 'قراءة كشوف التمام بالـ AI (Gemini)'
                       : 'Scan Tamam Attendance Sheets (Gemini AI)'}
                   </h3>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     {language === 'ar'
-                      ? `التقط أو ارفع صور كشوف تمام كل طلائع وسداسيات ${currentUnitObj?.name_ar || 'الوحدة'} لفعالية "${activeEvent.session_title}"`
+                      ? `صور أو ارفع ورق تمام ${currentUnitObj?.name_ar || 'الفريق'} لنشاط "${activeEvent.session_title}"`
                       : `Take or upload photos of Tamam sheets for all patrols in ${currentUnitObj?.name_en || 'the unit'} for "${activeEvent.session_title}"`}
                   </p>
                 </div>
@@ -2461,92 +2461,16 @@ function AttendancePageContent() {
             </div>
 
             {/* Scrollable Body */}
-            <div className="p-5 space-y-4 overflow-y-auto flex-1">
-              {/* Gemini API Key Status / Input */}
-              <div className="rounded-xl p-3 bg-neutral-50 dark:bg-[#0B0F17] border border-neutral-200/80 dark:border-neutral-800 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs">
-                    <KeyRound className="w-4 h-4 text-violet-500 shrink-0" />
-                    {hasServerGeminiKey && !userGeminiApiKey ? (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        {language === 'ar'
-                          ? 'مفتاح Gemini AI مُعدّ تلقائياً على الخادم'
-                          : 'Gemini AI key configured on server'}
-                      </span>
-                    ) : userGeminiApiKey.trim() ? (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        {language === 'ar'
-                          ? 'يتم استخدام مفتاح Gemini API المحفوظ لديك'
-                          : 'Using your saved Gemini API key'}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-400">
-                        <AlertCircle className="w-3.5 h-3.5" />
-                        {language === 'ar'
-                          ? 'مطلوب مفتاح Gemini API (أو إضافته في GEMINI_API_KEY)'
-                          : 'Gemini API key required (or set GEMINI_API_KEY on server)'}
-                      </span>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowApiKeyInput((v) => !v)}
-                    className="text-[11px] font-medium text-violet-600 dark:text-violet-400 hover:underline cursor-pointer"
-                  >
-                    {showApiKeyInput
-                      ? language === 'ar'
-                        ? 'إخفاء إدخال المفتاح'
-                        : 'Hide API key input'
-                      : language === 'ar'
-                      ? 'إدخال / تغيير مفتاح Gemini API'
-                      : 'Enter / Change Gemini API Key'}
-                  </button>
-                </div>
-
-                {(showApiKeyInput || (!hasServerGeminiKey && !userGeminiApiKey.trim())) && (
-                  <div className="pt-1 space-y-1.5">
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        type="password"
-                        value={userGeminiApiKey}
-                        onChange={(e) => handleSaveUserApiKey(e.target.value)}
-                        placeholder={
-                          language === 'ar'
-                            ? 'الصق مفتاح Gemini API هنا (AIza...)'
-                            : 'Paste your Gemini API key here (AIza...)'
-                        }
-                        className="flex-1 bg-white dark:bg-[#111827] border border-neutral-300 dark:border-neutral-700 rounded-lg px-3 py-1.5 text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-violet-500"
-                        dir="ltr"
-                      />
-                      <a
-                        href="https://aistudio.google.com/apikey"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-lg text-[11px] font-medium bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-colors text-center shrink-0"
-                      >
-                        {language === 'ar' ? 'الحصول على مفتاح Gemini' : 'Get Gemini API Key'}
-                      </a>
-                    </div>
-                    <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
-                      {language === 'ar'
-                        ? 'يُحفظ المفتاح محلياً في متصفحك فقط ويُستخدم لإرسال صور التمام إلى نموذج Gemini Vision.'
-                        : 'Saved locally in your browser and used only to analyze uploaded Tamam photos via Gemini Vision.'}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Camera Capture + Multi-Upload Controls */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="flex items-center justify-center gap-2.5 p-4 rounded-xl border-2 border-dashed border-violet-300 dark:border-violet-800/80 bg-violet-50/60 dark:bg-violet-950/20 hover:bg-violet-100/60 dark:hover:bg-violet-900/30 text-violet-800 dark:text-violet-300 cursor-pointer transition-colors">
+            <div className="p-3.5 sm:p-5 space-y-3 sm:space-y-4 overflow-y-auto flex-1">
+              {/* Camera Capture + Multi-Upload Controls (First at top for instant mobile access) */}
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                <label className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-2.5 p-3 sm:p-4 rounded-xl border-2 border-dashed border-violet-300 dark:border-violet-800/80 bg-violet-50/60 dark:bg-violet-950/20 hover:bg-violet-100/60 dark:hover:bg-violet-900/30 text-violet-800 dark:text-violet-300 cursor-pointer transition-colors">
                   <Camera className="w-5 h-5 shrink-0" />
-                  <div className="text-start">
+                  <div className="text-center sm:text-start">
                     <div className="text-xs font-bold">
-                      {language === 'ar' ? 'تصوير بكاميرا الموبايل' : 'Take Photo with Camera'}
+                      {language === 'ar' ? 'تصوير بالكاميرا' : 'Take Photo with Camera'}
                     </div>
-                    <div className="text-[10px] opacity-80">
+                    <div className="text-[10px] opacity-80 hidden sm:block">
                       {language === 'ar'
                         ? 'صوّر كشف طليعة وأضف التالي بسهولة'
                         : 'Snap a patrol Tamam sheet one by one'}
@@ -2564,15 +2488,15 @@ function AttendancePageContent() {
                   />
                 </label>
 
-                <label className="flex items-center justify-center gap-2.5 p-4 rounded-xl border-2 border-dashed border-sky-300 dark:border-sky-800/80 bg-sky-50/60 dark:bg-sky-950/20 hover:bg-sky-100/60 dark:hover:bg-sky-900/30 text-sky-800 dark:text-sky-300 cursor-pointer transition-colors">
+                <label className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-2.5 p-3 sm:p-4 rounded-xl border-2 border-dashed border-sky-300 dark:border-sky-800/80 bg-sky-50/60 dark:bg-sky-950/20 hover:bg-sky-100/60 dark:hover:bg-sky-900/30 text-sky-800 dark:text-sky-300 cursor-pointer transition-colors">
                   <Upload className="w-5 h-5 shrink-0" />
-                  <div className="text-start">
+                  <div className="text-center sm:text-start">
                     <div className="text-xs font-bold">
-                      {language === 'ar' ? 'رفع صور التمام (متعدد)' : 'Upload Tamam Photos (Multiple)'}
+                      {language === 'ar' ? 'رفع صور التمام' : 'Upload Tamam Photos (Multiple)'}
                     </div>
-                    <div className="text-[10px] opacity-80">
+                    <div className="text-[10px] opacity-80 hidden sm:block">
                       {language === 'ar'
-                        ? 'اختر صور كشوف جميع الطلائع دفعة واحدة'
+                        ? 'اختار صور تمام كل الطلائع مرة واحدة'
                         : 'Select photos of all patrol sheets at once'}
                     </div>
                   </div>
@@ -2672,6 +2596,82 @@ function AttendancePageContent() {
                 </label>
               </div>
 
+              {/* Gemini API Key Status / Input (Moved below upload controls for fast mobile access) */}
+              <div className="rounded-xl p-2.5 sm:p-3 bg-neutral-50 dark:bg-[#0B0F17] border border-neutral-200/80 dark:border-neutral-800 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs">
+                    <KeyRound className="w-4 h-4 text-violet-500 shrink-0" />
+                    {hasServerGeminiKey && !userGeminiApiKey ? (
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        {language === 'ar'
+                          ? 'مفتاح Gemini شغال على السيرفر'
+                          : 'Gemini AI key configured on server'}
+                      </span>
+                    ) : userGeminiApiKey.trim() ? (
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        {language === 'ar'
+                          ? 'شغال بمفتاح Gemini المحفوظ عندك'
+                          : 'Using your saved Gemini API key'}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-400">
+                        <AlertCircle className="w-3.5 h-3.5" />
+                        {language === 'ar'
+                          ? 'مطلوب مفتاح Gemini API'
+                          : 'Gemini API key required (or set GEMINI_API_KEY on server)'}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowApiKeyInput((v) => !v)}
+                    className="text-[11px] font-medium text-violet-600 dark:text-violet-400 hover:underline cursor-pointer"
+                  >
+                    {showApiKeyInput
+                      ? language === 'ar'
+                        ? 'إخفاء المفتاح'
+                        : 'Hide API key input'
+                      : language === 'ar'
+                      ? 'إضافة / تغيير مفتاح Gemini API'
+                      : 'Enter / Change Gemini API Key'}
+                  </button>
+                </div>
+
+                {(showApiKeyInput || (!hasServerGeminiKey && !userGeminiApiKey.trim())) && (
+                  <div className="pt-1 space-y-1.5">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="password"
+                        value={userGeminiApiKey}
+                        onChange={(e) => handleSaveUserApiKey(e.target.value)}
+                        placeholder={
+                          language === 'ar'
+                            ? 'الصق مفتاح Gemini API هنا (AIza...)'
+                            : 'Paste your Gemini API key here (AIza...)'
+                        }
+                        className="flex-1 bg-white dark:bg-[#111827] border border-neutral-300 dark:border-neutral-700 rounded-lg px-3 py-1.5 text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                        dir="ltr"
+                      />
+                      <a
+                        href="https://aistudio.google.com/apikey"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-lg text-[11px] font-medium bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-colors text-center shrink-0"
+                      >
+                        {language === 'ar' ? 'الحصول على مفتاح Gemini' : 'Get Gemini API Key'}
+                      </a>
+                    </div>
+                    <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                      {language === 'ar'
+                        ? 'المفتاح بيتحفظ على جهازك بس وبيستخدم لقراءة صور التمام.'
+                        : 'Saved locally in your browser and used only to analyze uploaded Tamam photos via Gemini Vision.'}
+                    </p>
+                  </div>
+                )}
+              </div>
+
               {/* Error Banner */}
               {scanError && (
                 <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300 text-xs flex items-start gap-2">
@@ -2694,7 +2694,7 @@ function AttendancePageContent() {
                         <RefreshCw className="w-4 h-4 animate-spin" />
                         <span>
                           {language === 'ar'
-                            ? 'جاري قراءة كشوف التمام ومطابقة الأسماء...'
+                            ? 'بنقرأ كشوف التمام ونطابق الأسماء...'
                             : 'Scanning Tamam sheets & matching scouts...'}
                         </span>
                       </>
@@ -2703,7 +2703,7 @@ function AttendancePageContent() {
                         <ScanLine className="w-4 h-4" />
                         <span>
                           {language === 'ar'
-                            ? `تحليل واستخراج الحضور من ${scanImages.length} صورة`
+                            ? `اقرأ الحضور من ${scanImages.length} صورة`
                             : `Scan & Extract Attendance (${scanImages.length} photo${scanImages.length > 1 ? 's' : ''})`}
                         </span>
                       </>
@@ -2813,7 +2813,7 @@ function AttendancePageContent() {
                   ) : (
                     <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">
                       {language === 'ar'
-                        ? 'لم يتم العثور على أسماء مطابقة لأعضاء هذه الوحدة في الصور المرفوعة. تأكد من وضوح الصور وأن الفعالية تخص الوحدة الصحيحة.'
+                        ? 'ملقيناش أسماء من الفريق ده في الصور. اتأكد إن الصور واضحة وإن النشاط للفريق الصح.'
                         : 'No rows in the uploaded photos matched scouts in this unit. Make sure the photos are clear and belong to the selected unit.'}
                     </div>
                   )}
@@ -2825,7 +2825,7 @@ function AttendancePageContent() {
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         <span>
                           {language === 'ar'
-                            ? `أسماء مقروءة لم تُطابق تلقائياً (${scanResponse.unmatchedRows.length}) — يرجى مراجعتها يدوياً:`
+                            ? `أسماء متطابقتش تلقائي (${scanResponse.unmatchedRows.length}) — راجعهم يدوي:`
                             : `Unmatched scanned rows (${scanResponse.unmatchedRows.length}) — please verify manually:`}
                         </span>
                       </div>
@@ -2864,7 +2864,7 @@ function AttendancePageContent() {
                   <Check className="w-4 h-4" />
                   <span>
                     {language === 'ar'
-                      ? `تطبيق الحضور على الصفحة للتعديل اليدوي (${scanResponse.results.length})`
+                      ? `تطبيق الحضور على الكشف (${scanResponse.results.length})`
                       : `Apply to Attendance Page for Manual Editing (${scanResponse.results.length})`}
                   </span>
                 </button>

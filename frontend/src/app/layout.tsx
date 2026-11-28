@@ -35,14 +35,14 @@ export const viewport: Viewport = {
   userScalable: true,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F8FAFD' },
+    { media: '(prefers-color-scheme: light)', color: '#EBF1F8' },
     { media: '(prefers-color-scheme: dark)', color: '#0B0F17' },
   ],
 };
 
 export const metadata: Metadata = {
   title: 'SMSR | St. Mary Scouts Rehab - كشافة السيدة العذراء بالرحاب',
-  description: 'SMSR (St. Mary Scouts Rehab) - المجموعة الكشفية البحرية بكنيسة السيدة العذراء بالرحاب. منظومة إدارة شؤون الكشافة والحضور والعهدة وأرشيف الوسائط.',
+  description: 'SMSR (St. Mary Scouts Rehab) - كشافة السيدة العذراء بالرحاب - متابعة الكشافة والحضور والعهدة والصور.',
   icons: {
     icon: '/smsr-logo.jpg',
     apple: '/smsr-logo.jpg',

@@ -96,9 +96,9 @@ const CAPABILITY_MODULES: CapabilityModule[] = [
     icon: Tent,
     color: 'text-indigo-500 dark:text-indigo-400',
     badgeBg: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
-    title_ar: 'حجز مهمات ومخيمات العهدة',
+    title_ar: 'حجز عهدة ومخيمات',
     title_en: 'Gear Requests & Camp Equipment',
-    desc_ar: 'استعراض مهمات الفوج وطلب استعارة الخيام ومستلزمات الطهي وأدوات الأنشطة.',
+    desc_ar: 'يشوف العهدة ويطلب حجز خيام وأدوات للأنشطة والمعسكرات.',
     desc_en: 'Browse equipment catalog and submit loan requests for tents, tools, and camp gear.',
     primaryKey: 'inventory.book',
     allKeys: ['inventory.view', 'inventory.book'],
@@ -110,7 +110,7 @@ const CAPABILITY_MODULES: CapabilityModule[] = [
     badgeBg: 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
     title_ar: 'إدارة مخزن ومستودع العهدة',
     title_en: 'Warehouse & Inventory Control',
-    desc_ar: 'إضافة مهمات جديدة للمخزن والموافقة على أو رفض طلبات حجز واستعارة العهدة.',
+    desc_ar: 'يضيف حاجات للمخزن ويوافق أو يرفض طلبات العهدة.',
     desc_en: 'Add new items to warehouse inventory and approve/reject gear loan requests.',
     primaryKey: 'inventory.manage',
     allKeys: ['inventory.manage', 'inventory.approve'],
@@ -122,7 +122,7 @@ const CAPABILITY_MODULES: CapabilityModule[] = [
     badgeBg: 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800',
     title_ar: 'رفع الصور وأرشيف Google Drive',
     title_en: 'Photos & Google Drive Archive',
-    desc_ar: 'رفع صور وفيديوهات الفعاليات والمخيمات مباشرة إلى مجلدات Google Drive السحابية.',
+    desc_ar: 'يرفع صور وفيديوهات الأنشطة والمعسكرات على مجلدات Google Drive.',
     desc_en: 'Upload event photos and videos directly to Google Drive folders (Teams, Events).',
     primaryKey: 'media.upload',
     allKeys: ['media.upload', 'media.view_all'],
@@ -134,7 +134,7 @@ const CAPABILITY_MODULES: CapabilityModule[] = [
     badgeBg: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
     title_ar: 'التقارير وسجلات العمليات',
     title_en: 'Troop Reports & Audit Logs',
-    desc_ar: 'متابعة إحصائيات الفوج وسجل العمليات والتصرفات التي قام بها القادة في المنظومة.',
+    desc_ar: 'يتابع إحصائيات الفوج وسجل شغل القادة.',
     desc_en: 'View troop analytics, progression statistics, and full audit logs of leader activity.',
     primaryKey: 'admin.analytics',
     allKeys: ['admin.analytics', 'admin.audit_logs'],
@@ -275,7 +275,7 @@ export default function PermissionsMatrixPage() {
     if (success) {
       setAssignSuccessMsg(
         language === 'ar'
-          ? `تم حفظ وتحديث دور وفرق القائد (${selectedUser.full_name}) في قاعدة البيانات بنجاح!`
+          ? `دور وفرق (${selectedUser.full_name}) اتحفظوا تمام!`
           : `Role & Teams updated for (${selectedUser.full_name}) in database successfully!`
       );
       setTimeout(() => setAssignSuccessMsg(null), 3500);
@@ -303,7 +303,7 @@ export default function PermissionsMatrixPage() {
     setNewLeaderIsGlobal(true);
     setAddLeaderSuccessMsg(
       language === 'ar'
-        ? `تمت إضافة القائد (${created.full_name}) وحفظه بقاعدة البيانات بنجاح!`
+        ? `القائد (${created.full_name}) اتضاف تمام!`
         : `Leader (${created.full_name}) saved to database and selected successfully!`
     );
     setTimeout(() => setAddLeaderSuccessMsg(null), 3500);
@@ -320,7 +320,7 @@ export default function PermissionsMatrixPage() {
         if (nextUser) setSelectedUserId(nextUser.id);
         setAddLeaderSuccessMsg(
           language === 'ar'
-            ? `تم حذف حساب القائد (${selectedUser.full_name}) نهائياً من المنظومة!`
+            ? `حساب القائد (${selectedUser.full_name}) اتمسح!`
             : `Leader account (${selectedUser.full_name}) was permanently deleted!`
         );
         setTimeout(() => setAddLeaderSuccessMsg(null), 3500);
@@ -335,7 +335,7 @@ export default function PermissionsMatrixPage() {
     await resetPermissionOverrides(selectedUser.id);
     setResetSuccessMsg(
       language === 'ar'
-        ? `تمت استعادة الصلاحيات الافتراضية للدور القيادي (${selectedRole?.description.split(' - ')[0] || ''}) بنجاح في قاعدة البيانات.`
+        ? `رجّعنا صلاحيات الدور الأساسية (${selectedRole?.description.split(' - ')[0] || ''}) تمام.`
         : `All permissions reset to role defaults (${selectedRole?.description.split(' - ')[0] || ''}) in database.`
     );
     setTimeout(() => setResetSuccessMsg(null), 3500);
@@ -444,7 +444,7 @@ export default function PermissionsMatrixPage() {
           <RefreshCw className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
         </div>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-medium">
-          {language === 'ar' ? 'جاري التحقق من الصلاحيات...' : 'Verifying leader permissions...'}
+          {language === 'ar' ? 'بنتأكد من الصلاحيات...' : 'Verifying leader permissions...'}
         </p>
       </div>
     );
@@ -457,7 +457,7 @@ export default function PermissionsMatrixPage() {
           <ShieldAlert className="w-7 h-7" strokeWidth={1.5} />
         </div>
         <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-          {language === 'ar' ? 'وصول مقيّد: إدارة الصلاحيات' : 'Restricted Access: Leader Permissions'}
+          {language === 'ar' ? 'مش مسموحلك تفتح الصلاحيات' : 'Restricted Access: Leader Permissions'}
         </h2>
         <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
           {language === 'ar'
@@ -516,7 +516,7 @@ export default function PermissionsMatrixPage() {
               </h1>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 {language === 'ar'
-                  ? 'إدارة مهام القادة والفرق الكشفية وتحديد الصلاحيات المتاحة بكل بساطة.'
+                  ? 'حدد مهام كل قائد والفرق بتاعته وصلاحياته بكل سهولة.'
                   : 'Easily manage leadership roles, assign scout teams, and set feature access in plain language.'}
               </p>
             </div>
@@ -526,12 +526,12 @@ export default function PermissionsMatrixPage() {
         {/* Leader Selector Dropdown & Add Leader Button */}
         <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto bg-zinc-50 dark:bg-zinc-900 p-2 rounded-xl border border-zinc-200 dark:border-zinc-800">
           <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 shrink-0">
-            {language === 'ar' ? 'اختر القائد:' : 'Select Leader:'}
+            {language === 'ar' ? 'اختار القائد:' : 'Select Leader:'}
           </label>
           <select
             value={selectedUser.id}
             onChange={(e) => setSelectedUserId(e.target.value)}
-            className="bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
+            className="w-full sm:w-auto bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
           >
             {allUsers.map((u) => {
               const uRole = userRoles.find((ur) => isSameUser(ur.user_id, u.id));
@@ -580,12 +580,12 @@ export default function PermissionsMatrixPage() {
             <div>
               <p className="font-bold text-xs">
                 {language === 'ar'
-                  ? 'أنت تستعرض حالياً حساب مدير النظام (System Admin).'
+                  ? 'أنت فاتح حساب مدير النظام (System Admin).'
                   : 'You are currently viewing the System Administrator (Root Admin).'}
               </p>
               <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">
                 {language === 'ar'
-                  ? 'حساب مدير النظام يمتلك كافة الصلاحيات بدون قيود ولا يمكن إلغاؤها. لتعديل واختبار صلاحيات قائد مخصص، اختر قائداً من القائمة أو اضغط أدناه:'
+                  ? 'مدير النظام عنده كل الصلاحيات ومينفعش تتقفل. عشان تعدل صلاحيات قائد تاني، اختاره من القائمة أو اضغط تحت:'
                   : 'The System Admin has full unrestricted access across all modules by system design. To configure or restrict permissions for testing, select a leader below:'}
               </p>
             </div>
@@ -621,7 +621,7 @@ export default function PermissionsMatrixPage() {
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
           <span className="font-bold text-zinc-800 dark:text-zinc-200">
             {language === 'ar'
-              ? 'متصل بقاعدة بيانات Microsoft SQL Server 2025 (ScoutsDB) - الحفظ والتعديلات فورية'
+              ? 'متصل بقاعدة البيانات - أي تعديل بيتحفظ علطول'
               : 'Connected to Microsoft SQL Server 2025 (ScoutsDB) - Changes persist directly to database'}
           </span>
         </div>
@@ -631,7 +631,7 @@ export default function PermissionsMatrixPage() {
           className="text-[11px] font-semibold text-purple-700 dark:text-purple-300 hover:underline flex items-center gap-1 cursor-pointer self-start sm:self-auto"
         >
           <RotateCcw className="w-3 h-3" />
-          <span>{language === 'ar' ? 'تحديث ومزامنة البيانات الآن' : 'Sync & Refresh Now'}</span>
+          <span>{language === 'ar' ? 'تحديث البيانات دلوقتي' : 'Sync & Refresh Now'}</span>
         </button>
       </div>
 
@@ -645,8 +645,8 @@ export default function PermissionsMatrixPage() {
 
       {/* Add Leader Modal */}
       {isAddLeaderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4">
+          <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-600 dark:text-purple-400">
@@ -688,7 +688,7 @@ export default function PermissionsMatrixPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  {language === 'ar' ? 'البريد الإلكتروني (حساب الدخول)' : 'Email Address (Login Account)'} *
+                  {language === 'ar' ? 'الإيميل (حساب الدخول)' : 'Email Address (Login Account)'} *
                 </label>
                 <input
                   type="email"
@@ -713,7 +713,7 @@ export default function PermissionsMatrixPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     {language === 'ar' ? 'الدور القيادي الأساسي' : 'Primary Role'} *
@@ -820,7 +820,7 @@ export default function PermissionsMatrixPage() {
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
                 {language === 'ar'
-                  ? `هل أنت متأكد من حذف حساب القائد (${selectedUser.full_name}) [${selectedUser.email}]؟ سيتم إلغاء كافة صلاحياته وإزالة أدواره الإدارية نهائياً من قاعدة البيانات.`
+                  ? `متأكد إنك عايز تمسح حساب (${selectedUser.full_name}) [${selectedUser.email}]؟ كل صلاحياته هتتشال نهائي.`
                   : `Are you sure you want to delete leader account (${selectedUser.full_name}) [${selectedUser.email}]? Their roles, permissions, and account will be permanently deleted.`}
               </p>
             </div>
@@ -897,7 +897,7 @@ export default function PermissionsMatrixPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>{language === 'ar' ? 'استعادة إعدادات الدور الافتراضية' : 'Reset to Role Defaults'}</span>
+              <span>{language === 'ar' ? 'رجوع لصلاحيات الدور الأساسية' : 'Reset to Role Defaults'}</span>
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-200 font-bold">
                 {userOverridesCount}
               </span>
@@ -905,7 +905,7 @@ export default function PermissionsMatrixPage() {
           ) : (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400 text-xs font-medium border border-zinc-200 dark:border-zinc-700">
               <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>{language === 'ar' ? 'يطبق صلاحيات الدور الأساسية' : 'Standard Role Permissions'}</span>
+              <span>{language === 'ar' ? 'شغال بصلاحيات الدور الأساسية' : 'Standard Role Permissions'}</span>
             </div>
           )}
         </div>
@@ -924,11 +924,11 @@ export default function PermissionsMatrixPage() {
           <div>
             <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <Users className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              <span>{language === 'ar' ? 'الدور القيادي والفرق المخصصة' : 'Leadership Role & Assigned Teams'}</span>
+              <span>{language === 'ar' ? 'الدور والفرق بتاعة القائد' : 'Leadership Role & Assigned Teams'}</span>
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               {language === 'ar'
-                ? 'تحديد الدور الوظيفي للقائد والفرق الكشفية التي يشرف عليها (يمكنك اختيار أكثر من فريق لنفس القائد).'
+                ? 'اختار دور القائد والفرق اللي بيشرف عليها (تقدر تختار أكتر من فريق).'
                 : 'Choose the leader’s role and assigned scout teams (you can assign multiple teams to the same leader).'}
             </p>
           </div>
@@ -1080,11 +1080,11 @@ export default function PermissionsMatrixPage() {
           <div>
             <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>{language === 'ar' ? 'الصلاحيات والخدمات المتاحة لهذا القائد' : 'Feature Permissions for this Leader'}</span>
+              <span>{language === 'ar' ? 'الصلاحيات المتاحة للقائد ده' : 'Feature Permissions for this Leader'}</span>
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               {language === 'ar'
-                ? 'اضغط على أي ميزة لتفعيلها أو تعطيلها مباشرة. الأخضر يعني أن الميزة متاحة للقائد.'
+                ? 'اضغط على أي ميزة عشان تفتحها أو تقفلها. الأخضر يعني مفتوحة للقائد.'
                 : 'Click any feature to toggle it ON or OFF. Green indicates active access for this leader.'}
             </p>
           </div>
@@ -1131,11 +1131,11 @@ export default function PermissionsMatrixPage() {
                         </h3>
                         {isCustomized ? (
                           <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
-                            {language === 'ar' ? 'مخصصة للقائد (قاعدة البيانات)' : 'Customized (DB)'}
+                            {language === 'ar' ? 'متعدلة للقائد ده' : 'Customized (DB)'}
                           </span>
                         ) : (
                           <span className="text-[10px] font-medium px-1.5 py-0.2 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-                            {language === 'ar' ? 'مشمولة بالدور' : 'Role Default'}
+                            {language === 'ar' ? 'من الدور الأساسي' : 'Role Default'}
                           </span>
                         )}
                         {thisTestResult && (
@@ -1192,7 +1192,7 @@ export default function PermissionsMatrixPage() {
                       <span>
                         {isCurrentlyTested
                           ? language === 'ar'
-                            ? 'جارٍ الفحص...'
+                            ? 'بنفحص...'
                             : 'Checking...'
                           : language === 'ar'
                           ? 'فحص SQL Server'
@@ -1209,7 +1209,7 @@ export default function PermissionsMatrixPage() {
                     title={
                       isSelectedUserAdmin
                         ? (language === 'ar'
-                            ? 'حساب مدير النظام يمتلك كافة الصلاحيات ولا يمكن تقييدها. اختر قائداً آخر من القائمة أعلاه.'
+                            ? 'مدير النظام عنده كل الصلاحيات ومينفعش تتقفل. اختار قائد تاني من فوق.'
                             : 'System Admin has permanent root access and cannot be restricted. Select another leader above.')
                         : undefined
                     }
@@ -1224,12 +1224,12 @@ export default function PermissionsMatrixPage() {
                     {isAllowed ? (
                       <>
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                        <span>{language === 'ar' ? 'مفعلة (مسموح)' : 'Active (Allowed)'}</span>
+                        <span>{language === 'ar' ? 'مفتوحة (مسموح)' : 'Active (Allowed)'}</span>
                       </>
                     ) : (
                       <>
                         <XCircle className="w-3.5 h-3.5" />
-                        <span>{language === 'ar' ? 'معطلة (غير مسموح)' : 'Disabled'}</span>
+                        <span>{language === 'ar' ? 'مقفولة (ممنوع)' : 'Disabled'}</span>
                       </>
                     )}
                   </button>
@@ -1251,7 +1251,7 @@ export default function PermissionsMatrixPage() {
             <Sliders className="w-4 h-4 text-zinc-500" />
             <span>
               {language === 'ar'
-                ? 'عرض تفاصيل مفاتيح الصلاحيات المتقدمة (للمتخصصين ومدير النظام)'
+                ? 'إعدادات الصلاحيات المتقدمة (للأدمن)'
                 : 'Show Advanced Technical Permission Keys (For Specialists & Admins)'}
             </span>
           </div>
@@ -1262,7 +1262,7 @@ export default function PermissionsMatrixPage() {
           <div className="p-5 border-t border-zinc-200 dark:border-zinc-800 space-y-4 animate-in fade-in duration-150">
             <div className="p-3 bg-zinc-50 dark:bg-zinc-900 rounded-lg text-xs text-zinc-500 leading-relaxed">
               {language === 'ar'
-                ? 'في هذا الجدول المتقدم، يمكنك فحص وتعديل كل مفتاح برمجي للصلاحية بشكل منفصل. التغييرات تنعكس مباشرة على تجربة القائد.'
+                ? 'هنا تقدر تتحكم في كل صلاحية لوحدها، وأي تغيير بيتحفظ علطول.'
                 : 'Fine-grained key control: Inspect or override individual system permission keys directly.'}
             </div>
 

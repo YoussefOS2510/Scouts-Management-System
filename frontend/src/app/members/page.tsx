@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/LanguageContext';
 import {
@@ -85,6 +85,13 @@ export default function MembersDirectoryPage() {
   const [selectedUnitId, setSelectedUnitId] = useState<number | 'all'>(defaultUnitFilter);
   const [showConfidential, setShowConfidential] = useState(true);
   const [viewMode, setViewMode] = useState<'table' | 'cards' | 'board'>('table');
+
+  // Default to cards view on mobile viewports (< 768px) for clean touch scanning
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setViewMode('cards');
+    }
+  }, []);
   const [patrolActionSuccess, setPatrolActionSuccess] = useState<string | null>(null);
   const [actionSuccessMsg, setActionSuccessMsg] = useState<string | null>(null);
   const [isExcelImportOpen, setIsExcelImportOpen] = useState(false);
@@ -145,7 +152,7 @@ export default function MembersDirectoryPage() {
       );
     } catch (err: any) {
       console.error('Failed to download Tamam PDF:', err);
-      alert(language === 'ar' ? 'تعذر إنشاء ملف PDF للتمام' : 'Failed to generate Tamam PDF');
+      alert(language === 'ar' ? 'معرفناش نعمل ملف PDF للتمام' : 'Failed to generate Tamam PDF');
     } finally {
       setDownloadingTamamId(null);
     }
@@ -169,7 +176,7 @@ export default function MembersDirectoryPage() {
       await downloadTamamPdf(sheets, `تمام_${boardUnit?.name_ar || 'الطلائع'}`);
     } catch (err: any) {
       console.error('Failed to download all Tamam PDF:', err);
-      alert(language === 'ar' ? 'تعذر إنشاء ملف PDF للتمام' : 'Failed to generate Tamam PDF');
+      alert(language === 'ar' ? 'معرفناش نعمل ملف PDF للتمام' : 'Failed to generate Tamam PDF');
     } finally {
       setDownloadingTamamId(null);
     }
@@ -267,7 +274,7 @@ export default function MembersDirectoryPage() {
       if (ok) {
         setActionSuccessMsg(
           language === 'ar'
-            ? `تم حذف الكشاف (${memberToDelete.full_name_ar}) نهائياً من المنظومة`
+            ? `الكشاف (${memberToDelete.full_name_ar}) اتمسح من النظام`
             : `Scout (${memberToDelete.full_name_ar}) was permanently deleted`
         );
         setTimeout(() => setActionSuccessMsg(null), 4000);
@@ -287,7 +294,7 @@ export default function MembersDirectoryPage() {
       if (ok) {
         setActionSuccessMsg(
           language === 'ar'
-            ? `تم حذف حساب القائد (${leaderToDelete.full_name}) نهائياً من المنظومة`
+            ? `حساب القائد (${leaderToDelete.full_name}) اتمسح من النظام`
             : `Leader account (${leaderToDelete.full_name}) was permanently deleted`
         );
         setTimeout(() => setActionSuccessMsg(null), 4000);
@@ -306,7 +313,7 @@ export default function MembersDirectoryPage() {
       const patrol = patrolId ? patrols.find((p) => p.id === patrolId) : null;
       setPatrolActionSuccess(
         language === 'ar'
-          ? `تم تحديث طليعة الكشاف (${scout?.full_name_ar}) إلى: ${patrol ? patrol.name_ar : 'بدون طليعة'}`
+          ? `طليعة (${scout?.full_name_ar}) اتعدلت لـ: ${patrol ? patrol.name_ar : 'من غير طليعة'}`
           : `Patrol updated for (${scout?.full_name_ar}) to: ${patrol ? patrol.name_en : 'Unassigned'}`
       );
       setTimeout(() => setPatrolActionSuccess(null), 3500);
@@ -322,8 +329,8 @@ export default function MembersDirectoryPage() {
       setPatrolActionSuccess(
         language === 'ar'
           ? cleanRole
-            ? `تم تعيين دور (${cleanRole}) للكشاف (${scout?.full_name_ar || ''})`
-            : `تم إلغاء الدور الكشفي للكشاف (${scout?.full_name_ar || ''})`
+            ? `دور (${cleanRole}) اتحط لـ (${scout?.full_name_ar || ''})`
+            : `اتشال الدور من (${scout?.full_name_ar || ''})`
           : cleanRole
             ? `Assigned role (${cleanRole}) to ${scout?.full_name_en || scout?.full_name_ar || ''}`
             : `Cleared role for ${scout?.full_name_en || scout?.full_name_ar || ''}`
@@ -344,7 +351,7 @@ export default function MembersDirectoryPage() {
         setNewCustomTeamRole('');
         setPatrolActionSuccess(
           language === 'ar'
-            ? `تمت إضافة الدور المخصص "${clean}" للفريق بنجاح`
+            ? `الدور "${clean}" اتضاف للفريق تمام`
             : `Custom role "${clean}" added to team`
         );
         setTimeout(() => setPatrolActionSuccess(null), 3500);
@@ -367,7 +374,7 @@ export default function MembersDirectoryPage() {
         setNewPatrolNameEn('');
         setActionSuccessMsg(
           language === 'ar'
-            ? `تم إنشاء الطليعة (${created.name_ar}) بنجاح!`
+            ? `طليعة (${created.name_ar}) اتضافت تمام!`
             : `Patrol (${created.name_en || created.name_ar}) created successfully!`
         );
         setTimeout(() => setActionSuccessMsg(null), 4000);
@@ -388,7 +395,7 @@ export default function MembersDirectoryPage() {
         setEditingPatrol(null);
         setActionSuccessMsg(
           language === 'ar'
-            ? `تم تحديث اسم الطليعة إلى (${editPatrolNameAr}) بنجاح!`
+            ? `اسم الطليعة اتعدل لـ (${editPatrolNameAr}) تمام!`
             : `Patrol updated to (${editPatrolNameEn || editPatrolNameAr}) successfully!`
         );
         setTimeout(() => setActionSuccessMsg(null), 4000);
@@ -409,7 +416,7 @@ export default function MembersDirectoryPage() {
         setPatrolToDelete(null);
         setActionSuccessMsg(
           language === 'ar'
-            ? `تم حذف طليعة (${deletedName}) وتحويل كشافيها لغير مسكنين بنجاح.`
+            ? `طليعة (${deletedName}) اتمسحت وأعضائها بقوا من غير طليعة.`
             : `Patrol (${deletedName}) deleted and members unassigned successfully.`
         );
         setTimeout(() => setActionSuccessMsg(null), 4000);
@@ -484,7 +491,7 @@ export default function MembersDirectoryPage() {
 
       setActionSuccessMsg(
         language === 'ar'
-          ? `تم تسجيل الكشاف (${created.full_name_ar}) بكود [${created.member_code}] وحفظه في قاعدة البيانات بنجاح!`
+          ? `الكشاف (${created.full_name_ar}) اتسجل بكود [${created.member_code}] تمام!`
           : `Scout member (${created.full_name_ar}) saved to database with code [${created.member_code}]!`
       );
       setTimeout(() => setActionSuccessMsg(null), 4000);
@@ -492,7 +499,7 @@ export default function MembersDirectoryPage() {
       console.error('Error registering member:', err);
       alert(
         language === 'ar'
-          ? `تعذر حفظ الكشاف في قاعدة البيانات: ${err.message}`
+          ? `معرفناش نحفظ الكشاف: ${err.message}`
           : `Failed to save scout to database: ${err.message}`
       );
     } finally {
@@ -522,7 +529,7 @@ export default function MembersDirectoryPage() {
 
     setActionSuccessMsg(
       language === 'ar'
-        ? `تم تسجيل القائد (${created.full_name}) بنجاح!`
+        ? `القائد (${created.full_name}) اتسجل تمام!`
         : `Leader (${created.full_name}) registered successfully!`
     );
     setTimeout(() => setActionSuccessMsg(null), 4000);
@@ -538,7 +545,7 @@ export default function MembersDirectoryPage() {
           <RefreshCw className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
         </div>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-medium">
-          {language === 'ar' ? 'جاري التحقق من الصلاحيات...' : 'Verifying leader permissions...'}
+          {language === 'ar' ? 'بنتأكد من الصلاحيات...' : 'Verifying leader permissions...'}
         </p>
       </div>
     );
@@ -551,11 +558,11 @@ export default function MembersDirectoryPage() {
           <ShieldAlert className="w-7 h-7" strokeWidth={1.5} />
         </div>
         <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-          {language === 'ar' ? 'وصول مقيّد: دليل الأعضاء والكشافة' : 'Restricted Access: Members Directory'}
+          {language === 'ar' ? 'مش مسموحلك تفتح الأعضاء' : 'Restricted Access: Members Directory'}
         </h2>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
           {language === 'ar'
-            ? 'حسابك الحالي لا يمتلك صلاحيات استعراض كشوف الأعضاء أو تعديل بيانات الكشافة.'
+            ? 'حسابك معندوش صلاحية يشوف أو يعدل بيانات الأعضاء.'
             : 'Your current role does not have permission to view scout member rosters or manage profiles.'}
         </p>
         <div className="pt-2">
@@ -563,7 +570,7 @@ export default function MembersDirectoryPage() {
             href="/"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold text-xs transition-colors shadow-xs cursor-pointer"
           >
-            {language === 'ar' ? 'العودة للرئيسية' : 'Return to Dashboard'}
+            {language === 'ar' ? 'رجوع للرئيسية' : 'Return to Dashboard'}
           </Link>
         </div>
       </div>
@@ -582,7 +589,7 @@ export default function MembersDirectoryPage() {
           </Link>
           <span className="text-[#747775]">{language === 'ar' ? '‹' : '›'}</span>
           <span className="text-[#1F1F1F] dark:text-[#E3E3E3] font-medium">
-            {language === 'ar' ? 'دليل وسجل بيانات الأعضاء' : 'Members Directory'}
+            {language === 'ar' ? 'الأعضاء' : 'Members Directory'}
           </span>
           <span className="text-xs px-2 py-0.5 rounded-full bg-[#E9EEF6] dark:bg-[#282A2C] text-[#444746] dark:text-[#C4C7C5] font-mono ms-1">
             {filteredMembers.length}
@@ -744,10 +751,10 @@ export default function MembersDirectoryPage() {
             placeholder={
               activeDirectoryTab === 'leaders'
                 ? language === 'ar'
-                  ? 'بحث باسم القائد، البريد، أو الهاتف...'
+                  ? 'ابحث باسم القائد، الإيميل، أو التليفون...'
                   : 'Search by leader name, email, or phone...'
                 : language === 'ar'
-                ? 'بحث باسم الكشاف، كود العضوية (SCT-0001)...'
+                ? 'ابحث باسم الكشاف أو الكود (SCT-0001)...'
                 : 'Search by scout name or code...'
             }
             className="w-full ps-9 pe-3 py-2 rounded-lg border border-[#D5CFC5] dark:border-[#27342F] text-xs font-medium focus:ring-1 focus:ring-[#1B4332] focus:outline-none bg-white dark:bg-[#161D1A] text-stone-900 dark:text-stone-100 placeholder:text-stone-400"
@@ -786,7 +793,7 @@ export default function MembersDirectoryPage() {
         >
           {canViewAllUnits && (
             <option value="all">
-              {language === 'ar' ? 'جميع الوحدات الكشفية (12 وحدة)' : 'All 12 Scout Units'}
+              {language === 'ar' ? 'كل الفرق (12 فريق)' : 'All 12 Scout Units'}
             </option>
           )}
           {accessibleUnits.map((u) => (
@@ -806,7 +813,7 @@ export default function MembersDirectoryPage() {
               <thead>
                 <tr className="bg-zinc-50 dark:bg-zinc-900/50 text-xs font-medium text-zinc-500 border-b border-zinc-200 dark:border-zinc-800">
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'اسم القائد' : 'Leader Name'}</th>
-                  <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'البريد الإلكتروني' : 'Email Address'}</th>
+                  <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'الإيميل' : 'Email Address'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'رقم الهاتف' : 'Phone'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'الدور القيادي' : 'Primary Role'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'الفرق والمراحل' : 'Assigned Units'}</th>
@@ -817,7 +824,7 @@ export default function MembersDirectoryPage() {
                 {filteredLeaders.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-12 text-center text-xs text-zinc-400">
-                      {language === 'ar' ? 'لا يوجد قادة مطابقين للبحث' : 'No leaders matching search'}
+                      {language === 'ar' ? 'مفيش قادة مطابقين للبحث' : 'No leaders matching search'}
                     </td>
                   </tr>
                 ) : (
@@ -854,7 +861,7 @@ export default function MembersDirectoryPage() {
                           <div className="flex flex-wrap gap-1">
                             {leaderUserRoles.length === 0 || leaderUserRoles.some((ur) => ur.unit_id === null) ? (
                               <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-[11px]">
-                                {language === 'ar' ? 'كافة المراحل' : 'All Units'}
+                                {language === 'ar' ? 'كل الفرق' : 'All Units'}
                               </span>
                             ) : (
                               leaderUserRoles.map((ur) => {
@@ -873,7 +880,7 @@ export default function MembersDirectoryPage() {
                             <button
                               type="button"
                               onClick={() => setLeaderToDelete(leader)}
-                              title={language === 'ar' ? 'حذف القائد من المنظومة' : 'Delete Leader'}
+                              title={language === 'ar' ? 'مسح القائد' : 'Delete Leader'}
                               className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -900,7 +907,7 @@ export default function MembersDirectoryPage() {
                 <tr className="bg-zinc-50 dark:bg-zinc-900/50 text-xs font-medium text-zinc-500 border-b border-zinc-200 dark:border-zinc-800">
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'الكود' : 'Code'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'الاسم الكامل' : 'Scout Name'}</th>
-                  <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'المرحلة / الوحدة' : 'Unit'}</th>
+                  <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'الفريق' : 'Unit'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'الطليعة / السداسي' : 'Patrol / Six'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'السنة الدراسية' : 'Grade'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'هاتف ولي الأمر' : 'Emergency Contact'}</th>
@@ -1006,7 +1013,7 @@ export default function MembersDirectoryPage() {
                               e.stopPropagation();
                               setMemberToDelete(member);
                             }}
-                            title={language === 'ar' ? 'حذف الكشاف من المنظومة' : 'Delete Scout'}
+                            title={language === 'ar' ? 'مسح الكشاف' : 'Delete Scout'}
                             className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -1048,7 +1055,7 @@ export default function MembersDirectoryPage() {
                         <button
                           type="button"
                           onClick={() => setMemberToDelete(member)}
-                          title={language === 'ar' ? 'حذف الكشاف من المنظومة' : 'Delete Scout'}
+                          title={language === 'ar' ? 'مسح الكشاف' : 'Delete Scout'}
                           className="p-1 rounded-md text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1248,7 +1255,7 @@ export default function MembersDirectoryPage() {
                     onClick={() => handleDownloadAllBoardTamam(boardUnit, unitPatrols)}
                     disabled={downloadingTamamId === 'all' || unitPatrols.length === 0}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold shadow-xs cursor-pointer transition-colors"
-                    title={language === 'ar' ? `تحميل كشوف تمام جميع ${terms.pluralAr} المرحلة PDF` : `Download All ${terms.pluralEn} Tamam PDF`}
+                    title={language === 'ar' ? `تحميل تمام كل ${terms.pluralAr} الفريق PDF` : `Download All ${terms.pluralEn} Tamam PDF`}
                   >
                     {downloadingTamamId === 'all' ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1264,7 +1271,7 @@ export default function MembersDirectoryPage() {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-xs cursor-pointer transition-colors"
                     >
                       <Folder className="w-3.5 h-3.5" />
-                      <span>{language === 'ar' ? `إدارة وتعديل الـ${terms.pluralAr} من صفحة الوحدة` : `Manage ${terms.pluralEn} in Unit Page`}</span>
+                      <span>{language === 'ar' ? `تعديل الـ${terms.pluralAr} من صفحة الفريق` : `Manage ${terms.pluralEn} in Unit Page`}</span>
                     </Link>
                   )}
                 </div>
@@ -1429,7 +1436,7 @@ export default function MembersDirectoryPage() {
                       <div className="p-2.5 space-y-1.5 flex-1 max-h-96 overflow-y-auto">
                         {pMembers.length === 0 ? (
                           <div className="text-center py-6 text-xs text-zinc-400">
-                            {language === 'ar' ? `لا يوجد أعضاء بهذا الـ${terms.singularAr}` : `No scouts assigned`}
+                            {language === 'ar' ? `مفيش أعضاء في الـ${terms.singularAr} ده` : `No scouts assigned`}
                           </div>
                         ) : (
                           pMembers.map((scout) => (
@@ -1595,7 +1602,7 @@ export default function MembersDirectoryPage() {
                   <div className="p-2.5 space-y-1.5 flex-1 max-h-96 overflow-y-auto">
                     {unassignedMembers.length === 0 ? (
                       <div className="text-center py-6 text-xs text-zinc-400">
-                        {language === 'ar' ? `جميع الكشافين موزعون بـ${terms.pluralAr}` : `All scouts assigned!`}
+                        {language === 'ar' ? `كل الكشافة متوزعين في الـ${terms.pluralAr}` : `All scouts assigned!`}
                       </div>
                     ) : (
                       unassignedMembers.map((scout) => (
@@ -1654,7 +1661,7 @@ export default function MembersDirectoryPage() {
                     {language === 'ar' ? 'إضافة كشاف / شبل جديد' : 'Add New Scout Member'}
                   </h3>
                   <p className="text-[11px] text-zinc-500">
-                    {language === 'ar' ? 'تسجيل كشاف جديد وتعيينه بالوحدة والطليعة' : 'Register a new scout into troop rosters'}
+                    {language === 'ar' ? 'سجّل كشاف جديد واختار فريقه وطليعته' : 'Register a new scout into troop rosters'}
                   </p>
                 </div>
               </div>
@@ -1907,7 +1914,7 @@ export default function MembersDirectoryPage() {
                   <span>
                     {isSubmittingMember
                       ? language === 'ar'
-                        ? 'جاري الحفظ...'
+                        ? 'بيتحفظ...'
                         : 'Saving...'
                       : language === 'ar'
                         ? 'حفظ وإضافة الكشاف'
@@ -1933,10 +1940,10 @@ export default function MembersDirectoryPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
-                    {language === 'ar' ? 'إضافة قائد جديد للمنظومة' : 'Add New Leader'}
+                    {language === 'ar' ? 'إضافة قائد جديد' : 'Add New Leader'}
                   </h3>
                   <p className="text-[11px] text-zinc-500">
-                    {language === 'ar' ? 'تسجيل قائد وتعيين دوره والفريق المخصص له' : 'Register a leader and set role and team'}
+                    {language === 'ar' ? 'سجّل قائد جديد وحدد دوره وفريقه' : 'Register a leader and set role and team'}
                   </p>
                 </div>
               </div>
@@ -1967,7 +1974,7 @@ export default function MembersDirectoryPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  {language === 'ar' ? 'البريد الإلكتروني (حساب الدخول)' : 'Email Address (Login)'} *
+                  {language === 'ar' ? 'الإيميل (حساب الدخول)' : 'Email Address (Login)'} *
                 </label>
                 <input
                   type="email"
@@ -1992,7 +1999,7 @@ export default function MembersDirectoryPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     {language === 'ar' ? 'الدور القيادي الأساسي' : 'Primary Role'} *
@@ -2095,11 +2102,11 @@ export default function MembersDirectoryPage() {
             </div>
             <div>
               <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                {language === 'ar' ? 'تأكيد حذف الكشاف من المنظومة' : 'Confirm Scout Deletion'}
+                {language === 'ar' ? 'متأكد إنك عايز تمسح الكشاف؟' : 'Confirm Scout Deletion'}
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
                 {language === 'ar'
-                  ? `هل أنت متأكد من حذف الكشاف (${memberToDelete.full_name_ar}) بكود [${memberToDelete.member_code}]؟ سيتم حذف بيانات العضوية وسجلات الحضور الخاصة به بشكل نهائي من قاعدة البيانات.`
+                  ? `متأكد إنك عايز تمسح (${memberToDelete.full_name_ar}) [${memberToDelete.member_code}]؟ بياناته وكل حضوره هيتمسحوا نهائي.`
                   : `Are you sure you want to delete scout (${memberToDelete.full_name_ar}) [${memberToDelete.member_code}]? Their membership profile and attendance history will be permanently deleted.`}
               </p>
             </div>
@@ -2120,7 +2127,7 @@ export default function MembersDirectoryPage() {
                 className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isDeletingMember && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                <span>{language === 'ar' ? 'نعم، حذف نهائي' : 'Yes, Delete Permanently'}</span>
+                <span>{language === 'ar' ? 'أيوة، امسح' : 'Yes, Delete Permanently'}</span>
               </button>
             </div>
           </div>
@@ -2136,11 +2143,11 @@ export default function MembersDirectoryPage() {
             </div>
             <div>
               <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                {language === 'ar' ? 'تأكيد حذف حساب القائد' : 'Confirm Leader Deletion'}
+                {language === 'ar' ? 'متأكد إنك عايز تمسح حساب القائد؟' : 'Confirm Leader Deletion'}
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
                 {language === 'ar'
-                  ? `هل أنت متأكد من حذف حساب القائد (${leaderToDelete.full_name}) [${leaderToDelete.email}]؟ سيتم إلغاء كافة صلاحياته وإزالة أدواره الإدارية نهائياً من قاعدة البيانات.`
+                  ? `متأكد إنك عايز تمسح حساب (${leaderToDelete.full_name}) [${leaderToDelete.email}]؟ كل صلاحياته هتتشال نهائي.`
                   : `Are you sure you want to delete leader account (${leaderToDelete.full_name}) [${leaderToDelete.email}]? Their roles, permissions, and account will be permanently deleted.`}
               </p>
             </div>
@@ -2161,7 +2168,7 @@ export default function MembersDirectoryPage() {
                 className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isDeletingLeader && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                <span>{language === 'ar' ? 'نعم، حذف نهائي' : 'Yes, Delete Permanently'}</span>
+                <span>{language === 'ar' ? 'أيوة، امسح' : 'Yes, Delete Permanently'}</span>
               </button>
             </div>
           </div>
@@ -2352,7 +2359,7 @@ export default function MembersDirectoryPage() {
                 </h3>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
                   {language === 'ar'
-                    ? `هل أنت متأكد من حذف ${delTerms.singularAr} (${patrolToDelete.name_ar})؟ لن يتم حذف أي كشاف، وسيتم تحويل كافة أعضاء هذا الـ${delTerms.singularAr} تلقائياً إلى قائمة الأعضاء غير المسكنين لإعادة توزيعهم.`
+                    ? `متأكد إنك عايز تمسح ${delTerms.singularAr} (${patrolToDelete.name_ar})؟ الكشافة اللي فيه مش هيتمسحوا، هيرجعوا بس من غير ${delTerms.singularAr}.`
                     : `Are you sure you want to delete ${delTerms.singularEn.toLowerCase()} (${patrolToDelete.name_ar})? No scout records will be deleted; all assigned members will be moved to the unassigned list.`}
                 </p>
               </div>
@@ -2390,7 +2397,7 @@ export default function MembersDirectoryPage() {
           refreshPermissions();
           setActionSuccessMsg(
             language === 'ar'
-              ? 'تم استيراد بيانات الكشافة من ملف الإكسيل بنجاح!'
+              ? 'بيانات الكشافة اتسحبت من الإكسيل تمام!'
               : 'Scouts data imported from Excel successfully!'
           );
           setTimeout(() => setActionSuccessMsg(null), 4000);

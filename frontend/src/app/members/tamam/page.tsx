@@ -97,17 +97,17 @@ function TamamPrintContent() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 transition-colors"
             >
               <ArrowRight className="w-3.5 h-3.5" />
-              <span>العودة لدليل الأعضاء</span>
+              <span>رجوع للأعضاء</span>
             </Link>
             <div>
               <h1 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                <span>كشف تمام الحضور والغياب (Tamam Sheet)</span>
+                <span>كشف التمام (Tamam Sheet)</span>
                 <span className="text-xs px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/50 text-[#0B57D0] border border-blue-200 dark:border-blue-900">
                   {unit?.name_ar}
                 </span>
               </h1>
               <p className="text-[11px] text-zinc-500">
-                قالب التمام الكشفي المعتمد جاهز للطباعة أو الحفظ كملف PDF
+                ورقة التمام جاهزة للطباعة أو التحميل PDF
               </p>
             </div>
           </div>
@@ -126,7 +126,7 @@ function TamamPrintContent() {
                     onChange={(e) => setSelectedPatrolId(e.target.value === 'all' ? 'all' : Number(e.target.value))}
                     className="bg-transparent text-xs font-medium focus:outline-none cursor-pointer"
                   >
-                    <option value="all">جميع {uTerms.pluralAr} المرحلة ({unitPatrols.length})</option>
+                    <option value="all">كل {uTerms.pluralAr} الفريق ({unitPatrols.length})</option>
                     {unitPatrols.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name_ar} ({p.name_en || uTerms.singularEn})
@@ -192,7 +192,7 @@ function TamamPrintContent() {
       <div className="py-6 sm:py-8 px-2 sm:px-4 max-w-5xl mx-auto space-y-8 print:p-0 print:m-0 print:space-y-0">
         {patrolsToRender.length === 0 ? (
           <div className="text-center py-12 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-8 shadow-sm">
-            <p className="text-sm text-zinc-500">لا توجد طلائع مسجلة لهذه المرحلة حالياً.</p>
+            <p className="text-sm text-zinc-500">مفيش طلائع متسجلة للفريق ده لسه.</p>
           </div>
         ) : (
           patrolsToRender.map((patrol) => {
@@ -250,7 +250,7 @@ function TamamPrintContent() {
 
 export default function TamamPrintPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs">جاري تجهيز كشوف التمام...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs">بنجهز كشوف التمام...</div>}>
       <TamamPrintContent />
     </Suspense>
   );

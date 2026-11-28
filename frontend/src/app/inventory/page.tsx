@@ -186,7 +186,7 @@ export default function InventoryPage() {
     if (!purpose.trim()) {
       setFeedbackMessage({
         type: 'error',
-        text: language === 'ar' ? 'يرجى إدخال الغرض من استعارة العهدة والمخيم' : 'Please provide the camp purpose',
+        text: language === 'ar' ? 'اكتب سبب استعارة العهدة' : 'Please provide the camp purpose',
       });
       return;
     }
@@ -199,7 +199,7 @@ export default function InventoryPage() {
     if (requestedItems.length === 0) {
       setFeedbackMessage({
         type: 'error',
-        text: language === 'ar' ? 'يرجى اختيار مهمة واحدة على الأقل للاستعارة' : 'Select at least one item',
+        text: language === 'ar' ? 'اختار حاجة واحدة على الأقل عشان تحجزها' : 'Select at least one item',
       });
       return;
     }
@@ -248,7 +248,7 @@ export default function InventoryPage() {
           setPurpose('');
           setFeedbackMessage({
             type: 'success',
-            text: language === 'ar' ? 'تم تسجيل طلب حجز العهدة بنجاح وهو قيد مراجعة أمين العهدة' : t('booking_success'),
+            text: language === 'ar' ? 'طلب الحجز اتبعت ومستني موافقة أمين العهدة' : t('booking_success'),
           });
           setTimeout(() => setFeedbackMessage(null), 4000);
         } else {
@@ -288,10 +288,10 @@ export default function InventoryPage() {
               ? language === 'ar' ? 'الموافقة على الطلب' : 'Approved'
               : status === 'rejected'
               ? language === 'ar' ? 'رفض الطلب' : 'Rejected'
-              : language === 'ar' ? 'إرجاع العهدة للمخزن' : 'Returned';
+              : language === 'ar' ? 'رجوع العهدة للمخزن' : 'Returned';
           setFeedbackMessage({
             type: 'success',
-            text: language === 'ar' ? `تم تنفيذ: ${statusLabel} بنجاح` : `Request marked as ${statusLabel}`,
+            text: language === 'ar' ? `تم: ${statusLabel}` : `Request marked as ${statusLabel}`,
           });
           setTimeout(() => setFeedbackMessage(null), 3500);
         }
@@ -327,7 +327,7 @@ export default function InventoryPage() {
         fetchInventory();
         setFeedbackMessage({
           type: 'success',
-          text: language === 'ar' ? 'تمت إضافة مهمة العهدة الجديدة بنجاح للمخزن!' : 'New equipment added successfully to stock!',
+          text: language === 'ar' ? 'الحاجة اتضافت للمخزن تمام!' : 'New equipment added successfully to stock!',
         });
         setTimeout(() => setFeedbackMessage(null), 3500);
       } else {
@@ -363,7 +363,7 @@ export default function InventoryPage() {
         fetchInventory();
         setFeedbackMessage({
           type: 'success',
-          text: language === 'ar' ? 'تم تحديث بيانات ورصيد مهمة العهدة بنجاح!' : 'Equipment item updated successfully!',
+          text: language === 'ar' ? 'بيانات العهدة اتعدلت تمام!' : 'Equipment item updated successfully!',
         });
         setTimeout(() => setFeedbackMessage(null), 3500);
       } else {
@@ -389,7 +389,7 @@ export default function InventoryPage() {
         fetchBookings();
         setFeedbackMessage({
           type: 'success',
-          text: language === 'ar' ? `تم حذف مهمة العهدة (${deletingEquip.name}) نهائياً من المنظومة!` : `Equipment (${deletingEquip.name}) deleted permanently!`,
+          text: language === 'ar' ? `(${deletingEquip.name}) اتمسحت من المخزن!` : `Equipment (${deletingEquip.name}) deleted permanently!`,
         });
         setTimeout(() => setFeedbackMessage(null), 3500);
       } else {
@@ -407,11 +407,11 @@ export default function InventoryPage() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-50 flex items-center gap-2.5">
             <Package className="w-6 h-6 text-[#B45309]" strokeWidth={2} />
-            <span>{language === 'ar' ? 'منظومة إدارة العهدة والمهمات الكشفية' : 'Equipment & Inventory Management'}</span>
+            <span>{language === 'ar' ? 'العهدة والمخزن' : 'Equipment & Inventory Management'}</span>
           </h1>
           <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">
             {language === 'ar'
-              ? 'متابعة رصيد المخزن، حجز المهمات للفرق الكشفية، اعتماد الطلبات، وإضافة وتعديل وحذف العهدة.'
+              ? 'متابعة رصيد المخزن، حجز العهدة للفرق، والموافقة على الطلبات.'
               : 'Real-time stock management, team gear checkout requests, approvals, and inventory administration.'}
           </p>
         </div>
@@ -425,7 +425,7 @@ export default function InventoryPage() {
               className="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>{language === 'ar' ? '＋ إضافة مهمة عهدة جديدة' : '+ Add New Equipment'}</span>
+              <span>{language === 'ar' ? '＋ إضافة عهدة جديدة' : '+ Add New Equipment'}</span>
             </button>
           )}
 
@@ -437,8 +437,8 @@ export default function InventoryPage() {
       </div>
 
       {/* 2. Primary Navigation Tabs: Catalog vs Team Requests */}
-      <div className="flex items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-2">
-        <div className="inline-flex rounded-xl p-1 bg-[#F0F4F9] dark:bg-[#282A2C] border border-zinc-200/60 dark:border-zinc-800">
+      <div className="flex items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-2 overflow-x-auto no-scrollbar">
+        <div className="inline-flex rounded-xl p-1 bg-[#F0F4F9] dark:bg-[#282A2C] border border-zinc-200/60 dark:border-zinc-800 shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('catalog')}
@@ -449,7 +449,7 @@ export default function InventoryPage() {
             }`}
           >
             <Box className="w-4 h-4" />
-            <span>{language === 'ar' ? 'كتالوج ومخزون العهدة' : 'Equipment Catalog & Stock'}</span>
+            <span>{language === 'ar' ? 'قائمة المخزن' : 'Equipment Catalog & Stock'}</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-mono">
               {equipmentList.length}
             </span>
@@ -465,7 +465,7 @@ export default function InventoryPage() {
             }`}
           >
             <FileText className="w-4 h-4" />
-            <span>{language === 'ar' ? 'طلبات حجز العهدة من الفرق' : 'Team Equipment Requests'}</span>
+            <span>{language === 'ar' ? 'طلبات الفرق' : 'Team Equipment Requests'}</span>
             {pendingBookingsCount > 0 ? (
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-500 text-white font-mono font-bold animate-pulse">
                 {pendingBookingsCount} {language === 'ar' ? 'جديد' : 'new'}
@@ -509,7 +509,7 @@ export default function InventoryPage() {
                   type="text"
                   value={catalogSearch}
                   onChange={(e) => setCatalogSearch(e.target.value)}
-                  placeholder={language === 'ar' ? 'بحث عن مهمة بالاسم أو الكود (SKU) أو مكان التخزين...' : 'Search gear by name, SKU, or bay...'}
+                  placeholder={language === 'ar' ? 'ابحث بالاسم أو الكود (SKU) أو المكان...' : 'Search gear by name, SKU, or bay...'}
                   className="w-full ps-9 pe-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] text-xs font-medium focus:ring-1 focus:ring-emerald-800 focus:outline-none"
                 />
               </div>
@@ -524,7 +524,7 @@ export default function InventoryPage() {
                       : 'bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50'
                   }`}
                 >
-                  {language === 'ar' ? 'جميع التصنيفات' : 'All Categories'}
+                  {language === 'ar' ? 'كل التصنيفات' : 'All Categories'}
                 </button>
                 {INITIAL_EQUIPMENT_CATEGORIES.map((cat) => (
                   <button
@@ -553,7 +553,7 @@ export default function InventoryPage() {
                 ))
               ) : filteredEquipment.length === 0 ? (
                 <div className="col-span-full py-12 text-center text-xs text-zinc-400 bg-white dark:bg-[#121214] rounded-xl border border-zinc-200 dark:border-zinc-800">
-                  {language === 'ar' ? 'لا توجد مهمات مطابقة للبحث' : 'No equipment items found matching query'}
+                  {language === 'ar' ? 'مفيش حاجات مطابقة للبحث' : 'No equipment items found matching query'}
                 </div>
               ) : (
                 filteredEquipment.map((item) => {
@@ -603,7 +603,7 @@ export default function InventoryPage() {
                                 <button
                                   type="button"
                                   onClick={() => setEditingEquip(item)}
-                                  title={language === 'ar' ? 'تعديل المهمة' : 'Edit Equipment'}
+                                  title={language === 'ar' ? 'تعديل' : 'Edit Equipment'}
                                   className="p-1 rounded text-zinc-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors cursor-pointer"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
@@ -611,7 +611,7 @@ export default function InventoryPage() {
                                 <button
                                   type="button"
                                   onClick={() => setDeletingEquip(item)}
-                                  title={language === 'ar' ? 'حذف المهمة نهائياً' : 'Delete Equipment'}
+                                  title={language === 'ar' ? 'مسح' : 'Delete Equipment'}
                                   className="p-1 rounded text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -758,9 +758,9 @@ export default function InventoryPage() {
 
               {/* Cart Summary */}
               <div className="p-2.5 bg-zinc-50 dark:bg-zinc-900/50 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs">
-                <span className="font-medium text-zinc-700 dark:text-zinc-300 block mb-1">المهمات المحددة للحجز:</span>
+                <span className="font-medium text-zinc-700 dark:text-zinc-300 block mb-1">الحاجات المختارة للحجز:</span>
                 {Object.keys(cart).length === 0 ? (
-                  <span className="text-zinc-400 text-[11px] italic">لم يتم اختيار مهمات</span>
+                  <span className="text-zinc-400 text-[11px] italic">لسه مختارتش حاجة</span>
                 ) : (
                   <div className="space-y-0.5">
                     {Object.entries(cart).map(([id, qty]) => {
@@ -808,7 +808,7 @@ export default function InventoryPage() {
                     : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                 }`}
               >
-                {language === 'ar' ? 'كافة الطلبات' : 'All Requests'} ({bookings.length})
+                {language === 'ar' ? 'كل الطلبات' : 'All Requests'} ({bookings.length})
               </button>
               <button
                 type="button"
@@ -820,7 +820,7 @@ export default function InventoryPage() {
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" />
-                <span>{language === 'ar' ? 'قيد الانتظار' : 'Pending'}</span>
+                <span>{language === 'ar' ? 'مستني موافقة' : 'Pending'}</span>
                 <span className="font-mono text-[10px] px-1 py-0.2 rounded-full bg-white/20">
                   {bookings.filter((b) => b.status === 'pending').length}
                 </span>
@@ -835,7 +835,7 @@ export default function InventoryPage() {
                 }`}
               >
                 <Check className="w-3.5 h-3.5" />
-                <span>{language === 'ar' ? 'معتمدة / بالخارج' : 'Approved'}</span>
+                <span>{language === 'ar' ? 'موافق عليه / بره' : 'Approved'}</span>
                 <span className="font-mono text-[10px] px-1 py-0.2 rounded-full bg-white/20">
                   {bookings.filter((b) => b.status === 'approved').length}
                 </span>
@@ -850,7 +850,7 @@ export default function InventoryPage() {
                 }`}
               >
                 <Box className="w-3.5 h-3.5" />
-                <span>{language === 'ar' ? 'تم الإرجاع للمخزن' : 'Returned'}</span>
+                <span>{language === 'ar' ? 'رجعت المخزن' : 'Returned'}</span>
                 <span className="font-mono text-[10px] px-1 py-0.2 rounded-full bg-white/20">
                   {bookings.filter((b) => b.status === 'returned').length}
                 </span>
@@ -858,7 +858,7 @@ export default function InventoryPage() {
             </div>
 
             <div className="text-xs text-zinc-500 font-mono">
-              {language === 'ar' ? 'عرض طلبات مهمات الفرق مع التفاصيل الكاملة' : 'Showing all team gear requests with itemized breakdown'}
+              {language === 'ar' ? 'كل طلبات العهدة للفرق وتفاصيلها' : 'Showing all team gear requests with itemized breakdown'}
             </div>
           </div>
 
@@ -866,7 +866,7 @@ export default function InventoryPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredBookings.length === 0 ? (
               <div className="col-span-full py-16 text-center text-xs text-zinc-400 bg-white dark:bg-[#121214] rounded-xl border border-zinc-200 dark:border-zinc-800">
-                {language === 'ar' ? 'لا توجد طلبات عهدة في هذه الفئة' : 'No equipment requests in this category'}
+                {language === 'ar' ? 'مفيش طلبات عهدة هنا' : 'No equipment requests in this category'}
               </div>
             ) : (
               filteredBookings.map((b: any) => {
@@ -910,7 +910,7 @@ export default function InventoryPage() {
                           {b.status === 'approved'
                             ? language === 'ar' ? 'معتمد' : 'Approved'
                             : b.status === 'pending'
-                            ? language === 'ar' ? 'قيد المراجعة' : 'Pending'
+                            ? language === 'ar' ? 'مستني موافقة' : 'Pending'
                             : b.status === 'returned'
                             ? language === 'ar' ? 'تم الإرجاع' : 'Returned'
                             : b.status}
@@ -931,7 +931,7 @@ export default function InventoryPage() {
                         <div className="flex items-center justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                           <span className="flex items-center gap-1.5">
                             <Box className="w-3.5 h-3.5 text-amber-600" />
-                            <span>{language === 'ar' ? 'بيان المهمات المطلوبة:' : 'Requested Gear Breakdown:'}</span>
+                            <span>{language === 'ar' ? 'الحاجات المطلوبة:' : 'Requested Gear Breakdown:'}</span>
                           </span>
                           <span className="font-mono text-[11px] text-zinc-500">
                             {bItems.length} أصناف ({totalItemPieces} قطعة)
@@ -940,7 +940,7 @@ export default function InventoryPage() {
 
                         {bItems.length === 0 ? (
                           <div className="text-[11px] text-zinc-400 italic">
-                            {language === 'ar' ? 'لا توجد تفاصيل أصناف مسجلة لهذا الحجز' : 'No items listed'}
+                            {language === 'ar' ? 'مفيش تفاصيل أصناف للطلب ده' : 'No items listed'}
                           </div>
                         ) : (
                           <div className="space-y-1 pt-1">
@@ -954,7 +954,7 @@ export default function InventoryPage() {
                                     {item.equipment_sku || `EQ-${item.equipment_id}`}
                                   </span>
                                   <span className="font-medium text-zinc-800 dark:text-zinc-200">
-                                    {item.equipment_name || `مهمة #${item.equipment_id}`}
+                                    {item.equipment_name || `صنف #${item.equipment_id}`}
                                   </span>
                                 </div>
                                 <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
@@ -985,7 +985,7 @@ export default function InventoryPage() {
                               className="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                             >
                               <Check className="w-4 h-4 stroke-[2.5]" />
-                              <span>{language === 'ar' ? 'اعتماد وصرف العهدة' : 'Approve & Checkout'}</span>
+                              <span>{language === 'ar' ? 'موافقة وصرف' : 'Approve & Checkout'}</span>
                             </button>
                             <button
                               type="button"
@@ -1005,13 +1005,13 @@ export default function InventoryPage() {
                             className="w-full py-2 px-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                           >
                             <Box className="w-4 h-4" />
-                            <span>{language === 'ar' ? 'تسجيل إرجاع العهدة للمخزن (Mark Returned)' : 'Mark Returned to Stock'}</span>
+                            <span>{language === 'ar' ? 'تسجيل رجوع العهدة للمخزن' : 'Mark Returned to Stock'}</span>
                           </button>
                         )}
 
                         {b.status === 'returned' && (
                           <div className="w-full text-center text-xs font-semibold text-blue-700 dark:text-blue-300 py-1 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
-                            {language === 'ar' ? '✓ تم إرجاع جميع الأصناف للمخزن بنجاح' : '✓ All items returned to inventory'}
+                            {language === 'ar' ? '✓ الحاجات كلها رجعت المخزن تمام' : '✓ All items returned to inventory'}
                           </div>
                         )}
                       </div>
@@ -1026,12 +1026,12 @@ export default function InventoryPage() {
 
       {/* 5. MODAL: ADD NEW EQUIPMENT ITEM */}
       {isAddEquipModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-[#121214] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 max-w-lg w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
+          <div className="bg-white dark:bg-[#121214] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
               <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <Box className="w-5 h-5 text-emerald-700" />
-                <span>{language === 'ar' ? 'إضافة مهمة عهدة جديدة للمخزن' : 'Add New Equipment Item'}</span>
+                <span>{language === 'ar' ? 'إضافة صنف عهدة للمخزن' : 'Add New Equipment Item'}</span>
               </h3>
               <button
                 type="button"
@@ -1045,7 +1045,7 @@ export default function InventoryPage() {
             <form onSubmit={handleAddEquipmentSubmit} className="space-y-3.5 text-xs">
               <div>
                 <label className="font-semibold text-zinc-700 dark:text-zinc-300 mb-1 block">
-                  {language === 'ar' ? 'اسم المهمة / الصنف *' : 'Equipment Name *'}
+                  {language === 'ar' ? 'اسم الصنف *' : 'Equipment Name *'}
                 </label>
                 <input
                   type="text"
@@ -1057,7 +1057,7 @@ export default function InventoryPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-zinc-700 dark:text-zinc-300 mb-1 block">
                     {language === 'ar' ? 'التصنيف' : 'Category'}
@@ -1089,7 +1089,7 @@ export default function InventoryPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="font-semibold text-zinc-700 dark:text-zinc-300 mb-1 block">
                     {language === 'ar' ? 'الرصيد الإجمالي *' : 'Total Stock *'}
@@ -1158,12 +1158,12 @@ export default function InventoryPage() {
 
       {/* 6. MODAL: EDIT EQUIPMENT ITEM */}
       {editingEquip && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-[#121214] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 max-w-lg w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
+          <div className="bg-white dark:bg-[#121214] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
               <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <Edit className="w-5 h-5 text-blue-600" />
-                <span>{language === 'ar' ? 'تعديل بيانات مهمة العهدة' : 'Edit Equipment Item'}</span>
+                <span>{language === 'ar' ? 'تعديل الصنف' : 'Edit Equipment Item'}</span>
               </h3>
               <button
                 type="button"
@@ -1177,7 +1177,7 @@ export default function InventoryPage() {
             <form onSubmit={handleEditEquipmentSubmit} className="space-y-3.5 text-xs">
               <div>
                 <label className="font-semibold text-zinc-700 dark:text-zinc-300 mb-1 block">
-                  {language === 'ar' ? 'اسم المهمة / الصنف *' : 'Equipment Name *'}
+                  {language === 'ar' ? 'اسم الصنف *' : 'Equipment Name *'}
                 </label>
                 <input
                   type="text"
@@ -1188,7 +1188,7 @@ export default function InventoryPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-zinc-700 dark:text-zinc-300 mb-1 block">
                     {language === 'ar' ? 'التصنيف' : 'Category'}
@@ -1220,7 +1220,7 @@ export default function InventoryPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="font-semibold text-zinc-700 dark:text-zinc-300 mb-1 block">
                     {language === 'ar' ? 'الرصيد الإجمالي *' : 'Total Stock *'}
@@ -1295,11 +1295,11 @@ export default function InventoryPage() {
             </div>
             <div>
               <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                {language === 'ar' ? 'تأكيد حذف مهمة العهدة نهائياً' : 'Confirm Delete Equipment'}
+                {language === 'ar' ? 'متأكد إنك عايز تمسح الصنف ده؟' : 'Confirm Delete Equipment'}
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
                 {language === 'ar'
-                  ? `هل أنت متأكد من حذف المهمة (${deletingEquip.name}) بكود [${deletingEquip.sku}] نهائياً من سجلات العهدة؟ سيتم حذف بيانات الرصيد وسجلات الحجز المرتبطة بها.`
+                  ? `متأكد إنك عايز تمسح (${deletingEquip.name}) [${deletingEquip.sku}]؟ بيانات الرصيد والحجوزات بتاعته هتتمسح.`
                   : `Are you sure you want to permanently delete equipment (${deletingEquip.name}) [${deletingEquip.sku}]? All inventory counts and booking associations will be removed.`}
               </p>
             </div>

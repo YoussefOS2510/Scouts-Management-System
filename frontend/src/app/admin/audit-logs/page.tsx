@@ -73,7 +73,7 @@ export default function LeaderAuditLogsPage() {
           <RefreshCw className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
         </div>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-medium">
-          {language === 'ar' ? 'جاري التحقق من الصلاحيات...' : 'Verifying leader permissions...'}
+          {language === 'ar' ? 'بنتأكد من الصلاحيات...' : 'Verifying leader permissions...'}
         </p>
       </div>
     );
@@ -86,18 +86,18 @@ export default function LeaderAuditLogsPage() {
           <ShieldAlert className="w-6 h-6" strokeWidth={1.5} />
         </div>
         <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-          {language === 'ar' ? 'وصول مقيّد: سجل تتبع القادة' : 'Restricted Access: Leader Action Tracking'}
+          {language === 'ar' ? 'مش مسموحلك تفتح سجل شغل القادة' : 'Restricted Access: Leader Action Tracking'}
         </h2>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {language === 'ar'
-            ? 'سجل العمليات متاح فقط لقائد الفوج لمراجعة وتدقيق الإجراءات المتخذة في المنظومة.'
+            ? 'السجل ده متاح لقائد الفوج بس عشان يتابع شغل القادة.'
             : 'The leader audit trail is restricted to the Group Leader to inspect actions taken across the system.'}
         </p>
         <Link
           href="/"
           className="inline-block px-4 py-2 rounded-md bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-xs transition-colors dark:bg-emerald-700 dark:hover:bg-emerald-600"
         >
-          {language === 'ar' ? 'العودة إلى لوحة التحكم' : 'Return to Dashboard'}
+          {language === 'ar' ? 'رجوع للرئيسية' : 'Return to Dashboard'}
         </Link>
       </div>
     );
@@ -143,7 +143,7 @@ export default function LeaderAuditLogsPage() {
         return {
           icon: UploadCloud,
           color: 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
-          label: language === 'ar' ? 'وسائط وDrive' : 'Media',
+          label: language === 'ar' ? 'صور وفيديوهات' : 'Media',
         };
       case 'user_login':
         return {
@@ -185,7 +185,7 @@ export default function LeaderAuditLogsPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={language === 'ar' ? 'بحث باسم القائد أو تفاصيل الإجراء...' : 'Search leader or details...'}
+            placeholder={language === 'ar' ? 'ابحث باسم القائد أو التفاصيل...' : 'Search leader or details...'}
             className="w-full ps-9 pe-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:ring-1 focus:ring-zinc-900 dark:focus:ring-zinc-100 focus:outline-none"
           />
         </div>
@@ -197,7 +197,7 @@ export default function LeaderAuditLogsPage() {
             onChange={(e) => setSelectedUserFilter(e.target.value)}
             className="w-full px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:ring-1 focus:ring-zinc-900 dark:focus:ring-zinc-100 focus:outline-none"
           >
-            <option value="all">{language === 'ar' ? 'جميع القادة' : 'All Leaders'}</option>
+            <option value="all">{language === 'ar' ? 'كل القادة' : 'All Leaders'}</option>
             {allUsers.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.full_name.split(' (')[0]}
@@ -213,7 +213,7 @@ export default function LeaderAuditLogsPage() {
             onChange={(e) => setSelectedUnitFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
             className="w-full px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:ring-1 focus:ring-zinc-900 dark:focus:ring-zinc-100 focus:outline-none"
           >
-            <option value="all">{language === 'ar' ? 'جميع الفرق والمراحل' : 'All Units / Teams'}</option>
+            <option value="all">{language === 'ar' ? 'كل الفرق' : 'All Units / Teams'}</option>
             {INITIAL_UNITS.map((u) => (
               <option key={u.id} value={u.id}>
                 {language === 'ar' ? u.name_ar : u.name_en}
@@ -229,13 +229,13 @@ export default function LeaderAuditLogsPage() {
             onChange={(e) => setSelectedActionFilter(e.target.value)}
             className="w-full px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:ring-1 focus:ring-zinc-900 dark:focus:ring-zinc-100 focus:outline-none"
           >
-            <option value="all">{language === 'ar' ? 'جميع أنواع العمليات' : 'All Action Types'}</option>
+            <option value="all">{language === 'ar' ? 'كل الحاجات' : 'All Action Types'}</option>
             <option value="attendance_saved">{language === 'ar' ? 'تسجيل حضور' : 'Attendance Saved'}</option>
             <option value="booking_created">{language === 'ar' ? 'طلب حجز عهدة' : 'Booking Created'}</option>
-            <option value="booking_approved">{language === 'ar' ? 'اعتماد حجز' : 'Booking Approved'}</option>
+            <option value="booking_approved">{language === 'ar' ? 'موافقة على حجز' : 'Booking Approved'}</option>
             <option value="permission_overridden">{language === 'ar' ? 'تعديل صلاحيات' : 'Permission Override'}</option>
-            <option value="media_uploaded">{language === 'ar' ? 'رفع وسائط' : 'Media Upload'}</option>
-            <option value="user_login">{language === 'ar' ? 'تسجيل دخول' : 'User Login'}</option>
+            <option value="media_uploaded">{language === 'ar' ? 'رفع صور وفيديوهات' : 'Media Upload'}</option>
+            <option value="user_login">{language === 'ar' ? 'دخول' : 'User Login'}</option>
           </select>
         </div>
       </div>
@@ -244,7 +244,7 @@ export default function LeaderAuditLogsPage() {
       <div className="bg-white dark:bg-[#121214] rounded-lg border border-zinc-200 dark:border-zinc-800 divide-y divide-zinc-100 dark:divide-zinc-800/60 overflow-hidden">
         {filteredLogs.length === 0 ? (
           <div className="p-12 text-center text-zinc-400 dark:text-zinc-500 text-xs font-mono">
-            {language === 'ar' ? 'لا توجد سجلات مطابقة لخيارات الفلترة' : 'No audit entries match the filters'}
+            {language === 'ar' ? 'مفيش حاجة مطابقة للبحث ده' : 'No audit entries match the filters'}
           </div>
         ) : (
           filteredLogs.map((log) => {

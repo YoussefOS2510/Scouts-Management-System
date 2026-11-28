@@ -43,11 +43,11 @@ import {
 
 const EVENT_PRESETS = [
   { ar: 'اجتماع كشفي أسبوعي', en: 'Weekly Scout Meeting', type: 'meeting' },
-  { ar: 'مخيم تدريبي كشفي', en: 'Scout Training Camp', type: 'camp' },
-  { ar: 'رحلة خلوية واستكشاف', en: 'Scout Hike & Exploration', type: 'trip' },
+  { ar: 'مخيم تدريبي', en: 'Scout Training Camp', type: 'camp' },
+  { ar: 'رحلة خلوية', en: 'Scout Hike & Exploration', type: 'trip' },
   { ar: 'يوم روحي وخدمة', en: 'Spiritual Day & Service', type: 'service' },
   { ar: 'مسابقة ودوري رياضي', en: 'Sports Tournament & Games', type: 'competition' },
-  { ar: 'حفل قبول ووعد كشفي', en: 'Promise & Investiture Ceremony', type: 'celebration' },
+  { ar: 'حفلة ووعد كشفي', en: 'Promise & Investiture Ceremony', type: 'celebration' },
 ];
 
 function EventsPageContent() {
@@ -243,7 +243,7 @@ function EventsPageContent() {
         setEvents((prev) => [newSession, ...prev]);
         setNotification(
           language === 'ar'
-            ? `تم إنشاء فعالية "${newSession.session_title}" بنجاح!`
+            ? `نشاط "${newSession.session_title}" اتضاف تمام!`
             : `Event "${newSession.session_title}" created successfully!`
         );
         setTimeout(() => setNotification(null), 4000);
@@ -306,7 +306,7 @@ function EventsPageContent() {
         );
         setIsEditEventModalOpen(false);
         setNotification(
-          language === 'ar' ? 'تم تحديث بيانات الفعالية بنجاح!' : 'Event updated successfully!'
+          language === 'ar' ? 'النشاط اتعدل تمام!' : 'Event updated successfully!'
         );
         setTimeout(() => setNotification(null), 4000);
       } else {
@@ -322,13 +322,13 @@ function EventsPageContent() {
   const handleDeleteEvent = async (evt: AttendanceSession) => {
     const confirmMsg =
       language === 'ar'
-        ? `هل أنت متأكد من حذف فعالية "${evt.session_title}"؟ سيتم حذف جميع سجلات حضورها المرتبطة بها.`
+        ? `متأكد إنك عايز تمسح نشاط "${evt.session_title}"؟ كل سجلات الحضور بتاعته هتتمسح.`
         : `Are you sure you want to delete event "${evt.session_title}"? All associated attendance records will be removed.`;
 
     const ok = await confirm({
-      title: language === 'ar' ? 'حذف الفعالية' : 'Delete Event',
+      title: language === 'ar' ? 'مسح النشاط' : 'Delete Event',
       message: confirmMsg,
-      confirmText: language === 'ar' ? 'حذف' : 'Delete',
+      confirmText: language === 'ar' ? 'امسح' : 'Delete',
       cancelText: language === 'ar' ? 'إلغاء' : 'Cancel',
       destructive: true,
     });
@@ -340,7 +340,7 @@ function EventsPageContent() {
       if (data.success) {
         setEvents((prev) => prev.filter((e) => e.id !== evt.id));
         setNotification(
-          language === 'ar' ? 'تم حذف الفعالية بنجاح!' : 'Event deleted successfully!'
+          language === 'ar' ? 'النشاط اتمسح!' : 'Event deleted successfully!'
         );
         setTimeout(() => setNotification(null), 4000);
       } else {
@@ -403,7 +403,7 @@ function EventsPageContent() {
           <RefreshCw className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
         </div>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-medium">
-          {language === 'ar' ? 'جاري التحقق من الصلاحيات...' : 'Verifying leader permissions...'}
+          {language === 'ar' ? 'بنتأكد من الصلاحيات...' : 'Verifying leader permissions...'}
         </p>
       </div>
     );
@@ -430,7 +430,7 @@ function EventsPageContent() {
                 <Link
                   href={`/units/${selectedUnitId}`}
                   className="text-xs px-2.5 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-medium border border-sky-500/20 hover:bg-sky-500/20 transition-colors"
-                  title={language === 'ar' ? 'عرض صفحة الوحدة' : 'View Unit Page'}
+                  title={language === 'ar' ? 'فتح صفحة الفريق' : 'View Unit Page'}
                 >
                   {language === 'ar' ? currentUnitObj.name_ar : currentUnitObj.name_en}
                 </Link>
@@ -446,9 +446,9 @@ function EventsPageContent() {
         </div>
 
         {/* Unit Selector & Add Event Button */}
-        <div className="flex items-center gap-2.5 self-start sm:self-center">
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto self-start sm:self-center">
           {/* Unit Dropdown */}
-          <div className="flex items-center gap-2 bg-neutral-100 dark:bg-[#0B0F17] rounded-xl px-3 py-2 border border-neutral-200/80 dark:border-neutral-800/80">
+          <div className="flex items-center gap-2 bg-neutral-100 dark:bg-[#0B0F17] rounded-xl px-3 py-2 border border-neutral-200/80 dark:border-neutral-800/80 flex-1 sm:flex-initial min-w-0">
             <Folder className="w-4 h-4 text-sky-500 shrink-0" />
             <select
               value={selectedUnitId}
@@ -497,10 +497,10 @@ function EventsPageContent() {
       {/* 2. TAB CONTROLS & FILTER BAR */}
       <div className="bg-white dark:bg-[#111827] rounded-2xl p-3 sm:p-4 border border-neutral-200 dark:border-neutral-800/80 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-none">
         {/* Tabs: Upcoming vs Previous */}
-        <div className="inline-flex rounded-xl p-1 bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200/80 dark:border-neutral-800/80 self-start">
+        <div className="inline-flex w-full sm:w-auto rounded-xl p-1 bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200/80 dark:border-neutral-800/80 self-start">
           <button
             onClick={() => setActiveTab('upcoming')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial justify-center px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'upcoming'
                 ? 'bg-white dark:bg-[#1E293B] text-sky-600 dark:text-sky-400 shadow-xs'
                 : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
@@ -521,7 +521,7 @@ function EventsPageContent() {
 
           <button
             onClick={() => setActiveTab('previous')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial justify-center px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'previous'
                 ? 'bg-white dark:bg-[#1E293B] text-sky-600 dark:text-sky-400 shadow-xs'
                 : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
@@ -550,7 +550,7 @@ function EventsPageContent() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={language === 'ar' ? 'بحث عن فعالية أو مكان...' : 'Search event, location...'}
+              placeholder={language === 'ar' ? 'ابحث عن نشاط أو مكان...' : 'Search event, location...'}
               className="bg-transparent border-none text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-0 w-full"
               dir="auto"
             />
@@ -569,7 +569,7 @@ function EventsPageContent() {
               onChange={(e) => setSelectedTypeFilter(e.target.value)}
               className="bg-transparent border-none text-xs font-medium text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-0 cursor-pointer"
             >
-              <option value="all" className="dark:bg-[#111827]">{language === 'ar' ? 'جميع الأنواع' : 'All Types'}</option>
+              <option value="all" className="dark:bg-[#111827]">{language === 'ar' ? 'كل الأنواع' : 'All Types'}</option>
               <option value="meeting" className="dark:bg-[#111827]">{t('type_meeting')}</option>
               <option value="camp" className="dark:bg-[#111827]">{t('type_camp')}</option>
               <option value="trip" className="dark:bg-[#111827]">{t('type_trip')}</option>
@@ -586,7 +586,7 @@ function EventsPageContent() {
         <div className="py-20 text-center space-y-3">
           <RefreshCw className="w-6 h-6 animate-spin text-sky-500 mx-auto" />
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            {language === 'ar' ? 'جاري تحميل الفعاليات...' : 'Loading events directory...'}
+            {language === 'ar' ? 'بنحمل الأنشطة...' : 'Loading events directory...'}
           </p>
         </div>
       ) : displayedEvents.length === 0 ? (
@@ -597,8 +597,8 @@ function EventsPageContent() {
           <div className="space-y-1.5 max-w-md mx-auto">
             <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
               {activeTab === 'upcoming'
-                ? language === 'ar' ? 'لا توجد فعاليات قادمة مسجلة' : 'No Upcoming Events'
-                : language === 'ar' ? 'لا توجد فعاليات سابقة مسجلة' : 'No Previous Events'}
+                ? language === 'ar' ? 'مفيش أنشطة جاية' : 'No Upcoming Events'
+                : language === 'ar' ? 'مفيش أنشطة قديمة' : 'No Previous Events'}
             </h3>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
               {activeTab === 'upcoming' ? t('no_upcoming_events') : t('no_previous_events')}
@@ -760,10 +760,10 @@ function EventsPageContent() {
                     <Link
                       href={`/attendance?sessionId=${evt.id}&unitId=${evt.unit_id}&scanTamam=1`}
                       className="py-2.5 px-3 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs shrink-0"
-                      title={language === 'ar' ? 'مسح التمام بالذكاء الاصطناعي' : 'Scan Tamam Photos (AI)'}
+                      title={language === 'ar' ? 'قراءة التمام بالـ AI' : 'Scan Tamam Photos (AI)'}
                     >
                       <Camera className="w-4 h-4" />
-                      <span className="hidden sm:inline">{language === 'ar' ? 'مسح التمام (AI)' : 'Scan AI'}</span>
+                      <span className="hidden sm:inline">{language === 'ar' ? 'قراءة التمام (AI)' : 'Scan AI'}</span>
                     </Link>
                   )}
                 </div>
@@ -777,8 +777,8 @@ function EventsPageContent() {
       {/* 4. MODAL: CREATE NEW EVENT */}
       {/* ========================================================================= */}
       {isNewEventModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp">
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20">
@@ -790,7 +790,7 @@ function EventsPageContent() {
                   </h3>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     {language === 'ar'
-                      ? `إضافة فعالية جديدة لوحدة ${currentUnitObj?.name_ar || ''}`
+                      ? `نشاط جديد لفريق ${currentUnitObj?.name_ar || ''}`
                       : `Add event for unit ${currentUnitObj?.name_en || ''}`}
                   </p>
                 </div>
@@ -808,7 +808,7 @@ function EventsPageContent() {
               <div className="space-y-1.5">
                 <label className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-amber-500" />
-                  <span>{language === 'ar' ? 'نماذج جاهزة سريعة:' : 'Quick Presets:'}</span>
+                  <span>{language === 'ar' ? 'اختيارات سريعة:' : 'Quick Presets:'}</span>
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {EVENT_PRESETS.map((preset, idx) => (
@@ -837,7 +837,7 @@ function EventsPageContent() {
                   required
                   value={newEventTitle}
                   onChange={(e) => setNewEventTitle(e.target.value)}
-                  placeholder={language === 'ar' ? 'مثال: اجتماع الجمعة الأسبوعي' : 'e.g. Weekly Scout Meeting'}
+                  placeholder={language === 'ar' ? 'زي: اجتماع الجمعة' : 'e.g. Weekly Scout Meeting'}
                   className="w-full bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
                   dir="auto"
                 />
@@ -887,7 +887,7 @@ function EventsPageContent() {
                   type="text"
                   value={newEventLocation}
                   onChange={(e) => setNewEventLocation(e.target.value)}
-                  placeholder={language === 'ar' ? 'مثال: فناء الكنيسة، أرض المخيم...' : 'e.g. Church Court, Camp ground...'}
+                  placeholder={language === 'ar' ? 'زي: حوش الكنيسة، أرض المعسكر...' : 'e.g. Church Court, Camp ground...'}
                   className="w-full bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
                   dir="auto"
                 />
@@ -902,7 +902,7 @@ function EventsPageContent() {
                   rows={2}
                   value={newEventNotes}
                   onChange={(e) => setNewEventNotes(e.target.value)}
-                  placeholder={language === 'ar' ? 'ملاحظات أو تفاصيل إضافية...' : 'Additional notes or instructions...'}
+                  placeholder={language === 'ar' ? 'أي ملاحظات أو تفاصيل زيادة...' : 'Additional notes or instructions...'}
                   className="w-full bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
                   dir="auto"
                 />
@@ -918,7 +918,7 @@ function EventsPageContent() {
                 />
                 <span>
                   {language === 'ar'
-                    ? 'الانتقال المباشر لتسجيل الحضور فور إنشاء الفعالية'
+                    ? 'افتح كشف الحضور علطول بعد ما تضيف النشاط'
                     : 'Go directly to roll-call roster after creating event'}
                 </span>
               </label>
@@ -938,7 +938,7 @@ function EventsPageContent() {
                   className="px-5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   {isSubmitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  <span>{language === 'ar' ? 'إنشاء الفعالية' : 'Create Event'}</span>
+                  <span>{language === 'ar' ? 'إضافة النشاط' : 'Create Event'}</span>
                 </button>
               </div>
             </form>
@@ -950,8 +950,8 @@ function EventsPageContent() {
       {/* 5. MODAL: EDIT EVENT */}
       {/* ========================================================================= */}
       {isEditEventModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-md rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp">
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60">
               <div className="flex items-center gap-2">
                 <Pencil className="w-4 h-4 text-sky-500" />
@@ -982,7 +982,7 @@ function EventsPageContent() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                     {t('event_date')}
@@ -1055,7 +1055,7 @@ function EventsPageContent() {
                   className="px-5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
-                  <span>{language === 'ar' ? 'حفظ التعديلات' : 'Save Changes'}</span>
+                  <span>{language === 'ar' ? 'حفظ التعديل' : 'Save Changes'}</span>
                 </button>
               </div>
             </form>

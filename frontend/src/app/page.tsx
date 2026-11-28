@@ -168,7 +168,7 @@ export default function DashboardPage() {
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-neutral-400 rtl:rotate-180" />
           <span className="text-neutral-900 dark:text-neutral-100 font-semibold">
-            {language === 'ar' ? 'دليل الوحدات الكشفية' : 'Unit Directory'}
+            {language === 'ar' ? 'الفرق الكشفية' : 'Unit Directory'}
           </span>
           <span className="text-xs px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 font-mono ms-1 border border-sky-200/80 dark:border-sky-800/60 font-semibold">
             {displayUnits.length}
@@ -211,7 +211,7 @@ export default function DashboardPage() {
         <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
           <span className="text-xs font-medium text-neutral-400 dark:text-neutral-400 shrink-0 me-1 flex items-center gap-1">
             <Filter className="w-3.5 h-3.5" />
-            <span>{language === 'ar' ? 'تصفية الفرق:' : 'Filter Teams:'}</span>
+            <span>{language === 'ar' ? 'فلترة:' : 'Filter Teams:'}</span>
           </span>
 
           {accessibleUnits.length <= 8 ? (
@@ -467,7 +467,7 @@ export default function DashboardPage() {
                             className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#1E293B]"
                           >
                             <Folder className="w-4 h-4 text-sky-500" />
-                            <span>{language === 'ar' ? 'صفحة الوحدة والأنشطة' : 'Unit Hub & Roster'}</span>
+                            <span>{language === 'ar' ? 'صفحة الفريق' : 'Unit Hub & Roster'}</span>
                           </Link>
                           {canTakeAttendance && (
                             <Link
@@ -476,7 +476,7 @@ export default function DashboardPage() {
                               className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#1E293B]"
                             >
                               <CalendarCheck className="w-4 h-4 text-emerald-500" />
-                              <span>{language === 'ar' ? 'الفعاليات وسجل الحضور' : 'Events & Attendance'}</span>
+                              <span>{language === 'ar' ? 'الأنشطة والحضور' : 'Events & Attendance'}</span>
                             </Link>
                           )}
                           {canViewAnalytics && (
@@ -486,7 +486,7 @@ export default function DashboardPage() {
                               className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#1E293B]"
                             >
                               <FileSpreadsheet className="w-4 h-4 text-sky-500" />
-                              <span>{language === 'ar' ? 'تحليلات الوحدة' : 'Unit Analytics'}</span>
+                              <span>{language === 'ar' ? 'إحصائيات الفريق' : 'Unit Analytics'}</span>
                             </Link>
                           )}
                           {canViewMembers && (
@@ -496,7 +496,7 @@ export default function DashboardPage() {
                               className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#1E293B]"
                             >
                               <Users className="w-4 h-4 text-amber-500" />
-                              <span>{language === 'ar' ? 'دليل الأعضاء' : 'Unit Members'}</span>
+                              <span>{language === 'ar' ? 'أعضاء الفريق' : 'Unit Members'}</span>
                             </Link>
                           )}
                           {canUploadMedia && (
@@ -506,7 +506,7 @@ export default function DashboardPage() {
                               className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#1E293B]"
                             >
                               <UploadCloud className="w-4 h-4 text-purple-500" />
-                              <span>{language === 'ar' ? 'وسائط الوحدة' : 'Media Archive'}</span>
+                              <span>{language === 'ar' ? 'الصور والفيديوهات' : 'Media Archive'}</span>
                             </Link>
                           )}
                         </div>
@@ -525,12 +525,12 @@ export default function DashboardPage() {
             <div className="min-w-[540px]">
               {/* Table Header */}
               <div className="h-10 px-4 border-b border-sky-200/70 dark:border-neutral-800/80 bg-sky-50/70 dark:bg-[#161F30] flex items-center text-xs font-semibold text-slate-600 dark:text-neutral-400">
-                <div className="w-1/3 min-w-[180px]">{language === 'ar' ? 'اسم الوحدة الكشفية' : 'Unit Name'}</div>
-                <div className="w-1/4 hidden sm:block">{language === 'ar' ? 'المرحلة والنوع' : 'Stage & Gender'}</div>
-                <div className="w-1/4 hidden md:block">{language === 'ar' ? 'الصف الدراسي' : 'Target Grade'}</div>
-                <div className="w-20 text-center">{language === 'ar' ? 'الأعضاء' : 'Members'}</div>
+                <div className="w-1/3 min-w-[180px]">{language === 'ar' ? 'اسم الفريق' : 'Unit Name'}</div>
+                <div className="w-1/4 hidden sm:block">{language === 'ar' ? 'المرحلة' : 'Stage & Gender'}</div>
+                <div className="w-1/4 hidden md:block">{language === 'ar' ? 'السنة' : 'Target Grade'}</div>
+                <div className="w-20 text-center">{language === 'ar' ? 'العدد' : 'Members'}</div>
                 <div className="w-20 text-center">{language === 'ar' ? 'المسار' : 'Stream'}</div>
-                <div className="ms-auto text-end">{language === 'ar' ? 'الإجراء' : 'Action'}</div>
+                <div className="ms-auto text-end">{language === 'ar' ? 'عرض' : 'Action'}</div>
               </div>
 
               {/* Rows */}
@@ -591,7 +591,7 @@ export default function DashboardPage() {
                         href={`/units/${unit.id}`}
                         className="px-3 py-1 rounded-lg text-xs font-semibold bg-neutral-100 hover:bg-neutral-200/70 dark:bg-[#1E293B] dark:hover:bg-neutral-700/80 text-neutral-800 dark:text-neutral-200 transition-colors border border-neutral-200/80 dark:border-neutral-700/50"
                       >
-                        {language === 'ar' ? 'عرض الوحدة' : 'View Unit'}
+                        {language === 'ar' ? 'فتح' : 'View Unit'}
                       </Link>
                     </div>
                   </div>
