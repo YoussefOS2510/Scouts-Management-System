@@ -152,11 +152,13 @@ export function GoogleWorkspaceLayout({
           label: language === 'ar' ? 'عرين الكشاف' : 'Scout Space',
           icon: Compass,
           badge: currentMember?.member_code,
+          colorClass: 'text-teal-600 dark:text-teal-400',
         },
         {
           href: '/media',
           label: language === 'ar' ? 'مكتبة الوسائط' : 'Media Archive',
           icon: UploadCloud,
+          colorClass: 'text-purple-600 dark:text-purple-400',
         },
       ]
     : [
@@ -165,6 +167,7 @@ export function GoogleWorkspaceLayout({
           label: language === 'ar' ? 'الوحدات الكشفية' : 'Scout Units',
           icon: Folder,
           badge: isSuperAdmin ? '12' : String(accessibleUnits.length || 0),
+          colorClass: 'text-sky-600 dark:text-sky-400',
         },
         ...(canAccessAnalytics
           ? [
@@ -172,6 +175,7 @@ export function GoogleWorkspaceLayout({
                 href: '/admin/analytics',
                 label: language === 'ar' ? 'تحليلات الحضور' : 'Analytics',
                 icon: BarChart3,
+                colorClass: 'text-indigo-600 dark:text-indigo-400',
               },
             ]
           : []),
@@ -181,6 +185,7 @@ export function GoogleWorkspaceLayout({
                 href: '/members',
                 label: language === 'ar' ? 'دليل الأعضاء' : 'Members Directory',
                 icon: Users,
+                colorClass: 'text-emerald-600 dark:text-emerald-400',
               },
             ]
           : []),
@@ -190,6 +195,7 @@ export function GoogleWorkspaceLayout({
                 href: '/inventory',
                 label: language === 'ar' ? 'إدارة العهدة' : 'Gear & Inventory',
                 icon: Package,
+                colorClass: 'text-amber-600 dark:text-amber-400',
               },
             ]
           : []),
@@ -199,6 +205,7 @@ export function GoogleWorkspaceLayout({
                 href: '/media',
                 label: language === 'ar' ? 'مكتبة الوسائط' : 'Media Library',
                 icon: UploadCloud,
+                colorClass: 'text-purple-600 dark:text-purple-400',
               },
             ]
           : []),
@@ -209,6 +216,7 @@ export function GoogleWorkspaceLayout({
       href: '/admin/permissions',
       label: language === 'ar' ? 'الصلاحيات' : 'Permissions',
       icon: ShieldCheck,
+      colorClass: 'text-rose-600 dark:text-rose-400',
     });
   }
 
@@ -307,7 +315,8 @@ export function GoogleWorkspaceLayout({
   return (
     <div className="min-h-screen flex flex-col text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased print:min-h-0 print:block print:bg-white print:text-black">
       {/* 1. TOP APP BAR (SaaS Standard Header) */}
-      <header className="h-16 shrink-0 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md shadow-[0_1px_2px_rgba(15,23,42,0.04)] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 relative print:hidden">
+      <header className="h-16 shrink-0 bg-gradient-to-b from-white via-white to-sky-50/60 dark:from-[#111827]/95 dark:via-[#111827]/95 dark:to-[#111827]/95 backdrop-blur-md shadow-[0_1px_2px_rgba(15,23,42,0.05)] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 z-40 border-b border-sky-200/70 dark:border-neutral-800/60 relative print:hidden">
+        <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-sky-600 via-emerald-500 to-amber-500" />
         {isMobileSearchOpen ? (
           /* Mobile Search Bar Overlay (Active) */
           <div className="flex-1 flex items-center gap-2 px-1">
@@ -387,10 +396,10 @@ export function GoogleWorkspaceLayout({
 
             {/* Center: Central Search Bar (Desktop) */}
             <div ref={searchRef} className="flex-1 max-w-2xl relative mx-2 hidden sm:block">
-              <div className={`flex items-center gap-3 bg-neutral-100 dark:bg-[#0B0F17] hover:bg-neutral-200/60 dark:hover:bg-[#161F30] rounded-xl h-10 px-3.5 transition-all border ${
+              <div className={`flex items-center gap-3 bg-sky-50/75 dark:bg-[#0B0F17] hover:bg-sky-100/70 dark:hover:bg-[#161F30] rounded-xl h-10 px-3.5 transition-all border ${
                 isSearchFocused
                   ? 'border-sky-500/60 ring-1 ring-sky-500/40 bg-white dark:bg-[#111827]'
-                  : 'border-transparent dark:border-neutral-800/80'
+                  : 'border-sky-200/70 dark:border-neutral-800/80'
               }`}>
                 <Search className="w-4 h-4 text-neutral-400 dark:text-neutral-500 shrink-0" />
                 <input
@@ -663,16 +672,16 @@ export function GoogleWorkspaceLayout({
         <aside
           className={`${
             isSidebarOpen ? 'w-64' : 'w-20'
-          } hidden md:flex flex-col shrink-0 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md p-3 transition-all duration-200 border-e border-neutral-200/80 dark:border-neutral-800/60 select-none print:hidden`}
+          } hidden md:flex flex-col shrink-0 bg-gradient-to-b from-[#EDF4FC] to-[#E2ECF8] dark:from-[#111827]/95 dark:to-[#0F172A]/95 backdrop-blur-md p-3 transition-all duration-200 border-e border-sky-200/80 dark:border-neutral-800/60 select-none print:hidden`}
         >
           {/* New Action Button (Only visible if the leader has permission for at least one action) */}
           {hasAnyNewAction && (
             <div ref={newMenuRef} className="relative mb-3">
               <button
                 onClick={() => setIsNewMenuOpen(!isNewMenuOpen)}
-                className={`bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white rounded-xl ${
+                className={`bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 active:from-sky-700 active:to-blue-700 text-white rounded-xl ${
                   isSidebarOpen ? 'px-4 py-2.5 gap-2.5 w-full justify-start' : 'w-10 h-10 justify-center mx-auto'
-                } font-medium flex items-center transition-all cursor-pointer shadow-xs`}
+                } font-medium flex items-center transition-all cursor-pointer shadow-md shadow-sky-600/20`}
                 title={language === 'ar' ? 'إجراء جديد' : 'New Action'}
               >
                 <Plus className="w-4 h-4 shrink-0" strokeWidth={2.5} />
@@ -748,19 +757,23 @@ export function GoogleWorkspaceLayout({
                   href={item.href}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs sm:text-sm transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300 font-semibold border-s-2 border-sky-600 dark:border-sky-400'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100/80 dark:hover:bg-[#1E293B]/60 border-s-2 border-transparent'
+                      ? 'bg-white dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold shadow-sm ring-1 ring-sky-200/90 dark:ring-sky-500/25 border-s-[3px] border-sky-600 dark:border-sky-400'
+                      : 'text-slate-700 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-white/70 dark:hover:bg-[#1E293B]/60 border-s-[3px] border-transparent'
                   }`}
                   title={!isSidebarOpen ? item.label : undefined}
                 >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-600 dark:text-sky-400' : 'text-neutral-400'}`} />
+                  <Icon className={`w-4 h-4 shrink-0 ${item.colorClass}`} />
                   {isSidebarOpen && (
                     <span className="truncate flex-1 text-start">
                       {item.label}
                     </span>
                   )}
                   {isSidebarOpen && item.badge && (
-                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-[#1E293B] text-neutral-500 dark:text-neutral-400 border border-neutral-200/60 dark:border-neutral-800/60">
+                    <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md border ${
+                      isActive
+                        ? 'bg-sky-600 text-white border-sky-600'
+                        : 'bg-white/80 dark:bg-[#1E293B] text-sky-700 dark:text-neutral-400 border-sky-200/80 dark:border-neutral-800/60'
+                    }`}>
                       {item.badge}
                     </span>
                   )}
@@ -777,7 +790,7 @@ export function GoogleWorkspaceLayout({
               className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-fadeIn"
               onClick={() => setIsMobileSidebarOpen(false)}
             />
-            <div className="relative w-72 max-w-[85vw] bg-white dark:bg-[#111827] h-full p-4 flex flex-col z-10 shadow-2xl border-e border-neutral-200 dark:border-neutral-800/80 overflow-y-auto animate-in slide-in-from-start duration-200">
+            <div className="relative w-72 max-w-[85vw] bg-gradient-to-b from-[#EDF4FC] to-[#E2ECF8] dark:from-[#111827] dark:to-[#0F172A] h-full p-4 flex flex-col z-10 shadow-2xl border-e border-sky-200/80 dark:border-neutral-800/80 overflow-y-auto animate-in slide-in-from-start duration-200">
               {/* Drawer Header */}
               <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800/80 shrink-0">
                 <div className="flex items-center gap-2.5">
@@ -832,7 +845,7 @@ export function GoogleWorkspaceLayout({
                 <div className="mt-3 shrink-0">
                   <button
                     onClick={() => setIsMobileNewMenuOpen(!isMobileNewMenuOpen)}
-                    className="w-full bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white rounded-xl px-3 py-2.5 flex items-center justify-between text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                    className="w-full bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 active:from-sky-700 active:to-blue-700 text-white rounded-xl px-3 py-2.5 flex items-center justify-between text-xs font-semibold shadow-md shadow-sky-600/20 transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2">
                       <Plus className="w-4 h-4" strokeWidth={2.5} />
@@ -912,16 +925,20 @@ export function GoogleWorkspaceLayout({
                       onClick={() => setIsMobileSidebarOpen(false)}
                       className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors ${
                         isActive
-                          ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-semibold border-s-2 border-sky-500'
-                          : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E293B]'
+                          ? 'bg-white dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold shadow-sm ring-1 ring-sky-200/90 dark:ring-sky-500/25 border-s-[3px] border-sky-600 dark:border-sky-400'
+                          : 'text-slate-700 dark:text-neutral-300 hover:bg-white/70 dark:hover:bg-[#1E293B] border-s-[3px] border-transparent'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Icon className="w-4 h-4" />
+                        <Icon className={`w-4 h-4 ${item.colorClass}`} />
                         <span>{item.label}</span>
                       </div>
                       {item.badge && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-[#1E293B] text-neutral-500 dark:text-neutral-400 border border-neutral-200/60 dark:border-neutral-800/60">
+                        <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md border ${
+                          isActive
+                            ? 'bg-sky-600 text-white border-sky-600'
+                            : 'bg-white/80 dark:bg-[#1E293B] text-sky-700 dark:text-neutral-400 border-sky-200/80 dark:border-neutral-800/60'
+                        }`}>
                           {item.badge}
                         </span>
                       )}

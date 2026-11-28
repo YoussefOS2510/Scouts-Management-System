@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --background: #F4F6FA;
+  --background: #EBF1F8;
   --foreground: #0F172A;
   --surface-panel: #FFFFFF;
   --surface-card: #FFFFFF;
@@ -132,13 +132,15 @@ h1, h2, h3, h4, h5, h6 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle dot-grid + atmospheric top glow canvas texture */
+/* Subtle dot-grid + multi-tone atmospheric scouting canvas texture */
 .app-canvas {
   background-color: var(--background);
   background-image:
-    radial-gradient(ellipse 85% 45% at 50% -10%, rgba(2, 132, 199, 0.07), transparent 68%),
-    radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 22px 22px;
+    radial-gradient(ellipse 85% 45% at 50% -10%, rgba(2, 132, 199, 0.12), transparent 68%),
+    radial-gradient(ellipse 45% 40% at 92% 8%, rgba(245, 158, 11, 0.07), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 8% 92%, rgba(16, 185, 129, 0.07), transparent 65%),
+    radial-gradient(rgba(15, 42, 82, 0.075) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
   background-attachment: fixed;
 }
 
@@ -154,8 +156,35 @@ h1, h2, h3, h4, h5, h6 {
 /* Tactile light-mode surface elevation */
 html:not(.dark) main .bg-white {
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 4px 12px -2px rgba(15, 23, 42, 0.03);
+    0 1px 3px rgba(15, 23, 42, 0.06),
+    0 6px 16px -4px rgba(15, 23, 42, 0.05);
+}
+
+/* System-wide RTL/LTR <select> dropdown chevron & padding fix */
+@layer base {
+  [dir="rtl"] select:not([multiple]):not([size]) {
+    padding-right: 0.75rem;
+  }
+}
+
+select:not([multiple]):not([size]) {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-size: 1.15em 1.15em !important;
+}
+
+.dark select:not([multiple]):not([size]) {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394A3B8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+}
+
+html:not([dir="rtl"]) select:not([multiple]):not([size]) {
+  background-position: right 0.55rem center !important;
+  padding-right: 2.25rem !important;
+}
+
+[dir="rtl"] select:not([multiple]):not([size]) {
+  background-position: left 0.55rem center !important;
+  padding-left: 2.25rem !important;
 }
 
 @media print {
