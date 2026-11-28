@@ -56,31 +56,47 @@ export default function DashboardPage() {
     return counts;
   }, [members]);
 
-  // M3 Section color tokens for Google Drive Folder Icons
+  // M3 Section color tokens for Google Drive Folder Icons & Stage-Coded Cards
   const getStageColor = (code: string) => {
     if (code.startsWith('cubs') || code.startsWith('brownies') || code.includes('ashbal') || code.includes('zahrat')) {
       return {
-        color: '#B06000', // Cubs / Brownies Warm Amber
+        color: '#D97706', // Cubs / Brownies Warm Amber
+        accentBorder: 'border-s-4 border-s-amber-500',
+        iconBox: 'bg-amber-100/90 dark:bg-amber-950/50 border-amber-200/90 dark:border-amber-800/60',
+        hoverCard: 'hover:border-amber-300 dark:hover:border-amber-700/80 hover:bg-amber-50/35',
+        countPill: 'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/50',
         badgeBg: 'bg-[#FEF7EC] dark:bg-amber-950/40 text-[#7A3F00] dark:text-amber-300 border-[#FFCD85]/50',
         stageName: language === 'ar' ? (code.includes('ashbal') || code.startsWith('cubs') ? 'أشبال' : 'زهرات') : (code.includes('ashbal') || code.startsWith('cubs') ? 'Cubs' : 'Brownies'),
       };
     }
     if (code.startsWith('scouts') || code.startsWith('guides') || code.includes('kashafa') || code.includes('morshdat')) {
       return {
-        color: '#146C2E', // Scouts / Guides Forest Green
+        color: '#059669', // Scouts / Guides Forest Green
+        accentBorder: 'border-s-4 border-s-emerald-500',
+        iconBox: 'bg-emerald-100/90 dark:bg-emerald-950/50 border-emerald-200/90 dark:border-emerald-800/60',
+        hoverCard: 'hover:border-emerald-300 dark:hover:border-emerald-700/80 hover:bg-emerald-50/35',
+        countPill: 'bg-emerald-50 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50',
         badgeBg: 'bg-[#E8F0EC] dark:bg-emerald-950/40 text-[#0A5326] dark:text-emerald-300 border-[#A8E5B6]/50',
         stageName: language === 'ar' ? (code.includes('kashafa') || code.startsWith('scouts') ? 'كشافة' : 'مرشدات') : (code.includes('kashafa') || code.startsWith('scouts') ? 'Scouts' : 'Guides'),
       };
     }
     if (code.includes('motakadem') || code.includes('ra2edat') || code.includes('gawala') || code.includes('advanced') || code.includes('senior') || code.includes('rovers')) {
       return {
-        color: '#0B57D0', // Venturers / Rovers Deep Ocean Blue
+        color: '#2563EB', // Venturers / Rovers Deep Ocean Blue
+        accentBorder: 'border-s-4 border-s-blue-500',
+        iconBox: 'bg-blue-100/90 dark:bg-blue-950/50 border-blue-200/90 dark:border-blue-800/60',
+        hoverCard: 'hover:border-blue-300 dark:hover:border-blue-700/80 hover:bg-blue-50/35',
+        countPill: 'bg-blue-50 text-blue-800 border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/50',
         badgeBg: 'bg-[#D3E3FD] dark:bg-sky-950/40 text-[#043372] dark:text-sky-300 border-[#A8C7FA]/50',
         stageName: language === 'ar' ? (code.includes('gawala') || code.includes('rovers') ? 'جوالة' : (code.includes('ra2edat') || code.includes('senior') ? 'رائدات' : 'متقدم')) : 'Rovers',
       };
     }
     return {
-      color: '#444746', // Leaders Slate
+      color: '#4F46E5', // Leaders Indigo
+      accentBorder: 'border-s-4 border-s-indigo-500',
+      iconBox: 'bg-indigo-100/90 dark:bg-indigo-950/50 border-indigo-200/90 dark:border-indigo-800/60',
+      hoverCard: 'hover:border-indigo-300 dark:hover:border-indigo-700/80 hover:bg-indigo-50/35',
+      countPill: 'bg-indigo-50 text-indigo-800 border-indigo-200/80 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/50',
       badgeBg: 'bg-[#F0F4F9] dark:bg-stone-800 text-[#1F1F1F] dark:text-stone-300 border-[#E0E3E7]',
       stageName: language === 'ar' ? 'قادة' : 'Leaders',
     };
@@ -144,29 +160,29 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
       {/* 1. DRIVE LOCATION PATH & VIEW CONTROLS */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-neutral-200/80 dark:border-neutral-800/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-sky-200/70 dark:border-neutral-800/60">
         {/* Breadcrumb Path */}
         <div className="flex items-center gap-1.5 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-          <Link href="/" className="hover:text-sky-500 transition-colors font-bold">
+          <Link href="/" className="hover:text-sky-500 transition-colors font-bold text-sky-700 dark:text-sky-400">
             SMSR
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-neutral-400 rtl:rotate-180" />
           <span className="text-neutral-900 dark:text-neutral-100 font-semibold">
             {language === 'ar' ? 'دليل الوحدات الكشفية' : 'Unit Directory'}
           </span>
-          <span className="text-xs px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-[#1E293B] text-neutral-600 dark:text-neutral-400 font-mono ms-1 border border-neutral-200/80 dark:border-neutral-800/80">
+          <span className="text-xs px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 font-mono ms-1 border border-sky-200/80 dark:border-sky-800/60 font-semibold">
             {displayUnits.length}
           </span>
         </div>
 
         {/* View Mode & Sorting Controls */}
         <div className="flex items-center gap-2 self-end sm:self-auto">
-          <div className="inline-flex rounded-xl p-1 bg-neutral-100 dark:bg-[#111827] border border-neutral-200/80 dark:border-neutral-800/80">
+          <div className="inline-flex rounded-xl p-1 bg-white/90 dark:bg-[#111827] border border-slate-200/90 dark:border-neutral-800/80 shadow-2xs">
             <button
               onClick={() => setViewMode('grid')}
               className={`p-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
                 viewMode === 'grid'
-                  ? 'bg-white dark:bg-[#1E293B] text-sky-600 dark:text-sky-400 shadow-xs font-semibold'
+                  ? 'bg-sky-600 text-white shadow-xs font-semibold'
                   : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
               }`}
               title={language === 'ar' ? 'عرض شبكي' : 'Grid View'}
@@ -178,7 +194,7 @@ export default function DashboardPage() {
               onClick={() => setViewMode('list')}
               className={`p-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
                 viewMode === 'list'
-                  ? 'bg-white dark:bg-[#1E293B] text-sky-600 dark:text-sky-400 shadow-xs font-semibold'
+                  ? 'bg-sky-600 text-white shadow-xs font-semibold'
                   : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
               }`}
               title={language === 'ar' ? 'عرض جدول' : 'List View'}
@@ -205,8 +221,8 @@ export default function DashboardPage() {
                 onClick={() => setFilterUnitId('all')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer ${
                   filterUnitId === 'all'
-                    ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-semibold border border-sky-500/30 shadow-2xs'
-                    : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
+                    ? 'bg-sky-600 text-white font-semibold border border-sky-600 shadow-sm shadow-sky-600/20'
+                    : 'bg-white/90 dark:bg-[#111827] text-slate-700 dark:text-neutral-300 border border-slate-200/90 dark:border-neutral-800/80 hover:bg-sky-50/70 hover:border-sky-200 dark:hover:bg-[#1E293B] shadow-2xs'
                 }`}
               >
                 {language === 'ar' ? `كل الفرق (${accessibleUnits.length})` : `All Teams (${accessibleUnits.length})`}
@@ -224,16 +240,16 @@ export default function DashboardPage() {
                     onClick={() => setFilterUnitId(isSelected ? 'all' : unit.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
                       isSelected
-                        ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-semibold border border-sky-500/30 shadow-2xs'
-                        : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
+                        ? 'bg-sky-600 text-white font-semibold border border-sky-600 shadow-sm shadow-sky-600/20'
+                        : 'bg-white/90 dark:bg-[#111827] text-slate-700 dark:text-neutral-300 border border-slate-200/90 dark:border-neutral-800/80 hover:bg-sky-50/70 hover:border-sky-200 dark:hover:bg-[#1E293B] shadow-2xs'
                     }`}
                   >
                     <span
                       className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: stageStyle.color }}
+                      style={{ backgroundColor: isSelected ? '#FFFFFF' : stageStyle.color }}
                     />
                     <span>{language === 'ar' ? unit.name_ar : unit.name_en}</span>
-                    <span className="text-[10px] font-mono opacity-70">({count})</span>
+                    <span className="text-[10px] font-mono opacity-80">({count})</span>
                   </button>
                 );
               })}
@@ -250,8 +266,8 @@ export default function DashboardPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer ${
                   filterStage === 'all' && filterGender === 'all' && filterUnitId === 'all'
-                    ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-semibold border border-sky-500/30 shadow-2xs'
-                    : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
+                    ? 'bg-sky-600 text-white font-semibold border border-sky-600 shadow-sm shadow-sky-600/20'
+                    : 'bg-white/90 dark:bg-[#111827] text-slate-700 dark:text-neutral-300 border border-slate-200/90 dark:border-neutral-800/80 hover:bg-sky-50/70 hover:border-sky-200 dark:hover:bg-[#1E293B] shadow-2xs'
                 }`}
               >
                 {language === 'ar' ? 'الكل' : 'All'}
@@ -264,8 +280,8 @@ export default function DashboardPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer ${
                   filterGender === 'boys' && filterUnitId === 'all'
-                    ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-semibold border border-sky-500/30 shadow-2xs'
-                    : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
+                    ? 'bg-sky-600 text-white font-semibold border border-sky-600 shadow-sm shadow-sky-600/20'
+                    : 'bg-white/90 dark:bg-[#111827] text-slate-700 dark:text-neutral-300 border border-slate-200/90 dark:border-neutral-800/80 hover:bg-sky-50/70 hover:border-sky-200 dark:hover:bg-[#1E293B] shadow-2xs'
                 }`}
               >
                 {language === 'ar' ? 'بنين' : 'Boys'}
@@ -278,8 +294,8 @@ export default function DashboardPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer ${
                   filterGender === 'girls' && filterUnitId === 'all'
-                    ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-semibold border border-sky-500/30 shadow-2xs'
-                    : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
+                    ? 'bg-sky-600 text-white font-semibold border border-sky-600 shadow-sm shadow-sky-600/20'
+                    : 'bg-white/90 dark:bg-[#111827] text-slate-700 dark:text-neutral-300 border border-slate-200/90 dark:border-neutral-800/80 hover:bg-sky-50/70 hover:border-sky-200 dark:hover:bg-[#1E293B] shadow-2xs'
                 }`}
               >
                 {language === 'ar' ? 'بنات' : 'Girls'}
@@ -290,13 +306,14 @@ export default function DashboardPage() {
                   setFilterUnitId('all');
                   setFilterStage(filterStage === 'cubs' ? 'all' : 'cubs');
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
                   filterStage === 'cubs' && filterUnitId === 'all'
-                    ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-semibold border border-sky-500/30 shadow-2xs'
-                    : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
+                    ? 'bg-amber-600 text-white font-semibold border border-amber-600 shadow-sm shadow-amber-600/20'
+                    : 'bg-white/90 dark:bg-[#111827] text-slate-700 dark:text-neutral-300 border border-slate-200/90 dark:border-neutral-800/80 hover:bg-amber-50/70 hover:border-amber-200 dark:hover:bg-[#1E293B] shadow-2xs'
                 }`}
               >
-                {language === 'ar' ? 'أشبال وزهرات' : 'Cubs & Brownies'}
+                <span className={`w-2 h-2 rounded-full shrink-0 ${filterStage === 'cubs' && filterUnitId === 'all' ? 'bg-white' : 'bg-amber-500'}`} />
+                <span>{language === 'ar' ? 'أشبال وزهرات' : 'Cubs & Brownies'}</span>
               </button>
 
               <button
@@ -304,13 +321,14 @@ export default function DashboardPage() {
                   setFilterUnitId('all');
                   setFilterStage(filterStage === 'scouts' ? 'all' : 'scouts');
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
                   filterStage === 'scouts' && filterUnitId === 'all'
-                    ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-semibold border border-sky-500/30 shadow-2xs'
-                    : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
+                    ? 'bg-emerald-600 text-white font-semibold border border-emerald-600 shadow-sm shadow-emerald-600/20'
+                    : 'bg-white/90 dark:bg-[#111827] text-slate-700 dark:text-neutral-300 border border-slate-200/90 dark:border-neutral-800/80 hover:bg-emerald-50/70 hover:border-emerald-200 dark:hover:bg-[#1E293B] shadow-2xs'
                 }`}
               >
-                {language === 'ar' ? 'كشافة ومرشدات' : 'Scouts & Guides'}
+                <span className={`w-2 h-2 rounded-full shrink-0 ${filterStage === 'scouts' && filterUnitId === 'all' ? 'bg-white' : 'bg-emerald-500'}`} />
+                <span>{language === 'ar' ? 'كشافة ومرشدات' : 'Scouts & Guides'}</span>
               </button>
 
               <button
@@ -318,13 +336,14 @@ export default function DashboardPage() {
                   setFilterUnitId('all');
                   setFilterStage(filterStage === 'rovers' ? 'all' : 'rovers');
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
                   filterStage === 'rovers' && filterUnitId === 'all'
-                    ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-semibold border border-sky-500/30 shadow-2xs'
-                    : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
+                    ? 'bg-blue-600 text-white font-semibold border border-blue-600 shadow-sm shadow-blue-600/20'
+                    : 'bg-white/90 dark:bg-[#111827] text-slate-700 dark:text-neutral-300 border border-slate-200/90 dark:border-neutral-800/80 hover:bg-blue-50/70 hover:border-blue-200 dark:hover:bg-[#1E293B] shadow-2xs'
                 }`}
               >
-                {language === 'ar' ? 'متقدم وجوالة' : 'Venturers & Rovers'}
+                <span className={`w-2 h-2 rounded-full shrink-0 ${filterStage === 'rovers' && filterUnitId === 'all' ? 'bg-white' : 'bg-blue-500'}`} />
+                <span>{language === 'ar' ? 'متقدم وجوالة' : 'Venturers & Rovers'}</span>
               </button>
 
               <button
@@ -334,8 +353,8 @@ export default function DashboardPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer ${
                   filterStage === 'parallel' && filterUnitId === 'all'
-                    ? 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 font-semibold border border-sky-500/30 shadow-2xs'
-                    : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
+                    ? 'bg-sky-600 text-white font-semibold border border-sky-600 shadow-sm shadow-sky-600/20'
+                    : 'bg-white/90 dark:bg-[#111827] text-slate-700 dark:text-neutral-300 border border-slate-200/90 dark:border-neutral-800/80 hover:bg-sky-50/70 hover:border-sky-200 dark:hover:bg-[#1E293B] shadow-2xs'
                 }`}
               >
                 {language === 'ar' ? 'A / B' : 'A / B'}
@@ -353,7 +372,7 @@ export default function DashboardPage() {
                       setFilterGender('all');
                     }
                   }}
-                  className="bg-neutral-100 dark:bg-[#111827] text-neutral-700 dark:text-neutral-300 text-xs font-medium rounded-lg px-2.5 py-1.5 border border-neutral-200/80 dark:border-neutral-800/80 focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer"
+                  className="bg-white/95 dark:bg-[#111827] text-slate-700 dark:text-neutral-300 text-xs font-medium rounded-lg px-2.5 py-1.5 border border-slate-200/90 dark:border-neutral-800/80 focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer shadow-2xs"
                 >
                   <option value="all">{language === 'ar' ? 'كل الفرق الـ 12' : 'All 12 Teams'}</option>
                   {accessibleUnits.map((u) => (
@@ -381,11 +400,11 @@ export default function DashboardPage() {
                 <div
                   key={unit.id}
                   onClick={() => handleUnitClick(unit.id)}
-                  className="group relative bg-white dark:bg-[#111827] hover:dark:bg-[#161F30] border border-neutral-200 dark:border-neutral-800/80 hover:border-neutral-300 dark:hover:border-neutral-700/80 rounded-xl p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg cursor-pointer flex items-center justify-between gap-3 select-none"
+                  className={`group relative bg-white dark:bg-[#111827] hover:dark:bg-[#161F30] border border-slate-200/90 dark:border-neutral-800/80 ${stageStyle.accentBorder} ${stageStyle.hoverCard} dark:hover:border-neutral-700/80 rounded-xl p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg cursor-pointer flex items-center justify-between gap-3 select-none`}
                 >
                   {/* Leading Icon & Consolidated Typography without micro-badge clutter */}
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-[#1E293B] border border-neutral-200/60 dark:border-neutral-700/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <div className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform ${stageStyle.iconBox}`}>
                       <Folder
                         className="w-5 h-5 shrink-0"
                         style={{ color: stageStyle.color }}
@@ -505,7 +524,7 @@ export default function DashboardPage() {
           <div className="bg-white dark:bg-[#111827] rounded-xl border border-neutral-200 dark:border-neutral-800/80 overflow-x-auto shadow-none">
             <div className="min-w-[540px]">
               {/* Table Header */}
-              <div className="h-10 px-4 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50 dark:bg-[#161F30] flex items-center text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+              <div className="h-10 px-4 border-b border-sky-200/70 dark:border-neutral-800/80 bg-sky-50/70 dark:bg-[#161F30] flex items-center text-xs font-semibold text-slate-600 dark:text-neutral-400">
                 <div className="w-1/3 min-w-[180px]">{language === 'ar' ? 'اسم الوحدة الكشفية' : 'Unit Name'}</div>
                 <div className="w-1/4 hidden sm:block">{language === 'ar' ? 'المرحلة والنوع' : 'Stage & Gender'}</div>
                 <div className="w-1/4 hidden md:block">{language === 'ar' ? 'الصف الدراسي' : 'Target Grade'}</div>
@@ -524,23 +543,24 @@ export default function DashboardPage() {
                   <div
                     key={unit.id}
                     onClick={() => handleUnitClick(unit.id)}
-                    className="h-12 px-4 hover:bg-neutral-50/80 dark:hover:bg-[#1E293B]/40 flex items-center text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 transition-colors cursor-pointer"
+                    className={`h-12 px-4 hover:bg-sky-50/45 dark:hover:bg-[#1E293B]/40 flex items-center text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 transition-colors cursor-pointer ${stageStyle.accentBorder}`}
                   >
                     <div className="w-1/3 min-w-[180px] flex items-center gap-3">
-                      <Folder
-                        className="w-4 h-4 shrink-0"
-                        style={{ color: stageStyle.color }}
-                      />
+                      <div className={`w-7 h-7 rounded-md border flex items-center justify-center shrink-0 ${stageStyle.iconBox}`}>
+                        <Folder
+                          className="w-3.5 h-3.5 shrink-0"
+                          style={{ color: stageStyle.color }}
+                        />
+                      </div>
                       <span className="font-semibold hover:text-sky-500 truncate" dir="auto">
                         <bdi>{language === 'ar' ? unit.name_ar : unit.name_en}</bdi>
                       </span>
                     </div>
 
                     <div className="w-1/4 hidden sm:flex items-center gap-2">
-                      <span className="text-xs font-medium text-neutral-600 dark:text-neutral-300" dir="auto">
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${stageStyle.countPill}`} dir="auto">
                         {stageStyle.stageName}
                       </span>
-                      <span className="text-neutral-400">&bull;</span>
                       <span className="text-xs text-neutral-500 dark:text-neutral-400">
                         {unit.gender === 'boys' ? (language === 'ar' ? 'بنين' : 'Boys') : (language === 'ar' ? 'بنات' : 'Girls')}
                       </span>
