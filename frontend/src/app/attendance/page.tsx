@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useLanguage } from '../../lib/LanguageContext';
 import { useAuth } from '../../lib/AuthContext';
+import { useToast } from '../../lib/ToastContext';
 import { INITIAL_UNITS } from '../../lib/data';
 import { getSubdivisionTerms } from '@/lib/scout-terms';
 import { AttendanceStatus, AttendanceSession } from '../../lib/types';
@@ -47,7 +48,23 @@ import {
   ScanLine,
   AlertCircle,
 } from 'lucide-react';
-import { TeamAttendanceAnalytics } from '../../components/TeamAttendanceAnalytics';
+import dynamic from 'next/dynamic';
+const TeamAttendanceAnalytics = dynamic(
+  () => import('../../components/TeamAttendanceAnalytics').then((m) => m.TeamAttendanceAnalytics),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="space-y-4 animate-pulse">
+        <div className="h-16 rounded-xl bg-neutral-200 dark:bg-neutral-800" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-28 rounded-xl bg-neutral-200 dark:bg-neutral-800" />
+          ))}
+        </div>
+      </div>
+    ),
+  }
+);
 
 interface ScannedTamamImage {
   id: string;
@@ -165,6 +182,7 @@ const EVENT_PRESETS = [
 
 function AttendancePageContent() {
   const { language, t } = useLanguage();
+  const { toast, confirm } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const querySessionId = searchParams.get('sessionId');
@@ -246,6 +264,20 @@ function AttendancePageContent() {
 
   // AI Tamam Scanner State
   const [isScanModalOpen, setIsScanModalOpen] = useState<boolean>(false);
+
+  // Escape-to-close open modals
+  useEffect(() => {
+    if (!isNewEventModalOpen && !isEditEventModalOpen && !isScanModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsNewEventModalOpen(false);
+        setIsEditEventModalOpen(false);
+        setIsScanModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isNewEventModalOpen, isEditEventModalOpen, isScanModalOpen]);
   const [scanImages, setScanImages] = useState<ScannedTamamImage[]>([]);
   const [isScanningTamam, setIsScanningTamam] = useState<boolean>(false);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -800,7 +832,7 @@ function AttendancePageContent() {
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newEventTitle.trim()) {
-      alert(language === 'ar' ? 'يرجى إدخال اسم الفعالية' : 'Please enter event title');
+      toast(language === 'ar' ? 'يرجى إدخال اسم الفعالية' : 'Please enter event title', 'warning');
       return;
     }
 
@@ -855,11 +887,11 @@ function AttendancePageContent() {
         );
         setTimeout(() => setSaveNotification(null), 4000);
       } else {
-        alert(data.error || 'Failed to create event');
+        toast(data.error || 'Failed to create event', 'error');
       }
     } catch (err: any) {
       console.error('Create event error:', err);
-      alert('Error creating event: ' + err.message);
+      toast('Error creating event: ' + err.message, 'error');
     } finally {
       setIsCreatingEvent(false);
     }
@@ -917,11 +949,11 @@ function AttendancePageContent() {
         );
         setTimeout(() => setSaveNotification(null), 4000);
       } else {
-        alert(data.error || 'Failed to update event');
+        toast(data.error || 'Failed to update event', 'error');
       }
     } catch (err) {
       console.error('Update event error:', err);
-      alert('Failed to update event details');
+      toast('Failed to update event details', 'error');
     }
   };
 
@@ -933,7 +965,14 @@ function AttendancePageContent() {
         ? `هل أنت متأكد من حذف فعالية "${activeEvent.session_title}" وسجلات حضورها؟`
         : `Are you sure you want to delete event "${activeEvent.session_title}" and its attendance records?`;
 
-    if (!window.confirm(confirmMsg)) return;
+    const ok = await confirm({
+      title: language === 'ar' ? 'حذف الفعالية' : 'Delete Event',
+      message: confirmMsg,
+      confirmText: language === 'ar' ? 'حذف' : 'Delete',
+      cancelText: language === 'ar' ? 'إلغاء' : 'Cancel',
+      destructive: true,
+    });
+    if (!ok) return;
 
     setIsDeletingEvent(true);
     try {
@@ -955,11 +994,11 @@ function AttendancePageContent() {
         );
         setTimeout(() => setSaveNotification(null), 4000);
       } else {
-        alert(data.error || 'Failed to delete event');
+        toast(data.error || 'Failed to delete event', 'error');
       }
     } catch (err) {
       console.error('Delete event error:', err);
-      alert('Failed to delete event');
+      toast('Failed to delete event', 'error');
     } finally {
       setIsDeletingEvent(false);
     }
@@ -1068,7 +1107,7 @@ function AttendancePageContent() {
             setAutoSaveStatus('error');
           }
           if (options.showBanner) {
-            alert(data.error || 'Failed to save attendance');
+            toast(data.error || 'Failed to save attendance', 'error');
           }
         }
       })
@@ -1078,7 +1117,7 @@ function AttendancePageContent() {
           setAutoSaveStatus('error');
         }
         if (options.showBanner) {
-          alert('Database connection error while saving attendance');
+          toast('Database connection error while saving attendance', 'error');
         }
       })
       .finally(() => {
@@ -1114,7 +1153,7 @@ function AttendancePageContent() {
   const handleSaveAttendance = () => {
     if (!canTakeAttendance) return;
     if (!selectedSessionId || !activeEvent) {
-      alert(language === 'ar' ? 'يرجى تحديد أو إنشاء فعالية أولاً' : 'Please set an event first');
+      toast(language === 'ar' ? 'يرجى تحديد أو إنشاء فعالية أولاً' : 'Please set an event first', 'warning');
       return;
     }
     if (autoSaveTimerRef.current) {
@@ -1431,11 +1470,24 @@ function AttendancePageContent() {
 
               {can('attendance.export', selectedUnitId) && activeEvent && (
                 <button
-                  onClick={() => {
-                    alert(
+                  onClick={async () => {
+                    const XLSX = await import('xlsx');
+                    const rows = activeMembers.map((m, idx) => ({
+                      '#': idx + 1,
+                      Code: m.member_code,
+                      Name: m.full_name_ar,
+                      Status: records[m.id]?.status || 'absent',
+                      Notes: records[m.id]?.notes || '',
+                    }));
+                    const ws = XLSX.utils.json_to_sheet(rows);
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+                    XLSX.writeFile(wb, `attendance-${activeEvent.session_date}.xlsx`);
+                    toast(
                       language === 'ar'
-                        ? `تم تصدير كشف حضور فعالية "${activeEvent.session_title}" بنجاح إلى ملف إكسيل!`
-                        : `Exported attendance roster for "${activeEvent.session_title}" to Excel successfully!`
+                        ? `تم تصدير كشف "${activeEvent.session_title}" بنجاح`
+                        : `Exported "${activeEvent.session_title}" to Excel`,
+                      'success'
                     );
                     logAction({
                       action_type: 'attendance_saved',
@@ -1540,21 +1592,9 @@ function AttendancePageContent() {
                 )}
               </div>
 
-              {/* Event Actions: Scan Tamam AI, Edit & Delete */}
+              {/* Event Actions: Edit & Delete */}
               {canTakeAttendance && (
                 <div className="flex flex-wrap items-center gap-2 self-end md:self-center shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setScanError(null);
-                      setIsScanModalOpen(true);
-                    }}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                    title={language === 'ar' ? 'تصوير أو رفع كشوف التمام لكل الطلائع' : 'Photograph or upload all patrol Tamam sheets'}
-                  >
-                    <ScanLine className="w-3.5 h-3.5" />
-                    <span>{language === 'ar' ? 'مسح كشوف التمام بالذكاء الاصطناعي' : 'Scan Tamam Photos (AI)'}</span>
-                  </button>
                   <button
                     onClick={openEditModal}
                     className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#1E293B] hover:bg-neutral-100 dark:hover:bg-neutral-700/80 text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
@@ -1688,8 +1728,8 @@ function AttendancePageContent() {
                     }}
                     placeholder={
                       language === 'ar'
-                        ? 'ابحث فوراً بالاسم أو الكود الكشفي لرصد الحضور مباشرة...'
-                        : 'Quick search scout by name or code to take attendance...'
+                        ? 'بحث بالاسم أو الكود...'
+                        : 'Search by name or code...'
                     }
                     className="w-full bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200 dark:border-neutral-800 rounded-xl ps-9 pe-9 py-2 text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all"
                   />
@@ -1884,7 +1924,7 @@ function AttendancePageContent() {
                                   </span>
                                 </div>
                                 <div className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate" dir="auto">
-                                  <bdi>{member.academic_year}</bdi> &bull; <bdi>{member.school_or_college || 'سان جورج'}</bdi>
+                                  <bdi>{member.academic_year || '—'}</bdi> &bull; <bdi>{member.school_or_college || '—'}</bdi>
                                 </div>
                               </div>
                             </div>

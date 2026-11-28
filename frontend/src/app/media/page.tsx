@@ -79,10 +79,6 @@ export default function MediaPortalPage() {
 
   // Check if leader has specific assigned teams (e.g., Media Officer or Leader scoped to 1 or more teams)
   const isTeamScopedLeader = useMemo(() => {
-    // Explicitly guarantee Christine Nabil is always scoped to her assigned teams
-    if (currentUser?.id === 'u18' || currentUser?.email?.toLowerCase() === 'christine.nabil@scouts.org') {
-      return true;
-    }
     if (isSuperAdmin || currentRole?.name === 'admin' || currentRole?.name === 'group_leader') {
       return false;
     }
@@ -99,23 +95,14 @@ export default function MediaPortalPage() {
     if (!isTeamScopedLeader) {
       return teamFolders;
     }
-    const isChristine = currentUser?.id === 'u18' || currentUser?.email?.toLowerCase() === 'christine.nabil@scouts.org';
-    const effectiveUnits = isChristine
-      ? INITIAL_UNITS.filter((u) => u.id === 7 || u.id === 8)
-      : accessibleUnits;
-
     const filtered = teamFolders.filter((f: DriveFolderItem) =>
-      effectiveUnits.some((unit) => matchesUnit(f.name, unit))
+      accessibleUnits.some((unit) => matchesUnit(f.name, unit))
     );
-    if (filtered.length === 0 && effectiveUnits.length > 0) {
-      return effectiveUnits.map((u) => {
-        if (u.id === 7) return { id: '1zUwkjhsG-0y5me48Dgr5Fg1zNKgbr1ll', name: 'Morshdat A' };
-        if (u.id === 8) return { id: '1rUHQZbcyJlB-z7Joxdb9AbHtXm-PMcj6', name: 'Morshdat B' };
-        return { id: `unit-${u.id}`, name: u.name_en };
-      });
+    if (filtered.length === 0 && accessibleUnits.length > 0) {
+      return accessibleUnits.map((u) => ({ id: `unit-${u.id}`, name: u.name_en }));
     }
     return filtered;
-  }, [teamFolders, isTeamScopedLeader, accessibleUnits, currentUser]);
+  }, [teamFolders, isTeamScopedLeader, accessibleUnits]);
 
   // Admin Create Event Folder Modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);

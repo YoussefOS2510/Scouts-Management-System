@@ -105,16 +105,34 @@ export async function GET(request: NextRequest) {
     const lateCount = attendanceRecords.filter((r: any) => r.status === 'late').length;
     const excusedCount = attendanceRecords.filter((r: any) => r.status === 'excused').length;
     const absentCount = attendanceRecords.filter((r: any) => r.status === 'absent').length;
+    const percentage =
+      totalHeld > 0 ? Math.round(((presentCount + lateCount) / totalHeld) * 100) : 0;
+
+    let streak = 0;
+    for (const rec of attendanceRecords) {
+      if (rec.status === 'present' || rec.status === 'late') {
+        streak += 1;
+      } else {
+        break;
+      }
+    }
+
+    const honorRank: 'gold' | 'silver' | 'bronze' =
+      totalHeld > 0 && percentage >= 90
+        ? 'gold'
+        : totalHeld > 0 && percentage >= 75
+        ? 'silver'
+        : 'bronze';
 
     const stats = {
-      totalSessions: totalHeld > 0 ? totalHeld : 12,
-      presentCount: totalHeld > 0 ? presentCount : 11,
-      lateCount: totalHeld > 0 ? lateCount : 0,
-      excusedCount: totalHeld > 0 ? excusedCount : 1,
-      absentCount: totalHeld > 0 ? absentCount : 0,
-      percentage: totalHeld > 0 ? Math.round(((presentCount + lateCount) / totalHeld) * 100) : 92,
-      streak: 5,
-      honorRank: 'gold' as const,
+      totalSessions: totalHeld,
+      presentCount,
+      lateCount,
+      excusedCount,
+      absentCount,
+      percentage,
+      streak,
+      honorRank,
     };
 
     // 2. Fetch progression history
@@ -135,24 +153,47 @@ export async function GET(request: NextRequest) {
       { name: 'mid', type: sql.UniqueIdentifier, value: member.id }
     ]);
 
-    // 3. Fetch accessible albums matching progression
-    const albums = await query(`
-      SELECT 
-        a.id,
-        a.unit_id,
-        a.year,
-        a.event_name,
-        a.event_name_ar,
-        a.cover_image_url,
-        a.drive_folder_id,
-        COUNT(m.id) AS photo_count
-      FROM media_albums a
-      LEFT JOIN media_items m ON m.album_id = a.id
-      WHERE a.unit_id = @uid
-      GROUP BY a.id, a.unit_id, a.year, a.event_name, a.event_name_ar, a.cover_image_url, a.drive_folder_id
-      ORDER BY a.year DESC
-    `, [
-      { name: 'uid', type: sql.Int, value: member.unit_id }
+    // 3. Fetch accessible albums & media items matching unit
+    const [albums, mediaItems] = await Promise.all([
+      query(
+        `
+        SELECT
+          a.id,
+          a.unit_id,
+          a.year,
+          a.event_name,
+          a.event_name_ar,
+          a.cover_image_url,
+          a.drive_folder_id,
+          COUNT(m.id)::int AS photo_count
+        FROM media_albums a
+        LEFT JOIN media_items m ON m.album_id = a.id
+        WHERE a.unit_id = @uid
+        GROUP BY a.id, a.unit_id, a.year, a.event_name, a.event_name_ar, a.cover_image_url, a.drive_folder_id
+        ORDER BY a.year DESC
+        `,
+        [{ name: 'uid', type: sql.Int, value: member.unit_id }]
+      ),
+      query(
+        `
+        SELECT
+          id,
+          album_id,
+          unit_id,
+          year,
+          file_name,
+          title_ar,
+          title_en,
+          media_type,
+          url,
+          thumbnail_url,
+          drive_file_id
+        FROM media_items
+        WHERE unit_id = @uid
+        ORDER BY created_at DESC
+        `,
+        [{ name: 'uid', type: sql.Int, value: member.unit_id }]
+      ),
     ]);
 
     return NextResponse.json({
@@ -162,6 +203,7 @@ export async function GET(request: NextRequest) {
       sessions: attendanceRecords,
       history,
       albums,
+      mediaItems,
     });
   } catch (error: any) {
     console.error('[API /api/scout/profile GET] Error:', error);

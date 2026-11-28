@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../lib/LanguageContext';
 import { useAuth } from '../lib/AuthContext';
 import { INITIAL_UNITS } from '../lib/data';
-import { getUnitAttendanceAnalytics } from '../lib/attendanceAnalyticsData';
 import {
   BarChart3,
   TrendingUp,
@@ -65,8 +64,10 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
 
   // Live Database Analytics data for the selected unit
   const [dbData, setDbData] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   React.useEffect(() => {
+    setIsLoading(true);
     fetch(`/api/analytics?type=team&unitId=${selectedUnitId}`)
       .then((r) => r.json())
       .then((res) => {
@@ -74,25 +75,45 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
           setDbData(res.data);
         }
       })
-      .catch((err) => console.error('Failed to fetch team analytics:', err));
+      .catch((err) => console.error('Failed to fetch team analytics:', err))
+      .finally(() => setIsLoading(false));
   }, [selectedUnitId]);
 
   const data = useMemo(() => {
-    const baseFallback = getUnitAttendanceAnalytics(selectedUnitId);
-    if (!dbData) return baseFallback;
+    const unitObj = INITIAL_UNITS.find((u) => u.id === selectedUnitId);
+    if (!dbData) {
+      return {
+        unitId: selectedUnitId,
+        unitCode: unitObj?.code || '',
+        unitName_ar: unitObj?.name_ar || '',
+        unitName_en: unitObj?.name_en || '',
+        totalScouts: 0,
+        overallAttendanceRate: 0,
+        totalSessionsHeld: 0,
+        avgPresentPerSession: 0,
+        avgAbsentPerSession: 0,
+        avgExcusedPerSession: 0,
+        avgLatePerSession: 0,
+        patrolsStats: [],
+        sessionsHistory: [],
+        excuseBreakdown: [],
+        honorRoll: [],
+        needsFollowUp: [],
+        allScoutsStats: [],
+      };
+    }
     return {
-      ...baseFallback,
       ...dbData,
-      patrolsStats: dbData.patrolsStats || dbData.patrolStats || baseFallback.patrolsStats || [],
-      sessionsHistory: dbData.sessionsHistory || baseFallback.sessionsHistory || [],
-      excuseBreakdown: dbData.excuseBreakdown || baseFallback.excuseBreakdown || [],
-      avgPresentPerSession: dbData.avgPresentPerSession ?? baseFallback.avgPresentPerSession ?? 0,
-      avgAbsentPerSession: dbData.avgAbsentPerSession ?? baseFallback.avgAbsentPerSession ?? 0,
-      avgExcusedPerSession: dbData.avgExcusedPerSession ?? baseFallback.avgExcusedPerSession ?? 0,
-      avgLatePerSession: dbData.avgLatePerSession ?? baseFallback.avgLatePerSession ?? 0,
-      honorRoll: dbData.honorRoll || baseFallback.honorRoll || [],
-      needsFollowUp: dbData.needsFollowUp || baseFallback.needsFollowUp || [],
-      allScoutsStats: dbData.allScoutsStats || baseFallback.allScoutsStats || [],
+      patrolsStats: dbData.patrolsStats || dbData.patrolStats || [],
+      sessionsHistory: dbData.sessionsHistory || [],
+      excuseBreakdown: dbData.excuseBreakdown || [],
+      avgPresentPerSession: dbData.avgPresentPerSession ?? 0,
+      avgAbsentPerSession: dbData.avgAbsentPerSession ?? 0,
+      avgExcusedPerSession: dbData.avgExcusedPerSession ?? 0,
+      avgLatePerSession: dbData.avgLatePerSession ?? 0,
+      honorRoll: dbData.honorRoll || [],
+      needsFollowUp: dbData.needsFollowUp || [],
+      allScoutsStats: dbData.allScoutsStats || [],
     };
   }, [dbData, selectedUnitId]);
 
@@ -159,72 +180,64 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
 
   const selectedUnitObj = INITIAL_UNITS.find((u) => u.id === selectedUnitId);
 
+  if (isLoading && !dbData) {
+    return (
+      <div className="space-y-6 animate-pulse">
+        <div className="h-28 rounded-2xl bg-neutral-200 dark:bg-neutral-800" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-32 rounded-2xl bg-neutral-200 dark:bg-neutral-800" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="h-72 rounded-2xl bg-neutral-200 dark:bg-neutral-800" />
+          <div className="h-72 rounded-2xl bg-neutral-200 dark:bg-neutral-800" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-fadeIn">
-      {/* Google Workspace Analytics Header & Unit Selector */}
-      <div className="bg-white dark:bg-[#1E1F20] rounded-2xl p-6 border border-[#E0E3E7] dark:border-[#303134] shadow-none">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0B57D0] dark:text-[#82B1FF]">
-              <BarChart3 className="w-4 h-4 text-[#0B57D0]" strokeWidth={2} />
-              <span>
-                {language === 'ar'
-                  ? `تحليلات حضور الوحدة: ${selectedUnitObj?.name_ar || ''}`
-                  : `Team Attendance Telemetry: ${selectedUnitObj?.name_en || ''}`}
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-normal text-[#1F1F1F] dark:text-[#E3E3E3]">
-              {language === 'ar' ? 'إحصائيات ومؤشرات التزام الحضور' : 'Team Attendance Analytics & Insights'}
-            </h1>
-            <p className="text-xs text-[#444746] dark:text-[#8E918F] leading-relaxed">
+      {/* Analytics Header & Unit Selector */}
+      <div className="bg-white dark:bg-[#111827] rounded-xl px-5 py-4 border border-neutral-200 dark:border-neutral-800/80 shadow-none">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h1 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-sky-500" strokeWidth={2} />
+            <span>
               {language === 'ar'
-                ? 'متابعة نسب حضور وانصراف الكشافين، مقارنة أداء الطلائع والسداسيات، ورصد أسباب الاعتذار وحالات الافتقاد.'
-                : 'Scout consistency tracking, patrol comparative rates, excuse distribution, and pastoral follow-up alerts.'}
-            </p>
-          </div>
+                ? `تحليلات الحضور: ${selectedUnitObj?.name_ar || ''}`
+                : `Attendance: ${selectedUnitObj?.name_en || ''}`}
+            </span>
+          </h1>
 
           {/* Unit Scope Selector */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {canSelectTeam ? (
-              <div className="bg-[#F0F4F9] dark:bg-[#282A2C] border border-[#E0E3E7] dark:border-[#303134] rounded-xl px-3 py-2 flex flex-col gap-1 min-w-[200px]">
-                <span className="text-[11px] font-medium text-[#444746] dark:text-[#C4C7C5] flex items-center gap-1.5">
-                  <Filter className="w-3.5 h-3.5 text-[#0B57D0]" strokeWidth={2} />
-                  <span>{language === 'ar' ? 'اختر الفريق / الوحدة للمعاينة:' : 'Select Team to Inspect:'}</span>
-                </span>
-                <select
-                  value={selectedUnitId}
-                  onChange={(e) => setSelectedUnitId(Number(e.target.value))}
-                  className="bg-white dark:bg-[#1E1F20] text-[#1F1F1F] dark:text-[#E3E3E3] text-xs font-medium rounded-lg px-3 py-1.5 border border-[#E0E3E7] dark:border-[#303134] focus:outline-none focus:ring-1 focus:ring-[#0B57D0] cursor-pointer"
-                >
-                  {accessibleUnits.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {language === 'ar' ? u.name_ar : u.name_en}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <select
+                value={selectedUnitId}
+                onChange={(e) => setSelectedUnitId(Number(e.target.value))}
+                aria-label={language === 'ar' ? 'اختر الوحدة' : 'Select Team'}
+                className="bg-neutral-100 dark:bg-[#1E293B] text-neutral-900 dark:text-neutral-100 text-xs font-medium rounded-lg px-3 py-1.5 border border-neutral-200 dark:border-neutral-700 focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer"
+              >
+                {accessibleUnits.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {language === 'ar' ? u.name_ar : u.name_en}
+                  </option>
+                ))}
+              </select>
             ) : (
-              <div className="bg-[#F0F4F9] dark:bg-[#282A2C] border border-[#E0E3E7] dark:border-[#303134] rounded-xl px-4 py-2.5 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-[#C2E7FF] text-[#001D35] flex items-center justify-center">
-                  <ShieldCheck className="w-5 h-5" strokeWidth={2} />
-                </div>
-                <div>
-                  <div className="text-[10px] font-medium text-[#444746] dark:text-[#8E918F]">
-                    {language === 'ar' ? 'نطاق فريقك المعتمد' : 'Assigned Team Scope'}
-                  </div>
-                  <div className="text-sm font-medium text-[#1F1F1F] dark:text-[#E3E3E3]">
-                    {language === 'ar' ? selectedUnitObj?.name_ar : selectedUnitObj?.name_en}
-                  </div>
-                </div>
-              </div>
+              <span className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-[#1E293B] text-xs font-medium text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
+                {language === 'ar' ? selectedUnitObj?.name_ar : selectedUnitObj?.name_en}
+              </span>
             )}
 
             {onBackToSession && (
               <button
                 onClick={onBackToSession}
-                className="px-4 py-2 rounded-xl bg-[#F0F4F9] hover:bg-[#E9EEF6] dark:bg-[#282A2C] text-[#1F1F1F] dark:text-[#E3E3E3] font-medium text-xs flex items-center justify-center gap-1.5 border border-[#E0E3E7] dark:border-[#303134] transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-[#1E293B] dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 font-medium text-xs flex items-center gap-1.5 border border-neutral-200 dark:border-neutral-700 transition-colors cursor-pointer"
               >
-                <span>{language === 'ar' ? 'العودة لسجل الجلسة' : 'Back to Roster'}</span>
+                <span>{language === 'ar' ? 'العودة للجلسة' : 'Back'}</span>
                 <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" strokeWidth={2} />
               </button>
             )}

@@ -25,6 +25,7 @@ export default function LeaderAuditLogsPage() {
   const { isSuperAdmin, can, auditLogs, allUsers, isLoadingPermissions } = useAuth();
 
   const [liveLogs, setLiveLogs] = useState<AuditLogEntry[]>([]);
+  const [isLoadingLogs, setIsLoadingLogs] = useState<boolean>(true);
   const [selectedUserFilter, setSelectedUserFilter] = useState<string>('all');
   const [selectedUnitFilter, setSelectedUnitFilter] = useState<number | 'all'>('all');
   const [selectedActionFilter, setSelectedActionFilter] = useState<string>('all');
@@ -32,6 +33,7 @@ export default function LeaderAuditLogsPage() {
 
   // Fetch live audit logs from ScoutsDB on mount
   React.useEffect(() => {
+    setIsLoadingLogs(true);
     fetch('/api/audit-logs?limit=100')
       .then((r) => r.json())
       .then((data) => {
@@ -39,10 +41,29 @@ export default function LeaderAuditLogsPage() {
           setLiveLogs(data.logs);
         }
       })
-      .catch((err) => console.error('Failed to fetch live audit logs:', err));
+      .catch((err) => console.error('Failed to fetch live audit logs:', err))
+      .finally(() => setIsLoadingLogs(false));
   }, []);
 
   const logsToFilter = liveLogs.length > 0 ? liveLogs : auditLogs;
+
+  // Filtered Logs (declared before any early return)
+  const filteredLogs = useMemo(() => {
+    return logsToFilter.filter((log) => {
+      const matchUser = selectedUserFilter === 'all' || log.user_id === selectedUserFilter;
+      const matchUnit = selectedUnitFilter === 'all' || log.unit_id === selectedUnitFilter;
+      const matchAction = selectedActionFilter === 'all' || log.action_type === selectedActionFilter;
+      const matchSearch =
+        !searchQuery ||
+        log.user_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        log.title_ar.includes(searchQuery) ||
+        log.title_en.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        log.description_ar.includes(searchQuery) ||
+        log.description_en.toLowerCase().includes(searchQuery.toLowerCase());
+
+      return matchUser && matchUnit && matchAction && matchSearch;
+    });
+  }, [logsToFilter, selectedUserFilter, selectedUnitFilter, selectedActionFilter, searchQuery]);
 
   // Permission Guard
   if (isLoadingPermissions) {
@@ -82,23 +103,19 @@ export default function LeaderAuditLogsPage() {
     );
   }
 
-  // Filtered Logs
-  const filteredLogs = useMemo(() => {
-    return logsToFilter.filter((log) => {
-      const matchUser = selectedUserFilter === 'all' || log.user_id === selectedUserFilter;
-      const matchUnit = selectedUnitFilter === 'all' || log.unit_id === selectedUnitFilter;
-      const matchAction = selectedActionFilter === 'all' || log.action_type === selectedActionFilter;
-      const matchSearch =
-        !searchQuery ||
-        log.user_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        log.title_ar.includes(searchQuery) ||
-        log.title_en.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        log.description_ar.includes(searchQuery) ||
-        log.description_en.toLowerCase().includes(searchQuery.toLowerCase());
-
-      return matchUser && matchUnit && matchAction && matchSearch;
-    });
-  }, [logsToFilter, selectedUserFilter, selectedUnitFilter, selectedActionFilter, searchQuery]);
+  if (isLoadingLogs && logsToFilter.length === 0) {
+    return (
+      <div className="space-y-4 animate-pulse">
+        <div className="h-24 rounded-xl bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-14 rounded-lg bg-neutral-200 dark:bg-neutral-800" />
+        <div className="space-y-2">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="h-16 rounded-lg bg-neutral-200 dark:bg-neutral-800" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const getActionBadge = (actionType: AuditActionType) => {
     switch (actionType) {
@@ -146,24 +163,21 @@ export default function LeaderAuditLogsPage() {
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* Header */}
-      <div className="bg-white dark:bg-[#121214] p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 mb-1.5">
-            <History className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.5} />
-            <span>{language === 'ar' ? 'سجل التدقيق والمراقبة' : 'Leader Action Audit Feed'}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900 dark:text-zinc-50">{t('audit_logs_title')}</h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{t('audit_logs_desc')}</p>
+      <div className="bg-white dark:bg-[#111827] px-5 py-4 rounded-xl border border-neutral-200 dark:border-neutral-800/80 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <History className="w-4 h-4 text-sky-500" strokeWidth={2} />
+          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+            {t('audit_logs_title')}
+          </h1>
         </div>
 
-        <div className="text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 px-3 py-1.5 rounded-lg flex items-center gap-2 shrink-0">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>{language === 'ar' ? 'مراقبة حية ونشطة للمنظومة' : 'Real-time Telemetry Active'}</span>
-        </div>
+        <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-[#1E293B] text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700/60 shrink-0">
+          {filteredLogs.length} {language === 'ar' ? 'سجل' : 'logs'}
+        </span>
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white dark:bg-[#121214] p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="bg-white dark:bg-[#111827] p-4 rounded-xl border border-neutral-200 dark:border-neutral-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Search */}
         <div className="relative">
           <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-2.5" strokeWidth={1.5} />

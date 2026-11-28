@@ -22,7 +22,7 @@ import {
 
 export default function DashboardPage() {
   const { language, t } = useLanguage();
-  const { currentUser, currentRole, currentUnit, isSuperAdmin, accessibleUnits, can, members } = useAuth();
+  const { currentUser, currentRole, currentUnit, isSuperAdmin, accessibleUnits, can, members, isMembersLoaded } = useAuth();
   const router = useRouter();
 
   const canTakeAttendance = isSuperAdmin || can('attendance.take');
@@ -268,7 +268,7 @@ export default function DashboardPage() {
                     : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
                 }`}
               >
-                {language === 'ar' ? 'بنين (Boys)' : 'Boys'}
+                {language === 'ar' ? 'بنين' : 'Boys'}
               </button>
 
               <button
@@ -282,7 +282,7 @@ export default function DashboardPage() {
                     : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
                 }`}
               >
-                {language === 'ar' ? 'بنات (Girls)' : 'Girls'}
+                {language === 'ar' ? 'بنات' : 'Girls'}
               </button>
 
               <button
@@ -338,7 +338,7 @@ export default function DashboardPage() {
                     : 'bg-neutral-100 dark:bg-[#111827] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 border border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B]'
                 }`}
               >
-                {language === 'ar' ? 'مسار متوازي (A / B)' : 'Parallel Streams'}
+                {language === 'ar' ? 'A / B' : 'A / B'}
               </button>
 
               {/* Specific Team Selector for Super Admin */}
@@ -370,16 +370,6 @@ export default function DashboardPage() {
 
       {/* 3. UNITS DIRECTORY */}
       <div className="space-y-3 pt-1">
-        <div className="flex items-center justify-between">
-          <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-            <Folder className="w-4 h-4 text-sky-500" />
-            <span>{language === 'ar' ? 'الوحدات الكشفية والمراحل' : 'Scout Unit Directory'}</span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-[#1E293B] text-neutral-500 dark:text-neutral-400 font-mono font-medium border border-neutral-200/60 dark:border-neutral-800">
-              {displayUnits.length}
-            </span>
-          </div>
-        </div>
-
         {/* View 1: Clickable Unit Cards with Consolidated Typography (Grid View) */}
         {viewMode === 'grid' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -420,7 +410,13 @@ export default function DashboardPage() {
                         )}
                         <span>&bull;</span>
                         <bdi className="font-mono text-neutral-600 dark:text-neutral-300">
-                          {unitMemberCounts[unit.id] ?? 0} {language === 'ar' ? 'عضو' : 'members'}
+                          {!isMembersLoaded && members.length === 0 ? (
+                            <span className="inline-block w-12 h-3 rounded bg-neutral-200 dark:bg-neutral-800 animate-pulse align-middle" />
+                          ) : (
+                            <>
+                              {unitMemberCounts[unit.id] ?? 0} {language === 'ar' ? 'عضو' : 'members'}
+                            </>
+                          )}
                         </bdi>
                       </div>
                     </div>
@@ -556,7 +552,11 @@ export default function DashboardPage() {
 
                     <div className="w-20 text-center">
                       <span className="text-xs font-mono font-medium text-neutral-700 dark:text-neutral-300">
-                        {unitMemberCounts[unit.id] ?? 0}
+                        {!isMembersLoaded && members.length === 0 ? (
+                          <span className="inline-block w-6 h-3.5 rounded bg-neutral-200 dark:bg-neutral-800 animate-pulse align-middle" />
+                        ) : (
+                          unitMemberCounts[unit.id] ?? 0
+                        )}
                       </span>
                     </div>
 

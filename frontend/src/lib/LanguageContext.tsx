@@ -13,15 +13,31 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>('en');
+function writeLanguageCookie(lang: Language) {
+  if (typeof document !== 'undefined') {
+    document.cookie = `scouts_language=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+  }
+}
 
-  // Load language from localStorage, defaulting to 'en'
+export function LanguageProvider({
+  children,
+  initialLanguage = 'en',
+}: {
+  children: React.ReactNode;
+  initialLanguage?: Language;
+}) {
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
+
+  // One-time migration from localStorage if cookie is not yet set
   useEffect(() => {
     try {
-      const savedLang = localStorage.getItem('scouts_language') as Language;
-      if (savedLang === 'ar' || savedLang === 'en') {
-        setLanguageState(savedLang);
+      const hasCookie = document.cookie.split('; ').some((c) => c.startsWith('scouts_language='));
+      if (!hasCookie) {
+        const savedLang = localStorage.getItem('scouts_language') as Language;
+        if (savedLang === 'ar' || savedLang === 'en') {
+          setLanguageState(savedLang);
+          writeLanguageCookie(savedLang);
+        }
       }
     } catch {
       // ignore
@@ -37,6 +53,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
+    writeLanguageCookie(lang);
     try {
       localStorage.setItem('scouts_language', lang);
     } catch {

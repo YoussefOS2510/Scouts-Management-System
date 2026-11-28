@@ -43,8 +43,12 @@ export default function InventoryPage() {
 
   const [selectedCategory, setSelectedCategory] = useState<number | 'all'>('all');
   const [catalogSearch, setCatalogSearch] = useState<string>('');
-  const [startDate, setStartDate] = useState<string>('2026-10-01');
-  const [endDate, setEndDate] = useState<string>('2026-10-04');
+  const [startDate, setStartDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [endDate, setEndDate] = useState<string>(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    return d.toISOString().split('T')[0];
+  });
   
   const defaultUnit = accessibleUnits.length > 0 ? accessibleUnits[0].id : 5;
   const [selectedUnitId, setSelectedUnitId] = useState<number>(defaultUnit);
@@ -84,6 +88,7 @@ export default function InventoryPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [equipmentList, setEquipmentList] = useState<EquipmentItem[]>([]);
   const [categoriesList, setCategoriesList] = useState<EquipmentCategory[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Bookings Filter
@@ -107,7 +112,7 @@ export default function InventoryPage() {
 
   // Fetch live inventory items and categories from ScoutsDB
   const fetchInventory = React.useCallback(() => {
-    fetch(`/api/inventory?startDate=${startDate}&endDate=${endDate}`)
+    return fetch(`/api/inventory?startDate=${startDate}&endDate=${endDate}`)
       .then((r) => r.json())
       .then((data) => {
         if (data.success) {
@@ -120,7 +125,7 @@ export default function InventoryPage() {
 
   // Fetch live bookings from ScoutsDB
   const fetchBookings = React.useCallback(() => {
-    fetch('/api/inventory/bookings')
+    return fetch('/api/inventory/bookings')
       .then((r) => r.json())
       .then((data) => {
         if (data.success && Array.isArray(data.bookings)) {
@@ -131,8 +136,8 @@ export default function InventoryPage() {
   }, []);
 
   React.useEffect(() => {
-    fetchInventory();
-    fetchBookings();
+    setIsLoadingData(true);
+    Promise.all([fetchInventory(), fetchBookings()]).finally(() => setIsLoadingData(false));
   }, [fetchInventory, fetchBookings]);
 
   // Filtered equipment items
@@ -539,7 +544,14 @@ export default function InventoryPage() {
 
             {/* Equipment Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {filteredEquipment.length === 0 ? (
+              {isLoadingData && equipmentList.length === 0 ? (
+                [1, 2, 3, 4].map((i) => (
+                  <div
+                    key={i}
+                    className="h-36 rounded-xl bg-neutral-200 dark:bg-neutral-800 animate-pulse"
+                  />
+                ))
+              ) : filteredEquipment.length === 0 ? (
                 <div className="col-span-full py-12 text-center text-xs text-zinc-400 bg-white dark:bg-[#121214] rounded-xl border border-zinc-200 dark:border-zinc-800">
                   {language === 'ar' ? 'لا توجد مهمات مطابقة للبحث' : 'No equipment items found matching query'}
                 </div>
