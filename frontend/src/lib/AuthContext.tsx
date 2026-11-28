@@ -102,6 +102,7 @@ interface AuthContextType {
   isDbConnected: boolean;
   isLoadingPermissions: boolean;
   isPermissionsLoaded: boolean;
+  isMembersLoaded: boolean;
   updatePermissionOverride: (
     userId: string,
     permissionIds: number[],
@@ -307,14 +308,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const cached = getRbacCache();
     return Boolean(cached && cached.userRoles && cached.userRoles.length > 0);
   });
+  const [isMembersLoaded, setIsMembersLoaded] = useState<boolean>(() => members.length > 0);
 
-  // Fetch live state from Microsoft SQL Server (ScoutsDB)
+  // Fetch live state in parallel from PostgreSQL API routes
   const refreshPermissions = useCallback(async () => {
     try {
-      // 1. Fetch live RBAC & Users
-      const res = await fetch('/api/permissions', { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
+      const [permOutcome, memOutcome] = await Promise.allSettled([
+        fetch('/api/permissions', { cache: 'no-store' }),
+        fetch('/api/members', { cache: 'no-store' }),
+      ]);
+
+      if (permOutcome.status === 'fulfilled' && permOutcome.value.ok) {
+        const data = await permOutcome.value.json();
         if (data.success) {
           setIsDbConnected(true);
           const nextUsers = Array.isArray(data.users) ? data.users : [];
@@ -345,10 +350,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
 
-      // 2. Fetch live Members & Patrols
-      const memRes = await fetch('/api/members', { cache: 'no-store' });
-      if (memRes.ok) {
-        const memData = await memRes.json();
+      if (memOutcome.status === 'fulfilled' && memOutcome.value.ok) {
+        const memData = await memOutcome.value.json();
         if (memData.success) {
           if (Array.isArray(memData.members)) {
             setMembers(memData.members);
@@ -370,19 +373,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         }
       }
-
-      // 3. Fetch live Audit Logs
-      const auditRes = await fetch('/api/audit-logs?limit=50', { cache: 'no-store' });
-      if (auditRes.ok) {
-        const auditData = await auditRes.json();
-        if (auditData.success && Array.isArray(auditData.logs)) {
-          setAuditLogs(auditData.logs);
-        }
-      }
+      setIsMembersLoaded(true);
     } catch (err) {
       console.warn('Could not connect to ScoutsDB API routes:', err);
       setIsDbConnected(false);
       setIsLoadingPermissions(false);
+      setIsMembersLoaded(true);
     }
   }, []);
 
@@ -1544,6 +1540,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isDbConnected,
         isLoadingPermissions,
         isPermissionsLoaded,
+        isMembersLoaded,
         updatePermissionOverride,
         resetPermissionOverrides,
         refreshPermissions,

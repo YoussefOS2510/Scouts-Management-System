@@ -62,9 +62,14 @@ export default function ScoutPortalPage() {
 
   // Live Database Scout Profile
   const [profileData, setProfileData] = useState<any>(null);
+  const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(true);
 
   React.useEffect(() => {
-    if (!scoutId) return;
+    if (!scoutId) {
+      setIsLoadingProfile(false);
+      return;
+    }
+    setIsLoadingProfile(true);
     fetch(`/api/scout/profile?memberId=${scoutId}`)
       .then((r) => r.json())
       .then((data) => {
@@ -72,7 +77,8 @@ export default function ScoutPortalPage() {
           setProfileData(data);
         }
       })
-      .catch((err) => console.error('Failed to fetch scout profile:', err));
+      .catch((err) => console.error('Failed to fetch scout profile:', err))
+      .finally(() => setIsLoadingProfile(false));
   }, [scoutId]);
 
   // Stats and history
@@ -91,34 +97,49 @@ export default function ScoutPortalPage() {
     return getScoutAccessibleAlbums(scoutId);
   }, [profileData, scoutId, getScoutAccessibleAlbums]);
 
-  const albumPhotos = useMemo(
-    () => (selectedAlbum ? getAlbumPhotos(selectedAlbum.id) : []),
-    [selectedAlbum, getAlbumPhotos]
-  );
+  const albumPhotos = useMemo(() => {
+    if (!selectedAlbum) return [];
+    const dbItems: MediaItem[] = Array.isArray(profileData?.mediaItems) ? profileData.mediaItems : [];
+    const matched = dbItems.filter((item) => item.album_id === selectedAlbum.id);
+    return matched.length > 0 ? matched : getAlbumPhotos(selectedAlbum.id);
+  }, [selectedAlbum, profileData, getAlbumPhotos]);
 
-  if (!activeScout) {
+  const progressionHistory = useMemo(() => {
+    if (Array.isArray(profileData?.history) && profileData.history.length > 0) {
+      return profileData.history;
+    }
+    return scoutProgressionHistory;
+  }, [profileData, scoutProgressionHistory]);
+
+  // Filtered albums by year (declared before any early return)
+  const displayedAlbums = useMemo(() => {
+    if (selectedYearFilter === 'all') return accessibleAlbums;
+    return accessibleAlbums.filter((a: any) => a.year?.toString() === selectedYearFilter);
+  }, [accessibleAlbums, selectedYearFilter]);
+
+  // Unique years in scout's progression (declared before any early return)
+  const availableYears = useMemo<number[]>(() => {
+    const list: number[] = accessibleAlbums.map((a: any) => Number(a.year)).filter((y: number) => !isNaN(y) && y > 0);
+    const unique = Array.from(new Set<number>(list));
+    return unique.sort((a: number, b: number) => b - a);
+  }, [accessibleAlbums]);
+
+  if (!activeScout || (isLoadingProfile && !profileData)) {
     return (
-      <div className="p-12 text-center text-stone-500 font-mono text-sm">
-        {language === 'ar' ? 'جاري تحميل بيانات الكشاف من قاعدة البيانات...' : 'Loading scout profile from database...'}
+      <div className="space-y-6 animate-pulse pb-16">
+        <div className="h-52 rounded-2xl bg-neutral-200 dark:bg-neutral-800" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-24 rounded-2xl bg-neutral-200 dark:bg-neutral-800" />
+          ))}
+        </div>
+        <div className="h-64 rounded-2xl bg-neutral-200 dark:bg-neutral-800" />
       </div>
     );
   }
 
   const scoutUnit = INITIAL_UNITS.find((u) => u.id === activeScout.unit_id);
   const scoutPatrol = INITIAL_PATROLS.find((p) => p.id === activeScout.patrol_id);
-
-  // Filtered albums by year
-  const displayedAlbums = useMemo(() => {
-    if (selectedYearFilter === 'all') return accessibleAlbums;
-    return accessibleAlbums.filter((a: any) => a.year?.toString() === selectedYearFilter);
-  }, [accessibleAlbums, selectedYearFilter]);
-
-  // Unique years in scout's progression
-  const availableYears = useMemo<number[]>(() => {
-    const list: number[] = accessibleAlbums.map((a: any) => Number(a.year)).filter((y: number) => !isNaN(y) && y > 0);
-    const unique = Array.from(new Set<number>(list));
-    return unique.sort((a: number, b: number) => b - a);
-  }, [accessibleAlbums]);
 
   return (
     <div className="space-y-6 animate-fadeIn pb-16">
@@ -225,14 +246,14 @@ export default function ScoutPortalPage() {
               {language === 'ar' ? 'المسيرة الكشفية:' : 'Journey:'}
             </span>
             <div className="flex items-center gap-2 shrink-0">
-              {scoutProgressionHistory.map((h, idx) => (
+              {progressionHistory.map((h: any, idx: number) => (
                 <React.Fragment key={h.id}>
                   <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-[#1E293B] border border-neutral-200/80 dark:border-neutral-800 text-xs font-medium">
                     <span className="font-mono font-bold text-sky-600 dark:text-sky-400">{h.year}</span>
                     <span className="text-neutral-400">&bull;</span>
                     <span className="text-neutral-700 dark:text-neutral-200"><bdi>{h.stage_name_ar}</bdi></span>
                   </div>
-                  {idx < scoutProgressionHistory.length - 1 && (
+                  {idx < progressionHistory.length - 1 && (
                     <ChevronLeft className="w-3.5 h-3.5 text-neutral-400 shrink-0 rtl:rotate-0 rotate-180" />
                   )}
                 </React.Fragment>
@@ -244,18 +265,11 @@ export default function ScoutPortalPage() {
 
       {/* 2. ATTENDANCE METRICS & SESSION RECORD */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold tracking-tight text-neutral-900 dark:text-neutral-50 flex items-center gap-2">
-              <CalendarCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>{language === 'ar' ? 'سجل وإحصائيات الحضور الكشفي' : 'Scout Attendance & Session Records'}</span>
-            </h2>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-              {language === 'ar'
-                ? 'متابعة دقيقة لالتزام الكشاف بالاجتماعات الأسبوعية والمخيمات ونشاطات الطليعة'
-                : 'Personalized attendance breakdown across troop meetings, outdoor hikes, and camps.'}
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-neutral-900 dark:text-neutral-50 flex items-center gap-2">
+            <CalendarCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>{language === 'ar' ? 'سجل الحضور' : 'Attendance Record'}</span>
+          </h2>
         </div>
 
         {/* 4 Stat Cards */}

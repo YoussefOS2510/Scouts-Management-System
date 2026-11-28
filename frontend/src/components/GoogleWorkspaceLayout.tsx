@@ -36,7 +36,13 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode }) {
+export function GoogleWorkspaceLayout({
+  children,
+  initialTheme = 'dark',
+}: {
+  children: React.ReactNode;
+  initialTheme?: 'light' | 'dark';
+}) {
   const { language, toggleLanguage, t } = useLanguage();
   const {
     currentUser,
@@ -63,21 +69,23 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(initialTheme === 'dark');
 
-  // Initialize theme from localStorage, defaulting to dark mode
+  // One-time migration from localStorage if cookie is not yet set
   useEffect(() => {
     try {
-      const savedTheme = localStorage.getItem('scouts_theme');
-      if (savedTheme === 'light') {
-        setIsDarkMode(false);
-        document.documentElement.classList.remove('dark');
-      } else {
-        setIsDarkMode(true);
-        document.documentElement.classList.add('dark');
+      const hasCookie = document.cookie.split('; ').some((c) => c.startsWith('scouts_theme='));
+      if (!hasCookie) {
+        const savedTheme = localStorage.getItem('scouts_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          const dark = savedTheme === 'dark';
+          setIsDarkMode(dark);
+          document.documentElement.classList.toggle('dark', dark);
+          document.cookie = `scouts_theme=${savedTheme}; path=/; max-age=31536000; SameSite=Lax`;
+        }
       }
     } catch {
-      document.documentElement.classList.add('dark');
+      // ignore
     }
   }, []);
 
@@ -111,22 +119,15 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
 
   const toggleDarkMode = () => {
     const nextMode = !isDarkMode;
+    const nextTheme = nextMode ? 'dark' : 'light';
     setIsDarkMode(nextMode);
     if (typeof document !== 'undefined') {
-      if (nextMode) {
-        document.documentElement.classList.add('dark');
-        try {
-          localStorage.setItem('scouts_theme', 'dark');
-        } catch {
-          // ignore
-        }
-      } else {
-        document.documentElement.classList.remove('dark');
-        try {
-          localStorage.setItem('scouts_theme', 'light');
-        } catch {
-          // ignore
-        }
+      document.documentElement.classList.toggle('dark', nextMode);
+      document.cookie = `scouts_theme=${nextTheme}; path=/; max-age=31536000; SameSite=Lax`;
+      try {
+        localStorage.setItem('scouts_theme', nextTheme);
+      } catch {
+        // ignore
       }
     }
   };
@@ -317,13 +318,14 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={language === 'ar' ? 'بحث في الكشافة، الوحدات، والعهدة...' : 'Search members, gear, units...'}
+              placeholder={language === 'ar' ? 'بحث في الكشافة والوحدات...' : 'Search scouts & units...'}
               className="flex-1 bg-neutral-100 dark:bg-[#0B0F17] rounded-xl px-3 py-2 text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-sky-500"
               dir="auto"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
+                aria-label={language === 'ar' ? 'مسح البحث' : 'Clear search'}
                 className="p-1 rounded-md text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
               >
                 <X className="w-4 h-4" />
@@ -345,6 +347,7 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
             <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
               <button
                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                aria-label={language === 'ar' ? 'القائمة الرئيسية' : 'Main Menu'}
                 className="hidden md:flex p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800/70 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors cursor-pointer"
                 title={language === 'ar' ? 'القائمة الرئيسية' : 'Main Menu'}
               >
@@ -353,6 +356,7 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
               
               <button
                 onClick={() => setIsMobileSidebarOpen(true)}
+                aria-label={language === 'ar' ? 'القائمة' : 'Menu'}
                 className="md:hidden p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800/70 text-neutral-600 dark:text-neutral-400 transition-colors cursor-pointer"
                 title={language === 'ar' ? 'القائمة' : 'Menu'}
               >
@@ -395,13 +399,14 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => setIsSearchFocused(true)}
-                  placeholder={language === 'ar' ? 'البحث السريع في الكشافين، الوحدات، والملفات...' : 'Search members, gear, units, and rosters...'}
+                  placeholder={language === 'ar' ? 'بحث في الكشافة والوحدات...' : 'Search scouts & units...'}
                   className="w-full bg-transparent border-none text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-0"
                   dir="auto"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
+                    aria-label={language === 'ar' ? 'مسح البحث' : 'Clear search'}
                     className="p-1 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />

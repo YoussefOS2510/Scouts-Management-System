@@ -168,8 +168,8 @@ export default function PermissionsMatrixPage() {
     setMounted(true);
   }, []);
 
-  const [selectedUserId, setSelectedUserId] = useState<string>('u4'); // Default to Andrew Nabil
-  const [targetUnitId, setTargetUnitId] = useState<number>(5); // Kashafa A
+  const [selectedUserId, setSelectedUserId] = useState<string>('');
+  const [targetUnitId, setTargetUnitId] = useState<number>(5);
 
   // Add Leader Modal state
   const [isAddLeaderModalOpen, setIsAddLeaderModalOpen] = useState(false);
@@ -202,9 +202,8 @@ export default function PermissionsMatrixPage() {
   const selectedUser = useMemo(() => {
     return (
       allUsers.find((u) => isSameUser(u.id, selectedUserId) || u.email === selectedUserId) ||
-      allUsers.find((u) => u.email === 'andrew.nabil@scouts.org') ||
       allUsers[0] ||
-      ({ id: 'u0', full_name: 'مدير النظام (System Admin)', email: 'admin@scouts.org', is_active: true } as any)
+      ({ id: '', full_name: '', email: '', is_active: true } as any)
     );
   }, [selectedUserId, allUsers]);
 

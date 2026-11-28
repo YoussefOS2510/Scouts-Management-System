@@ -41,7 +41,8 @@ import {
 } from 'lucide-react';
 import { downloadTamamPdf } from '@/lib/tamam-pdf';
 import { INITIAL_ROLES } from '../../lib/data';
-import ExcelImportModal from '@/components/ExcelImportModal';
+import dynamic from 'next/dynamic';
+const ExcelImportModal = dynamic(() => import('@/components/ExcelImportModal'), { ssr: false });
 import { FileSpreadsheet, AlertTriangle } from 'lucide-react';
 import { getSubdivisionTerms } from '@/lib/scout-terms';
 
@@ -988,7 +989,7 @@ export default function MembersDirectoryPage() {
                       {showConfidential && (
                         <td className="px-4 py-3 text-xs text-zinc-600 dark:text-zinc-400">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-zinc-800 dark:text-zinc-200 font-medium">{member.father_of_confession || 'القمص متياس خليل'}</span>
+                            <span className="text-zinc-800 dark:text-zinc-200 font-medium">{member.father_of_confession || '—'}</span>
                             <span className="text-zinc-400">&bull;</span>
                             <span className="text-zinc-500">{member.sunday_school_class}</span>
                           </div>
@@ -1133,11 +1134,11 @@ export default function MembersDirectoryPage() {
                     <div className="mt-2.5 p-2.5 rounded bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 text-xs space-y-0.5">
                       <div className="flex items-center gap-1 font-medium text-zinc-800 dark:text-zinc-200">
                         <Church className="w-3 h-3 text-zinc-500" strokeWidth={1.5} />
-                        <span>{member.sunday_school_class || 'فصل مدارس الأحد'}</span>
+                        <span>{member.sunday_school_class || '—'}</span>
                       </div>
                       <div className="text-[11px] text-zinc-500">
                         <span>أب الاعتراف: </span>
-                        <span className="font-medium text-zinc-700 dark:text-zinc-300">{member.father_of_confession || 'القمص متياس خليل'}</span>
+                        <span className="font-medium text-zinc-700 dark:text-zinc-300">{member.father_of_confession || '—'}</span>
                       </div>
                       {member.notes && (
                         <div className="text-[11px] text-amber-700 dark:text-amber-400 mt-1 flex items-start gap-1">

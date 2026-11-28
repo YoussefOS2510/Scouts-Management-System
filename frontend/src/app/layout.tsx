@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
 import { Noto_Sans_Arabic, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { LanguageProvider } from '../lib/LanguageContext';
 import { AuthProvider } from '../lib/AuthContext';
+import { ToastProvider } from '../lib/ToastContext';
 import { GoogleWorkspaceLayout } from '../components/GoogleWorkspaceLayout';
 
 const notoSansArabic = Noto_Sans_Arabic({
@@ -47,20 +49,34 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const cookieStore = await cookies();
+  const savedTheme = cookieStore.get('scouts_theme')?.value;
+  const initialTheme: 'light' | 'dark' = savedTheme === 'light' ? 'light' : 'dark';
+  const savedLang = cookieStore.get('scouts_language')?.value;
+  const initialLang: 'ar' | 'en' = savedLang === 'ar' ? 'ar' : 'en';
+  const initialDir = initialLang === 'ar' ? 'rtl' : 'ltr';
+
   return (
-    <html lang="en" dir="ltr" className={`dark ${notoSansArabic.variable} ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html
+      lang={initialLang}
+      dir={initialDir}
+      className={`${initialTheme === 'dark' ? 'dark ' : ''}${notoSansArabic.variable} ${inter.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
       <body className="min-h-screen bg-[#F8FAFD] dark:bg-[#0B0F17] text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased selection:bg-sky-500/20 selection:text-sky-300">
-        <LanguageProvider>
-          <AuthProvider>
-            <GoogleWorkspaceLayout>
-              {children}
-            </GoogleWorkspaceLayout>
-          </AuthProvider>
+        <LanguageProvider initialLanguage={initialLang}>
+          <ToastProvider>
+            <AuthProvider>
+              <GoogleWorkspaceLayout initialTheme={initialTheme}>
+                {children}
+              </GoogleWorkspaceLayout>
+            </AuthProvider>
+          </ToastProvider>
         </LanguageProvider>
       </body>
     </html>

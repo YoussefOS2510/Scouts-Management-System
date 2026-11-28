@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLanguage } from '../../lib/LanguageContext';
 import { useAuth } from '../../lib/AuthContext';
+import { useToast } from '../../lib/ToastContext';
 import { INITIAL_UNITS } from '../../lib/data';
 import { AttendanceSession } from '../../lib/types';
 import {
@@ -51,6 +52,7 @@ const EVENT_PRESETS = [
 
 function EventsPageContent() {
   const { language, t } = useLanguage();
+  const { toast, confirm } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -107,6 +109,19 @@ function EventsPageContent() {
   // Modal States
   const [isNewEventModalOpen, setIsNewEventModalOpen] = useState<boolean>(false);
   const [isEditEventModalOpen, setIsEditEventModalOpen] = useState<boolean>(false);
+
+  // Escape-to-close open modals
+  useEffect(() => {
+    if (!isNewEventModalOpen && !isEditEventModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsNewEventModalOpen(false);
+        setIsEditEventModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isNewEventModalOpen, isEditEventModalOpen]);
   const [editingEvent, setEditingEvent] = useState<AttendanceSession | null>(null);
 
   // Form Fields for Create
@@ -233,11 +248,11 @@ function EventsPageContent() {
         );
         setTimeout(() => setNotification(null), 4000);
       } else {
-        alert(data.error || 'Failed to create event');
+        toast(data.error || 'Failed to create event', 'error');
       }
     } catch (err: any) {
       console.error('Error creating event:', err);
-      alert('Error: ' + err.message);
+      toast('Error: ' + err.message, 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -295,11 +310,11 @@ function EventsPageContent() {
         );
         setTimeout(() => setNotification(null), 4000);
       } else {
-        alert(data.error || 'Failed to update event');
+        toast(data.error || 'Failed to update event', 'error');
       }
     } catch (err) {
       console.error('Error updating event:', err);
-      alert('Failed to update event');
+      toast('Failed to update event', 'error');
     }
   };
 
@@ -310,7 +325,14 @@ function EventsPageContent() {
         ? `هل أنت متأكد من حذف فعالية "${evt.session_title}"؟ سيتم حذف جميع سجلات حضورها المرتبطة بها.`
         : `Are you sure you want to delete event "${evt.session_title}"? All associated attendance records will be removed.`;
 
-    if (!window.confirm(confirmMsg)) return;
+    const ok = await confirm({
+      title: language === 'ar' ? 'حذف الفعالية' : 'Delete Event',
+      message: confirmMsg,
+      confirmText: language === 'ar' ? 'حذف' : 'Delete',
+      cancelText: language === 'ar' ? 'إلغاء' : 'Cancel',
+      destructive: true,
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/attendance?sessionId=${evt.id}`, { method: 'DELETE' });
@@ -322,11 +344,11 @@ function EventsPageContent() {
         );
         setTimeout(() => setNotification(null), 4000);
       } else {
-        alert(data.error || 'Failed to delete event');
+        toast(data.error || 'Failed to delete event', 'error');
       }
     } catch (err) {
       console.error('Error deleting event:', err);
-      alert('Failed to delete event');
+      toast('Failed to delete event', 'error');
     }
   };
 
