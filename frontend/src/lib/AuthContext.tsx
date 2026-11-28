@@ -555,7 +555,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 
     if (!targetMember) {
-      return { success: false, error: 'كود الكشاف غير مسجل بالمنظومة (Invalid Scout Code)' };
+      return { success: false, error: 'كود الكشاف ده مش متسجل (Invalid Scout Code)' };
     }
 
     if (cleanPin !== '1234') {
@@ -1133,7 +1133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       action_type: 'member_created',
       title_ar: 'إضافة عضو كشفي جديد',
       title_en: 'New Scout Member Added',
-      description_ar: `تمت إضافة الكشاف (${savedMember.full_name_ar}) إلى المنظومة`,
+      description_ar: `تم إضافة الكشاف (${savedMember.full_name_ar})`,
       description_en: `Scout member (${savedMember.full_name_ar}) registered in the directory`,
       unit_id: savedMember.unit_id,
       metadata: { member_id: savedMember.id, member_code: savedMember.member_code },
@@ -1217,7 +1217,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       action_type: 'leader_created',
       title_ar: 'إضافة قائد جديد للمنظومة',
       title_en: 'New Leader Registered',
-      description_ar: `تم تسجيل القائد (${newUser.full_name}) وتعيينه في الدور والفرق المخصصة`,
+      description_ar: `القائد (${newUser.full_name}) اتسجل واتحددت فرقه`,
       description_en: `Leader (${newUser.full_name}) registered and assigned role/teams`,
       unit_id: targetUnitIds[0] || null,
       metadata: { user_id: newId, role_id: leaderData.role_id, unit_ids: targetUnitIds },
@@ -1245,7 +1245,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         action_type: 'member_deleted',
         title_ar: 'حذف عضو كشفي',
         title_en: 'Scout Member Deleted',
-        description_ar: `تم حذف الكشاف (${targetMember.full_name_ar}) [${targetMember.member_code}] من المنظومة`,
+        description_ar: `تم مسح الكشاف (${targetMember.full_name_ar}) [${targetMember.member_code}]`,
         description_en: `Scout member (${targetMember.full_name_ar}) [${targetMember.member_code}] deleted from system`,
         unit_id: targetMember.unit_id,
         metadata: { member_id: memberId, member_code: targetMember.member_code },
@@ -1293,7 +1293,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         action_type: 'leader_deleted',
         title_ar: 'حذف حساب قائد',
         title_en: 'Leader Account Deleted',
-        description_ar: `تم حذف حساب القائد (${targetUser.full_name}) من المنظومة`,
+        description_ar: `تم مسح حساب القائد (${targetUser.full_name})`,
         description_en: `Leader account (${targetUser.full_name}) deleted from system`,
         unit_id: null,
         metadata: { user_id: userId, email: targetUser.email },

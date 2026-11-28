@@ -66,17 +66,22 @@ html {
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-arabic), var(--font-sans), 'Noto Sans Arabic', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
   min-height: 100dvh;
+}
+
+button, a, select, input, textarea {
+  touch-action: manipulation;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -185,6 +190,19 @@ html:not([dir="rtl"]) select:not([multiple]):not([size]) {
 [dir="rtl"] select:not([multiple]):not([size]) {
   background-position: left 0.55rem center !important;
   padding-left: 2.25rem !important;
+}
+
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .app-canvas,
+  .dark .app-canvas {
+    background-attachment: scroll;
+  }
 }
 
 @media print {

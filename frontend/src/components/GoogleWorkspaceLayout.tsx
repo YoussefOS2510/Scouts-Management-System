@@ -149,14 +149,14 @@ export function GoogleWorkspaceLayout({
     ? [
         {
           href: '/scout',
-          label: language === 'ar' ? 'عرين الكشاف' : 'Scout Space',
+          label: language === 'ar' ? 'مساحتي' : 'Scout Space',
           icon: Compass,
           badge: currentMember?.member_code,
           colorClass: 'text-teal-600 dark:text-teal-400',
         },
         {
           href: '/media',
-          label: language === 'ar' ? 'مكتبة الوسائط' : 'Media Archive',
+          label: language === 'ar' ? 'الصور والفيديوهات' : 'Media Archive',
           icon: UploadCloud,
           colorClass: 'text-purple-600 dark:text-purple-400',
         },
@@ -164,7 +164,7 @@ export function GoogleWorkspaceLayout({
     : [
         {
           href: '/',
-          label: language === 'ar' ? 'الوحدات الكشفية' : 'Scout Units',
+          label: language === 'ar' ? 'الفرق الكشفية' : 'Scout Units',
           icon: Folder,
           badge: isSuperAdmin ? '12' : String(accessibleUnits.length || 0),
           colorClass: 'text-sky-600 dark:text-sky-400',
@@ -173,7 +173,7 @@ export function GoogleWorkspaceLayout({
           ? [
               {
                 href: '/admin/analytics',
-                label: language === 'ar' ? 'تحليلات الحضور' : 'Analytics',
+                label: language === 'ar' ? 'إحصائيات الحضور' : 'Analytics',
                 icon: BarChart3,
                 colorClass: 'text-indigo-600 dark:text-indigo-400',
               },
@@ -183,7 +183,7 @@ export function GoogleWorkspaceLayout({
           ? [
               {
                 href: '/members',
-                label: language === 'ar' ? 'دليل الأعضاء' : 'Members Directory',
+                label: language === 'ar' ? 'الأعضاء' : 'Members Directory',
                 icon: Users,
                 colorClass: 'text-emerald-600 dark:text-emerald-400',
               },
@@ -193,7 +193,7 @@ export function GoogleWorkspaceLayout({
           ? [
               {
                 href: '/inventory',
-                label: language === 'ar' ? 'إدارة العهدة' : 'Gear & Inventory',
+                label: language === 'ar' ? 'العهدة' : 'Gear & Inventory',
                 icon: Package,
                 colorClass: 'text-amber-600 dark:text-amber-400',
               },
@@ -203,7 +203,7 @@ export function GoogleWorkspaceLayout({
           ? [
               {
                 href: '/media',
-                label: language === 'ar' ? 'مكتبة الوسائط' : 'Media Library',
+                label: language === 'ar' ? 'الصور والفيديوهات' : 'Media Library',
                 icon: UploadCloud,
                 colorClass: 'text-purple-600 dark:text-purple-400',
               },
@@ -225,21 +225,30 @@ export function GoogleWorkspaceLayout({
     ? [
         {
           href: '/scout',
-          label: language === 'ar' ? 'عريني' : 'My Space',
+          label: language === 'ar' ? 'مساحتي' : 'My Space',
           icon: Compass,
         },
         {
           href: '/media',
-          label: language === 'ar' ? 'الوسائط' : 'Media',
+          label: language === 'ar' ? 'الصور' : 'Media',
           icon: UploadCloud,
         },
       ]
     : [
         {
           href: '/',
-          label: language === 'ar' ? 'الوحدات' : 'Units',
+          label: language === 'ar' ? 'الفرق' : 'Units',
           icon: Folder,
         },
+        ...(canAccessAttendance
+          ? [
+              {
+                href: '/events',
+                label: language === 'ar' ? 'الأنشطة' : 'Events',
+                icon: CalendarCheck,
+              },
+            ]
+          : []),
         ...(canAccessMembers
           ? [
               {
@@ -315,7 +324,7 @@ export function GoogleWorkspaceLayout({
   return (
     <div className="min-h-screen flex flex-col text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased print:min-h-0 print:block print:bg-white print:text-black">
       {/* 1. TOP APP BAR (SaaS Standard Header) */}
-      <header className="h-16 shrink-0 bg-gradient-to-b from-white via-white to-sky-50/60 dark:from-[#111827]/95 dark:via-[#111827]/95 dark:to-[#111827]/95 backdrop-blur-md shadow-[0_1px_2px_rgba(15,23,42,0.05)] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 z-40 border-b border-sky-200/70 dark:border-neutral-800/60 relative print:hidden">
+      <header className="h-16 shrink-0 bg-gradient-to-b from-white via-white to-sky-50/60 dark:from-[#111827]/95 dark:via-[#111827]/95 dark:to-[#111827]/95 backdrop-blur-md shadow-[0_1px_2px_rgba(15,23,42,0.05)] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 z-40 border-b border-sky-200/70 dark:border-neutral-800/60 sticky top-0 print:hidden">
         <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-sky-600 via-emerald-500 to-amber-500" />
         {isMobileSearchOpen ? (
           /* Mobile Search Bar Overlay (Active) */
@@ -326,7 +335,7 @@ export function GoogleWorkspaceLayout({
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={language === 'ar' ? 'بحث في الكشافة والوحدات...' : 'Search scouts & units...'}
+              placeholder={language === 'ar' ? 'ابحث عن كشاف أو فريق...' : 'Search scouts & units...'}
               className="flex-1 bg-neutral-100 dark:bg-[#0B0F17] rounded-xl px-3 py-2 text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-sky-500"
               dir="auto"
             />
@@ -407,7 +416,7 @@ export function GoogleWorkspaceLayout({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => setIsSearchFocused(true)}
-                  placeholder={language === 'ar' ? 'بحث في الكشافة والوحدات...' : 'Search scouts & units...'}
+                  placeholder={language === 'ar' ? 'ابحث عن كشاف أو فريق...' : 'Search scouts & units...'}
                   className="w-full bg-transparent border-none text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-0"
                   dir="auto"
                 />
@@ -428,7 +437,7 @@ export function GoogleWorkspaceLayout({
                   {searchResults.units.length > 0 && (
                     <div>
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-400 px-2 py-1">
-                        {language === 'ar' ? 'الوحدات الكشفية' : 'Units'}
+                        {language === 'ar' ? 'الفرق الكشفية' : 'Units'}
                       </div>
                       {searchResults.units.map((u) => (
                         <Link
@@ -480,7 +489,7 @@ export function GoogleWorkspaceLayout({
                 {searchResults.units.length > 0 && (
                   <div>
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 px-2 py-1">
-                      {language === 'ar' ? 'الوحدات الكشفية' : 'Units'}
+                      {language === 'ar' ? 'الفرق الكشفية' : 'Units'}
                     </div>
                     {searchResults.units.map((u) => (
                       <Link
@@ -559,7 +568,7 @@ export function GoogleWorkspaceLayout({
               <button
                 onClick={() => setIsSettingsOpen(true)}
                 className="hidden sm:flex p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800/70 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors cursor-pointer"
-                title={language === 'ar' ? 'إعدادات المنظومة' : 'Workspace Settings'}
+                title={language === 'ar' ? 'الإعدادات' : 'Workspace Settings'}
               >
                 <Settings className="w-4 h-4" />
               </button>
@@ -621,7 +630,7 @@ export function GoogleWorkspaceLayout({
                             {language === 'ar' ? 'غير مسجل دخول' : 'Not Signed In'}
                           </div>
                           <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                            {language === 'ar' ? 'يرجى تسجيل الدخول' : 'Please sign in'}
+                            {language === 'ar' ? 'اعمل تسجيل دخول' : 'Please sign in'}
                           </div>
                         </div>
                         <Link
@@ -635,28 +644,28 @@ export function GoogleWorkspaceLayout({
                     )}
 
                 <div className="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-2 space-y-1">
-                  <Link
-                    href="/login"
-                    onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-[#1E293B] hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
-                  >
-                    <Users className="w-3.5 h-3.5" />
-                    <span>{currentUser ? (language === 'ar' ? 'تسجيل دخول بحساب آخر...' : 'Sign in as another user...') : (language === 'ar' ? 'صفحة تسجيل الدخول' : 'Go to login page')}</span>
-                  </Link>
-
-                  {currentUser && (
-                    <button
-                      onClick={() => {
-                        logout();
-                        setIsUserMenuOpen(false);
-                        router.push('/login');
-                      }}
-                      className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors text-start cursor-pointer"
+                    <Link
+                      href="/login"
+                      onClick={() => setIsUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-[#1E293B] hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
                     >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>{language === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</span>
-                    </button>
-                  )}
+                      <Users className="w-3.5 h-3.5" />
+                      <span>{currentUser ? (language === 'ar' ? 'تغيير الحساب...' : 'Sign in as another user...') : (language === 'ar' ? 'صفحة الدخول' : 'Go to login page')}</span>
+                    </Link>
+
+                    {currentUser && (
+                      <button
+                        onClick={() => {
+                          logout();
+                          setIsUserMenuOpen(false);
+                          router.push('/login');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors text-start cursor-pointer"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>{language === 'ar' ? 'خروج' : 'Sign out'}</span>
+                      </button>
+                    )}
                 </div>
               </div>
             )}
@@ -682,12 +691,12 @@ export function GoogleWorkspaceLayout({
                 className={`bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 active:from-sky-700 active:to-blue-700 text-white rounded-xl ${
                   isSidebarOpen ? 'px-4 py-2.5 gap-2.5 w-full justify-start' : 'w-10 h-10 justify-center mx-auto'
                 } font-medium flex items-center transition-all cursor-pointer shadow-md shadow-sky-600/20`}
-                title={language === 'ar' ? 'إجراء جديد' : 'New Action'}
+                title={language === 'ar' ? 'جديد' : 'New Action'}
               >
                 <Plus className="w-4 h-4 shrink-0" strokeWidth={2.5} />
                 {isSidebarOpen && (
                   <span className="text-xs font-semibold tracking-wide">
-                    {language === 'ar' ? 'إجراء جديد' : 'New Action'}
+                    {language === 'ar' ? 'جديد' : 'New Action'}
                   </span>
                 )}
               </button>
@@ -702,7 +711,7 @@ export function GoogleWorkspaceLayout({
                       className="flex items-center gap-3 px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#1E293B] transition-colors"
                     >
                       <CalendarCheck className="w-4 h-4 text-emerald-500" />
-                      <span>{language === 'ar' ? 'الفعاليات وكشوف الحضور' : 'Events & Attendance'}</span>
+                      <span>{language === 'ar' ? 'الأنشطة والحضور' : 'Events & Attendance'}</span>
                     </Link>
                   )}
                   {canNewMemberOrLeader && (
@@ -722,7 +731,7 @@ export function GoogleWorkspaceLayout({
                       className="flex items-center gap-3 px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#1E293B] transition-colors"
                     >
                       <Package className="w-4 h-4 text-amber-500" />
-                      <span>{language === 'ar' ? 'حجز مهمات عهدة كشفية' : 'New Gear Reservation'}</span>
+                      <span>{language === 'ar' ? 'حجز عهدة' : 'New Gear Reservation'}</span>
                     </Link>
                   )}
                   {canNewMedia && (
@@ -736,7 +745,7 @@ export function GoogleWorkspaceLayout({
                         className="flex items-center gap-3 px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#1E293B] transition-colors"
                       >
                         <UploadCloud className="w-4 h-4 text-purple-500" />
-                        <span>{language === 'ar' ? 'رفع صور وألبومات' : 'Upload Media to Drive'}</span>
+                        <span>{language === 'ar' ? 'رفع صور وفيديوهات' : 'Upload Media to Drive'}</span>
                       </Link>
                     </>
                   )}
@@ -849,7 +858,7 @@ export function GoogleWorkspaceLayout({
                   >
                     <div className="flex items-center gap-2">
                       <Plus className="w-4 h-4" strokeWidth={2.5} />
-                      <span>{language === 'ar' ? 'إجراء جديد' : 'New Action'}</span>
+                      <span>{language === 'ar' ? 'جديد' : 'New Action'}</span>
                     </div>
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isMobileNewMenuOpen ? 'rotate-180' : ''}`} />
                   </button>
@@ -866,7 +875,7 @@ export function GoogleWorkspaceLayout({
                           className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B] rounded-lg transition-colors"
                         >
                           <CalendarCheck className="w-3.5 h-3.5 text-emerald-500" />
-                          <span>{language === 'ar' ? 'الفعاليات وكشوف الحضور' : 'Events & Attendance'}</span>
+                          <span>{language === 'ar' ? 'الأنشطة والحضور' : 'Events & Attendance'}</span>
                         </Link>
                       )}
                       {canNewMemberOrLeader && (
@@ -892,7 +901,7 @@ export function GoogleWorkspaceLayout({
                           className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B] rounded-lg transition-colors"
                         >
                           <Package className="w-3.5 h-3.5 text-amber-500" />
-                          <span>{language === 'ar' ? 'حجز مهمات عهدة كشفية' : 'New Gear Reservation'}</span>
+                          <span>{language === 'ar' ? 'حجز عهدة' : 'New Gear Reservation'}</span>
                         </Link>
                       )}
                       {canNewMedia && (
@@ -905,7 +914,7 @@ export function GoogleWorkspaceLayout({
                           className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B] rounded-lg transition-colors"
                         >
                           <UploadCloud className="w-3.5 h-3.5 text-purple-500" />
-                          <span>{language === 'ar' ? 'رفع صور وألبومات' : 'Upload Media to Drive'}</span>
+                          <span>{language === 'ar' ? 'رفع صور وفيديوهات' : 'Upload Media to Drive'}</span>
                         </Link>
                       )}
                     </div>
@@ -957,7 +966,7 @@ export function GoogleWorkspaceLayout({
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E293B] transition-colors cursor-pointer"
                 >
                   <Settings className="w-4 h-4 text-sky-500" />
-                  <span>{language === 'ar' ? 'إعدادات المنظومة' : 'Workspace Settings'}</span>
+                  <span>{language === 'ar' ? 'الإعدادات' : 'Workspace Settings'}</span>
                 </button>
 
                 {currentUser && (
@@ -970,7 +979,7 @@ export function GoogleWorkspaceLayout({
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>{language === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</span>
+                    <span>{language === 'ar' ? 'خروج' : 'Sign out'}</span>
                   </button>
                 )}
               </div>
@@ -979,7 +988,7 @@ export function GoogleWorkspaceLayout({
         )}
 
         {/* 3. MAIN CANVAS */}
-        <main className="flex-1 overflow-y-auto bg-[#F8FAFD] dark:bg-[#0B0F17] p-3.5 sm:p-6 lg:p-8 pb-24 md:pb-8 print:p-0 print:m-0 print:bg-white print:overflow-visible">
+        <main className="flex-1 overflow-y-auto p-3.5 sm:p-6 lg:p-8 pb-24 md:pb-8 print:p-0 print:m-0 print:bg-white print:overflow-visible">
           <div className="max-w-7xl mx-auto w-full print:max-w-none print:p-0 print:m-0">
             {children}
           </div>
@@ -987,7 +996,7 @@ export function GoogleWorkspaceLayout({
       </div>
 
       {/* 4. MOBILE BOTTOM APP BAR (Native iOS / Android experience) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-t border-neutral-200/80 dark:border-neutral-800/80 z-40 px-2 py-1.5 pb-safe flex items-center justify-around select-none print:hidden">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-t border-neutral-200/80 dark:border-neutral-800/80 z-40 px-1.5 py-1 pb-safe flex items-center justify-around gap-0.5 select-none print:hidden">
         {bottomBarItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href || (item.href === '/' && pathname.startsWith('/units')) || (item.href === '/events' && pathname.startsWith('/attendance'));
@@ -995,17 +1004,14 @@ export function GoogleWorkspaceLayout({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+              className={`flex-1 min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                 isActive
-                  ? 'text-sky-600 dark:text-sky-400 font-bold'
+                  ? 'text-sky-600 dark:text-sky-400 font-bold bg-sky-50 dark:bg-sky-500/15'
                   : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
               }`}
             >
               <div className="relative">
                 <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
-                {isActive && (
-                  <span className="absolute -bottom-1.5 inset-x-0 mx-auto w-1.5 h-1.5 rounded-full bg-sky-500" />
-                )}
               </div>
               <span className="text-[10px] mt-1 leading-none truncate max-w-[60px] text-center">
                 {item.label}
@@ -1017,9 +1023,9 @@ export function GoogleWorkspaceLayout({
         {/* Menu Toggle in Bottom Bar */}
         <button
           onClick={() => setIsMobileSidebarOpen(true)}
-          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+          className={`flex-1 min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
             isMobileSidebarOpen
-              ? 'text-sky-600 dark:text-sky-400 font-bold'
+              ? 'text-sky-600 dark:text-sky-400 font-bold bg-sky-50 dark:bg-sky-500/15'
               : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
           }`}
           title={language === 'ar' ? 'المزيد' : 'More'}
@@ -1032,12 +1038,12 @@ export function GoogleWorkspaceLayout({
       {/* Settings Modal */}
       {isSettingsOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111827] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-neutral-200 dark:border-neutral-800/80 space-y-4">
+          <div className="bg-white dark:bg-[#111827] rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-neutral-200 dark:border-neutral-800/80 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-neutral-800/80 pb-3">
               <div className="flex items-center gap-2">
                 <Settings className="w-5 h-5 text-sky-500" />
                 <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-                  {language === 'ar' ? 'إعدادات المنظومة (Workspace)' : 'Workspace Settings'}
+                  {language === 'ar' ? 'الإعدادات' : 'Workspace Settings'}
                 </h3>
               </div>
               <button
@@ -1055,7 +1061,7 @@ export function GoogleWorkspaceLayout({
                     {language === 'ar' ? 'مزامنة جوجل درايف' : 'Google Drive Sync'}
                   </div>
                   <div className="text-xs text-neutral-500 dark:text-neutral-400">
-                    {language === 'ar' ? 'المجلد الكشفي السحابي متصل ونشط' : 'Scout Cloud Storage connected'}
+                    {language === 'ar' ? 'جوجل درايف شغال ومتصل' : 'Scout Cloud Storage connected'}
                   </div>
                 </div>
                 <CheckCircle2 className="w-5 h-5 text-emerald-500" />
@@ -1064,10 +1070,10 @@ export function GoogleWorkspaceLayout({
               <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#1E293B] border border-neutral-200/60 dark:border-neutral-700/50 flex items-center justify-between">
                 <div>
                   <div className="font-semibold text-neutral-900 dark:text-neutral-100">
-                    {language === 'ar' ? 'لغة الواجهة (Interface Language)' : 'Language'}
+                    {language === 'ar' ? 'اللغة' : 'Language'}
                   </div>
                   <div className="text-xs text-neutral-500 dark:text-neutral-400">
-                    {language === 'ar' ? 'العربية (محاذاة كاملة RTL)' : 'English (LTR)'}
+                    {language === 'ar' ? 'عربي' : 'English (LTR)'}
                   </div>
                 </div>
                 <button
@@ -1081,7 +1087,7 @@ export function GoogleWorkspaceLayout({
               <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#1E293B] border border-neutral-200/60 dark:border-neutral-700/50 flex items-center justify-between">
                 <div>
                   <div className="font-semibold text-neutral-900 dark:text-neutral-100">
-                    {language === 'ar' ? 'المظهر (Theme Mode)' : 'Theme Mode'}
+                    {language === 'ar' ? 'الشكل' : 'Theme Mode'}
                   </div>
                   <div className="text-xs text-neutral-500 dark:text-neutral-400">
                     {isDarkMode ? 'Dark Mode (Linear/Vercel standard)' : 'Light Mode'}

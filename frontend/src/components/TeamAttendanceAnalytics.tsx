@@ -206,7 +206,7 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
             <BarChart3 className="w-4 h-4 text-sky-500" strokeWidth={2} />
             <span>
               {language === 'ar'
-                ? `تحليلات الحضور: ${selectedUnitObj?.name_ar || ''}`
+                ? `إحصائيات الحضور: ${selectedUnitObj?.name_ar || ''}`
                 : `Attendance: ${selectedUnitObj?.name_en || ''}`}
             </span>
           </h1>
@@ -217,7 +217,7 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
               <select
                 value={selectedUnitId}
                 onChange={(e) => setSelectedUnitId(Number(e.target.value))}
-                aria-label={language === 'ar' ? 'اختر الوحدة' : 'Select Team'}
+                aria-label={language === 'ar' ? 'اختار الفريق' : 'Select Team'}
                 className="bg-neutral-100 dark:bg-[#1E293B] text-neutral-900 dark:text-neutral-100 text-xs font-medium rounded-lg px-3 py-1.5 border border-neutral-200 dark:border-neutral-700 focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer"
               >
                 {accessibleUnits.map((u) => (
@@ -237,7 +237,7 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
                 onClick={onBackToSession}
                 className="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-[#1E293B] dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 font-medium text-xs flex items-center gap-1.5 border border-neutral-200 dark:border-neutral-700 transition-colors cursor-pointer"
               >
-                <span>{language === 'ar' ? 'العودة للجلسة' : 'Back'}</span>
+                <span>{language === 'ar' ? 'رجوع' : 'Back'}</span>
                 <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" strokeWidth={2} />
               </button>
             )}
@@ -250,7 +250,7 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
         {/* Attendance Rate */}
         <div className="bg-white dark:bg-[#1E1F20] rounded-2xl p-5 sm:p-6 border border-[#E0E3E7] dark:border-[#303134] space-y-3.5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#444746] dark:text-[#C4C7C5]">{language === 'ar' ? 'نسبة الحضور الإجمالية' : 'Overall Attendance'}</span>
+            <span className="text-xs font-medium text-[#444746] dark:text-[#C4C7C5]">{language === 'ar' ? 'نسبة الحضور الكلية' : 'Overall Attendance'}</span>
             <div className="w-9 h-9 rounded-xl bg-[#E8F0EC] dark:bg-emerald-950/40 text-[#146C2E] flex items-center justify-center">
               <TrendingUp className="w-4 h-4" strokeWidth={2} />
             </div>
@@ -273,13 +273,13 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
         {/* Sessions Conducted */}
         <div className="bg-white dark:bg-[#1E1F20] rounded-2xl p-5 sm:p-6 border border-[#E0E3E7] dark:border-[#303134] space-y-3.5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#444746] dark:text-[#C4C7C5]">{language === 'ar' ? 'الجلسات المنعقدة' : 'Sessions Conducted'}</span>
+            <span className="text-xs font-medium text-[#444746] dark:text-[#C4C7C5]">{language === 'ar' ? 'عدد الاجتماعات' : 'Sessions Conducted'}</span>
             <div className="w-9 h-9 rounded-xl bg-[#F0F4F9] dark:bg-[#282A2C] text-[#0B57D0] flex items-center justify-center">
               <CalendarCheck className="w-4 h-4" strokeWidth={2} />
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-normal font-mono tabular-nums text-[#1F1F1F] dark:text-[#E3E3E3]">
-            {data.totalSessionsHeld} <span className="text-xs font-medium text-[#747775]">{language === 'ar' ? 'جلسة' : 'sessions'}</span>
+            {data.totalSessionsHeld} <span className="text-xs font-medium text-[#747775]">{language === 'ar' ? 'مرة' : 'sessions'}</span>
           </div>
           <div className="text-xs text-[#747775] pt-0.5">
             {language === 'ar'
@@ -304,7 +304,7 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
             <span className="text-xs text-[#B3261E]">{language === 'ar' ? 'غياب' : 'abs'}</span>
           </div>
           <div className="text-xs text-[#747775] pt-0.5">
-            {language === 'ar' ? 'مسجلة آلياً بالكشف' : 'Auto-recorded in sheets'}
+            {language === 'ar' ? 'متسجلة تلقائي في الكشف' : 'Auto-recorded in sheets'}
           </div>
         </div>
 
@@ -320,7 +320,7 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
             {data.honorRoll.length} <span className="text-xs font-medium text-[#146C2E] dark:text-emerald-400">{language === 'ar' ? 'كشافين' : 'scouts'}</span>
           </div>
           <div className="text-xs text-[#747775] pt-0.5">
-            {language === 'ar' ? '١٢ من ١٢ جلسة بدون انقطاع' : '12/12 perfect sessions'}
+            {language === 'ar' ? '١٢ من ١٢ من غير غياب' : '12/12 perfect sessions'}
           </div>
         </div>
       </div>
@@ -388,10 +388,10 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
               <CalendarCheck className="w-4 h-4 text-[#0B57D0]" strokeWidth={2} />
               <div>
                 <h3 className="font-medium text-[#1F1F1F] dark:text-[#E3E3E3] text-sm">
-                  {language === 'ar' ? 'تطور نسبة الحضور عبر الجلسات' : 'Attendance Trend Across Sessions'}
+                  {language === 'ar' ? 'تطور الحضور في الأنشطة' : 'Attendance Trend Across Sessions'}
                 </h3>
                 <p className="text-xs text-[#747775] mt-0.5">
-                  {language === 'ar' ? 'آخر 6 جلسات كشفية مع تفصيل الحضور' : 'Last 6 weekly scout sessions telemetry'}
+                  {language === 'ar' ? 'آخر 6 اجتماعات وتفاصيل الحضور' : 'Last 6 weekly scout sessions telemetry'}
                 </p>
               </div>
             </div>
@@ -543,11 +543,11 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#F0F4F9] dark:border-[#2D2F31] pb-4">
           <div className="space-y-0.5">
             <h3 className="font-medium text-[#1F1F1F] dark:text-[#E3E3E3] text-base">
-              {language === 'ar' ? 'سجل الحضور التفصيلي لكشافي الوحدة' : 'Individual Scout Attendance & Details'}
+              {language === 'ar' ? 'تفاصيل حضور كل كشاف' : 'Individual Scout Attendance & Details'}
             </h3>
             <p className="text-xs text-[#747775]">
               {language === 'ar'
-                ? 'نسب الحضور، عدد الجلسات، الأعذار، وسجل الالتزام لكل كشاف مع إمكانية الفرز والبحث الفوري'
+                ? 'نسب الحضور وعدد المرات والأعذار لكل كشاف'
                 : 'Scout attendance percentages, session counts, excuses, and consistency records with instant sorting and filtering'}
             </p>
           </div>
@@ -585,7 +585,7 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
                 onChange={(e) => setPatrolFilter(e.target.value)}
                 className="bg-transparent text-xs font-medium text-[#1F1F1F] dark:text-[#E3E3E3] focus:outline-none cursor-pointer border-none p-0 pe-4"
               >
-                <option value="all" className="dark:bg-[#1E1F20]">{language === 'ar' ? 'جميع الطلائع' : 'All Patrols'}</option>
+                <option value="all" className="dark:bg-[#1E1F20]">{language === 'ar' ? 'كل الطلائع' : 'All Patrols'}</option>
                 {data.patrolsStats.map((p: any) => (
                   <option key={p.patrolId} value={p.patrolId} className="dark:bg-[#1E1F20]">
                     {language === 'ar' ? p.name_ar : p.name_en}
@@ -597,7 +597,7 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
             {/* Sort Criteria Selector */}
             <div className="flex items-center gap-1.5 bg-[#F0F4F9] dark:bg-[#282A2C] border border-[#E0E3E7] dark:border-[#303134] rounded-full px-3 py-1.5">
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#747775]" strokeWidth={2} />
-              <span className="text-[11px] text-[#747775]">{language === 'ar' ? 'الفرز:' : 'Sort:'}</span>
+              <span className="text-[11px] text-[#747775]">{language === 'ar' ? 'ترتيب بـ:' : 'Sort:'}</span>
               <select
                 value={sortKey}
                 onChange={(e) => setSortKey(e.target.value as SortKey)}
@@ -630,9 +630,9 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
           {[
             { key: 'all', label_ar: 'الكل', label_en: 'All' },
             { key: '100', label_ar: 'التزام 100%', label_en: '100% Perfect' },
-            { key: '90', label_ar: 'مرتفع (90% - 99%)', label_en: 'High (90-99%)' },
-            { key: '75', label_ar: 'متوسط (75% - 89%)', label_en: 'Moderate (75-89%)' },
-            { key: 'below75', label_ar: 'يحتاج متابعة (<75%)', label_en: 'Follow-up (<75%)' },
+            { key: '90', label_ar: 'ممتاز (90% - 99%)', label_en: 'High (90-99%)' },
+            { key: '75', label_ar: 'كويس (75% - 89%)', label_en: 'Moderate (75-89%)' },
+            { key: 'below75', label_ar: 'محتاج متابعة (<75%)', label_en: 'Follow-up (<75%)' },
           ].map((tier) => (
             <button
               key={tier.key}
@@ -744,12 +744,12 @@ export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: Team
               {sortedAndFilteredScouts.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-[#747775] text-xs font-mono">
-                    <p>{language === 'ar' ? 'لا توجد نتائج مطابقة' : 'No scouts match the criteria'}</p>
+                    <p>{language === 'ar' ? 'مفيش حد مطابق للبحث' : 'No scouts match the criteria'}</p>
                     <button
                       onClick={() => { setSearchQuery(''); setPatrolFilter('all'); setTierFilter('all'); }}
                       className="mt-1.5 text-xs text-[#0B57D0] hover:underline cursor-pointer font-medium"
                     >
-                      {language === 'ar' ? 'إعادة ضبط التصفية' : 'Reset filters'}
+                      {language === 'ar' ? 'رجّع الكل' : 'Reset filters'}
                     </button>
                   </td>
                 </tr>

@@ -234,7 +234,7 @@ export default function ScoutPortalPage() {
                     : (language === 'ar' ? 'رتبة الشرف البرونزية 🥉' : 'Bronze Honor 🥉')}
                 </div>
                 <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 font-mono">
-                  {stats.presentCount} {language === 'ar' ? 'حضور من' : 'present of'} {stats.totalSessions} {language === 'ar' ? 'جلسة' : 'sessions'}
+                  {stats.presentCount} {language === 'ar' ? 'حضور من' : 'present of'} {stats.totalSessions} {language === 'ar' ? 'نشاط' : 'sessions'}
                 </div>
               </div>
             </div>
@@ -328,10 +328,10 @@ export default function ScoutPortalPage() {
           <div className="px-4 py-3 bg-neutral-50/70 dark:bg-[#1E293B]/50 border-b border-neutral-200/80 dark:border-neutral-800/80 flex items-center justify-between">
             <span className="font-semibold text-xs text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-              <span>{language === 'ar' ? 'آخر الجلسات الكشفية المسجلة' : 'Recent Recorded Scout Assemblies'}</span>
+              <span>{language === 'ar' ? 'آخر الأنشطة والاجتماعات' : 'Recent Recorded Scout Assemblies'}</span>
             </span>
             <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono">
-              {sessions.length} {language === 'ar' ? 'جلسة' : 'sessions'}
+              {sessions.length} {language === 'ar' ? 'نشاط' : 'sessions'}
             </span>
           </div>
 
@@ -411,7 +411,7 @@ export default function ScoutPortalPage() {
                   : 'bg-white dark:bg-[#1E293B] text-neutral-700 dark:text-neutral-300 border border-neutral-200/80 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-[#1E293B]/80'
               }`}
             >
-              {language === 'ar' ? 'جميع السنين' : 'All Years'}
+              {language === 'ar' ? 'كل السنين' : 'All Years'}
             </button>
             {availableYears.map((year) => (
               <button
@@ -481,7 +481,7 @@ export default function ScoutPortalPage() {
                 <div className="p-3 bg-neutral-50 dark:bg-[#1E293B]/60 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
                   <span className="font-mono text-[11px]">{album.date}</span>
                   <span className="text-sky-600 dark:text-sky-400 font-medium flex items-center gap-1 group-hover:underline">
-                    <span>{isSelected ? (language === 'ar' ? 'إغلاق المعرض' : 'Close Album') : (language === 'ar' ? 'فتح الألبوم وعرض الصور' : 'Open Album')}</span>
+                    <span>{isSelected ? (language === 'ar' ? 'اقفل الألبوم' : 'Close Album') : (language === 'ar' ? 'افتح الألبوم' : 'Open Album')}</span>
                     <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                   </span>
                 </div>
@@ -517,7 +517,7 @@ export default function ScoutPortalPage() {
                 onClick={() => setSelectedAlbum(null)}
                 className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E293B] text-xs font-medium self-start sm:self-auto cursor-pointer"
               >
-                {language === 'ar' ? 'إغلاق الألبوم' : 'Close Album'}
+                {language === 'ar' ? 'اقفل الألبوم' : 'Close Album'}
               </button>
             </div>
 

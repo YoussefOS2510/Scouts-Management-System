@@ -341,11 +341,11 @@ export default function ExcelImportModal({
             </div>
             <div>
               <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                {language === 'ar' ? 'استيراد بيانات الكشافة من ملف إكسيل' : 'Import Scouts from Excel Sheet'}
+                {language === 'ar' ? 'استيراد الكشافة من ملف إكسيل' : 'Import Scouts from Excel Sheet'}
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 {language === 'ar'
-                  ? 'رفع ملف الإكسيل مع الترجمة الآلية للأعمدة الإنجليزية، ومتابعة الحقول الناقصة.'
+                  ? 'ارفع ملف الإكسيل وهنترجم الأسماء ونعرفلك البيانات الناقصة لوحدنا.'
                   : 'Upload scouts excel with automatic English translation and missing field tracking.'}
               </p>
             </div>
@@ -378,10 +378,10 @@ export default function ExcelImportModal({
               </div>
               <div className="space-y-1">
                 <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                  {language === 'ar' ? 'اضغط لاختيار ملف الإكسيل أو اسحبه هنا' : 'Click to select or drag and drop Excel file'}
+                  {language === 'ar' ? 'اضغط عشان تختار ملف الإكسيل أو اسحبه هنا' : 'Click to select or drag and drop Excel file'}
                 </p>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  {language === 'ar' ? 'يدعم ملفات بصيغة (.xlsx, .xls, .csv)' : 'Supports (.xlsx, .xls, .csv) files'}
+                  {language === 'ar' ? 'بيقبل ملفات (.xlsx, .xls, .csv)' : 'Supports (.xlsx, .xls, .csv) files'}
                 </p>
               </div>
             </div>
@@ -392,11 +392,11 @@ export default function ExcelImportModal({
                 <FileCheck className="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0" />
                 <div>
                   <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                    {language === 'ar' ? 'تحميل نموذج الإكسيل الرسمي للأفواج' : 'Download Official SMSR Excel Template'}
+                    {language === 'ar' ? 'تحميل نموذج الإكسيل الجاهز' : 'Download Official SMSR Excel Template'}
                   </p>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     {language === 'ar'
-                      ? 'يحتوي على الأعمدة الـ 13 المعتمدة مع مثال توضيحي'
+                      ? 'فيه الـ 13 عمود المطلوبين ومثال جاهز'
                       : 'Contains the 13 approved columns with sample row'}
                   </p>
                 </div>
@@ -425,7 +425,7 @@ export default function ExcelImportModal({
                 }`}
               >
                 <div className="text-[11px] font-medium opacity-80">
-                  {language === 'ar' ? 'إجمالي السجلات المقروءة' : 'Total Read Rows'}
+                  {language === 'ar' ? 'إجمالي اللي اتقروا' : 'Total Read Rows'}
                 </div>
                 <div className="text-lg font-black">{parsedScouts.length}</div>
               </div>
@@ -440,7 +440,7 @@ export default function ExcelImportModal({
               >
                 <div className="text-[11px] font-medium flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{language === 'ar' ? 'سجلات كاملة البيانات' : 'Complete Profiles'}</span>
+                  <span>{language === 'ar' ? 'بيانات كاملة' : 'Complete Profiles'}</span>
                 </div>
                 <div className="text-lg font-black">{completeCount}</div>
               </div>
@@ -455,7 +455,7 @@ export default function ExcelImportModal({
               >
                 <div className="text-[11px] font-medium flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5" />
-                  <span>{language === 'ar' ? 'سجلات بها بيانات ناقصة' : 'Incomplete (Marked)'}</span>
+                  <span>{language === 'ar' ? 'بيانات ناقصة' : 'Incomplete (Marked)'}</span>
                 </div>
                 <div className="text-lg font-black">{incompleteCount}</div>
               </div>
@@ -467,7 +467,7 @@ export default function ExcelImportModal({
                 <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
                 <span>
                   {language === 'ar'
-                    ? `تم تمييز ${incompleteCount} كشاف ببيانات ناقصة (مثل هاتف الوالدين أو أب الاعتراف). سيتم إضافتهم جميعاً للنظام بشكل طبيعي مع وضع علامة تنبيه عليهم.`
+                    ? `في ${incompleteCount} كشاف بياناتهم ناقصة (زي رقم الأب أو أب الاعتراف). هيتضافوا عادي وهيتعلم عليهم عشان تكملهم بعدين.`
                     : `${incompleteCount} scouts have missing fields. They will be added normally and marked with a warning badge for follow-up.`}
                 </span>
               </div>
@@ -569,7 +569,7 @@ export default function ExcelImportModal({
                   <span>
                     {isUploading
                       ? language === 'ar'
-                        ? 'جاري حفظ وترجمة البيانات...'
+                        ? 'بنحفظ ونترجم البيانات...'
                         : 'Importing & Translating...'
                       : language === 'ar'
                       ? `تأكيد واستيراد (${parsedScouts.length}) كشاف`
@@ -597,7 +597,7 @@ export default function ExcelImportModal({
               <p className="font-bold">{successResult.message}</p>
               <p className="text-[11px] opacity-80">
                 {language === 'ar'
-                  ? 'تم تحديث قاعدة البيانات وقائمة الكشافة بنجاح.'
+                  ? 'قاعدة البيانات وقائمة الكشافة اتحدثوا تمام.'
                   : 'Database and members directory updated successfully.'}
               </p>
             </div>

@@ -241,7 +241,7 @@ export default function MediaPortalPage() {
       setSelectedFolderId(newFolder.id);
       setCreateModalSuccess(
         language === 'ar'
-          ? `تم إنشاء مجلد "${newFolder.name}" بنجاح في Google Drive`
+          ? `مجلد "${newFolder.name}" اتعمل تمام على Google Drive`
           : `Folder "${newFolder.name}" created successfully in Google Drive`
       );
 
@@ -289,7 +289,7 @@ export default function MediaPortalPage() {
       if (!isAllowed) {
         setUploadError(
           language === 'ar'
-            ? 'غير مصرح: بصفتك مسؤول إعلام معين، يمكنك فقط رفع الوسائط إلى مجلدات الفرق المعين لها.'
+            ? 'مش مسموح: بصفتك مسؤول إعلام، تقدر ترفع لمجلدات فرقك بس.'
             : 'Unauthorized: As an assigned media leader, you can only upload to your assigned team folders.'
         );
         return;
@@ -403,7 +403,7 @@ export default function MediaPortalPage() {
           <RefreshCw className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
         </div>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-medium">
-          {language === 'ar' ? 'جاري التحقق من الصلاحيات...' : 'Verifying leader permissions...'}
+          {language === 'ar' ? 'بنتأكد من الصلاحيات...' : 'Verifying leader permissions...'}
         </p>
       </div>
     );
@@ -416,11 +416,11 @@ export default function MediaPortalPage() {
           <ShieldAlert className="w-7 h-7" strokeWidth={1.5} />
         </div>
         <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-          {language === 'ar' ? 'وصول مقيّد: مكتبة الوسائط' : 'Restricted Access: Media Library'}
+          {language === 'ar' ? 'مش مسموحلك تفتح الصور والفيديوهات' : 'Restricted Access: Media Library'}
         </h2>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
           {language === 'ar'
-            ? 'حسابك الحالي لا يمتلك صلاحيات رفع أو استعراض الوسائط وأرشيف Google Drive.'
+            ? 'حسابك معندوش صلاحية يرفع أو يشوف الصور والفيديوهات على جوجل درايف.'
             : 'Your current role does not have permission to upload or manage organizational media archives.'}
         </p>
         <div className="pt-2">
@@ -428,7 +428,7 @@ export default function MediaPortalPage() {
             href="/"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold text-xs transition-colors shadow-xs cursor-pointer"
           >
-            {language === 'ar' ? 'العودة للرئيسية' : 'Return to Dashboard'}
+            {language === 'ar' ? 'رجوع للرئيسية' : 'Return to Dashboard'}
           </Link>
         </div>
       </div>
@@ -456,7 +456,7 @@ export default function MediaPortalPage() {
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
             {language === 'ar'
-              ? 'معمارية الرفع الآمن: التخزين المؤقت المحلي 15 GB والرفع الفعلي المباشر إلى مجلدات Google Drive'
+              ? 'ارفع الصور والفيديوهات هنا وهتترفع أوتوماتيك على مجلدات جوجل درايف.'
               : 'Two-stage media pipeline: Fast 15 GB local staging buffer streaming directly into Google Drive folders.'}
           </p>
         </div>
@@ -466,11 +466,11 @@ export default function MediaPortalPage() {
           {authStatus?.isConnected ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-medium">
               <Check className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{language === 'ar' ? 'الأرشيف السحابي المركزي متصل' : 'Central Scouts Cloud Archive Connected'}</span>
+              <span>{language === 'ar' ? 'جوجل درايف شغال ومتصل' : 'Central Scouts Cloud Archive Connected'}</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700 text-xs font-medium">
-              <span>{language === 'ar' ? 'الأرشيف السحابي قيد الإعداد' : 'Cloud Archive Initializing...'}</span>
+              <span>{language === 'ar' ? 'بنجهز جوجل درايف...' : 'Cloud Archive Initializing...'}</span>
             </div>
           )}
 
@@ -509,7 +509,7 @@ export default function MediaPortalPage() {
                 <div className="text-xs font-bold text-amber-900 dark:text-amber-100 flex items-center gap-2">
                   <span>
                     {language === 'ar'
-                      ? 'صلاحيات رفع الوسائط مقيدة بفرقك المعينة فقط'
+                      ? 'تقدر ترفع لفرقك بس'
                       : 'Upload Restricted to Assigned Team Folders'}
                   </span>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-200 dark:bg-amber-900 text-amber-950 dark:text-amber-200 font-bold">
@@ -518,7 +518,7 @@ export default function MediaPortalPage() {
                 </div>
                 <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-0.5">
                   {language === 'ar'
-                    ? `بصفتك مسؤول إعلام معين، يمكنك الرفع فقط لمجلدات الفرق التالية: ${accessibleUnits.map((u) => u.name_ar).join('، ')}`
+                    ? `بصفتك مسؤول إعلام، تقدر ترفع لمجلدات الفرق دي بس: ${accessibleUnits.map((u) => u.name_ar).join('، ')}`
                     : `You are assigned to the following team(s) only: ${accessibleUnits.map((u) => u.name_en).join(', ')}. Uploads to other folders are locked.`}
                 </p>
               </div>
@@ -541,15 +541,15 @@ export default function MediaPortalPage() {
           <div>
             <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <FolderTree className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-              <span>{language === 'ar' ? 'وجهة رفع الوسائط في Google Drive' : 'Drive Target Folder Destination'}</span>
+              <span>{language === 'ar' ? 'ترفع فين على جوجل درايف؟' : 'Drive Target Folder Destination'}</span>
             </h2>
             <p className="text-xs text-zinc-500 mt-0.5">
               {isTeamScopedLeader
                 ? language === 'ar'
-                  ? 'يمكنك الاختيار بين مجلدات الفرق المعين لها فقط لرفع الوسائط'
+                  ? 'اختار مجلد من فرقك عشان ترفع عليه'
                   : 'You can only upload files to the Drive folders of your assigned teams.'
                 : language === 'ar'
-                ? 'اختر مجلد الفريق أو مجلد الفعاليات الكشفية لرفع الوسائط إليه'
+                ? 'اختار مجلد الفريق أو النشاط اللي هترفع عليه'
                 : 'Select either a dedicated Team Folder or an Event Folder to direct your uploads.'}
             </p>
           </div>
@@ -576,7 +576,7 @@ export default function MediaPortalPage() {
               }`}
             >
               {isTeamScopedLeader ? <Lock className="w-3.5 h-3.5" /> : <Calendar className="w-3.5 h-3.5" />}
-              <span>{language === 'ar' ? 'فعاليات (Events)' : 'Events Folder'}</span>
+              <span>{language === 'ar' ? 'أنشطة (Events)' : 'Events Folder'}</span>
               {!isTeamScopedLeader && (
                 <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
                   {eventFolders.length}
@@ -616,21 +616,21 @@ export default function MediaPortalPage() {
             <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
               {destinationType === 'event' && !isTeamScopedLeader
                 ? language === 'ar'
-                  ? 'اختر مجلد الفعالية المستهدف (داخل /2026-2027/Events/)'
+                  ? 'اختار مجلد النشاط (جوه /2026-2027/Events/)'
                   : 'Select Target Event Folder (inside /2026-2027/Events/)'
                 : isTeamScopedLeader
                 ? language === 'ar'
-                  ? 'اختر مجلد الفريق المصرح لك برفع الوسائط إليه'
+                  ? 'اختار مجلد الفريق المسموح لك'
                   : 'Select Authorized Team Folder for Upload'
                 : language === 'ar'
-                ? 'اختر مجلد الفريق المستهدف (داخل /2026-2027/)'
+                ? 'اختار مجلد الفريق (جوه /2026-2027/)'
                 : 'Select Target Team Folder (inside /2026-2027/)'}
             </label>
 
             {isLoadingFolders ? (
               <div className="w-full text-xs rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-3 py-2.5 text-zinc-400 flex items-center gap-2">
                 <RefreshCw className="w-3.5 h-3.5 animate-spin text-zinc-500" />
-                <span>{language === 'ar' ? 'جارٍ تحميل قائمة المجلدات من Drive...' : 'Loading Google Drive folders...'}</span>
+                <span>{language === 'ar' ? 'بنحمل المجلدات من Drive...' : 'Loading Google Drive folders...'}</span>
               </div>
             ) : (
               <select
@@ -656,7 +656,7 @@ export default function MediaPortalPage() {
                 className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/80 border border-sky-300 dark:border-sky-800 text-sky-800 dark:text-sky-200 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               >
                 <FolderPlus className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                <span>{language === 'ar' ? '＋ إنشاء مجلد فعالية جديد' : '+ New Event Folder'}</span>
+                <span>{language === 'ar' ? '＋ مجلد نشاط جديد' : '+ New Event Folder'}</span>
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-200/80 dark:bg-sky-900 text-sky-900 dark:text-sky-300 font-bold uppercase tracking-wider">
                   Admin
                 </span>
@@ -677,14 +677,14 @@ export default function MediaPortalPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5">
-                    <span>{language === 'ar' ? 'إنشاء مجلد فعالية جديد' : 'Create New Event Folder'}</span>
+                    <span>{language === 'ar' ? 'مجلد نشاط جديد' : 'Create New Event Folder'}</span>
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-bold">
                       Admin Only
                     </span>
                   </h3>
                   <p className="text-[11px] text-zinc-500">
                     {language === 'ar'
-                      ? 'سيتم إنشاء المجلد مباشرة داخل مجلد الأحداث Events في Google Drive'
+                      ? 'المجلد هيتعمل جوه مجلد Events على Google Drive'
                       : 'Folder will be created directly under /2026-2027/Events/ in Drive'}
                   </p>
                 </div>
@@ -705,7 +705,7 @@ export default function MediaPortalPage() {
             <form onSubmit={handleCreateEventFolder} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  {language === 'ar' ? 'اسم مجلد الفعالية الجديد' : 'New Event Folder Name'}
+                  {language === 'ar' ? 'اسم مجلد النشاط الجديد' : 'New Event Folder Name'}
                 </label>
                 <input
                   type="text"
@@ -749,7 +749,7 @@ export default function MediaPortalPage() {
                   {isCreatingFolder ? (
                     <>
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      <span>{language === 'ar' ? 'جارٍ الإنشاء على Drive...' : 'Creating on Drive...'}</span>
+                      <span>{language === 'ar' ? 'بيتعمل على Drive...' : 'Creating on Drive...'}</span>
                     </>
                   ) : (
                     <>
@@ -836,7 +836,7 @@ export default function MediaPortalPage() {
             <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
               {isUploadingLive
                 ? language === 'ar'
-                  ? 'جارٍ رفع الملفات إلى Google Drive...'
+                  ? 'الملفات بتترفع على Google Drive...'
                   : 'Streaming files to Google Drive...'
                 : t('drag_drop_media')}
             </h3>
@@ -867,11 +867,11 @@ export default function MediaPortalPage() {
             <Lock className="w-5 h-5" strokeWidth={1.5} />
           </div>
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            {language === 'ar' ? 'أرشيف الوسائط (وضع الاطلاع فقط)' : 'Media Archive (View-Only Mode)'}
+            {language === 'ar' ? 'الصور والفيديوهات (للمشاهدة بس)' : 'Media Archive (View-Only Mode)'}
           </h3>
           <p className="text-xs text-zinc-500 max-w-md mx-auto">
             {language === 'ar'
-              ? 'يمكنك استعراض ومتابعة طابور الوسائط وأرشيف Google Drive. رفع ملفات جديدة مخصص لمسؤول الإعلام ومدير النظام.'
+              ? 'تقدر تشوف الصور والملفات اللي بتترفع على Google Drive، بس الرفع لمسؤول الإعلام والأدمن.'
               : 'You have view access to Drive media archives. Uploading new files is reserved for Media Officers and System Admin.'}
           </p>
         </div>
@@ -881,7 +881,7 @@ export default function MediaPortalPage() {
       <div className="bg-white dark:bg-[#121214] rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-2xs">
         <div className="px-4 py-2.5 bg-zinc-50 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
           <h3 className="font-medium text-zinc-900 dark:text-zinc-100 text-xs">
-            {language === 'ar' ? 'طابور معالجة الوسائط (media_upload_queue)' : 'Media Upload Queue'}
+            {language === 'ar' ? 'الملفات اللي بتترفع' : 'Media Upload Queue'}
           </h3>
           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
             {jobs.length} {language === 'ar' ? 'ملفات' : 'files'}
@@ -894,7 +894,7 @@ export default function MediaPortalPage() {
               <UploadCloud className="w-5 h-5" strokeWidth={1.5} />
             </div>
             <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              {language === 'ar' ? 'لا توجد وسائط مرفوعة في الجلسة الحالية' : 'No active media uploads'}
+              {language === 'ar' ? 'لسه مفيش ملفات اترفعت دلوقتي' : 'No active media uploads'}
             </div>
             <p className="text-[11px] text-zinc-500 max-w-sm mx-auto">
               {language === 'ar'

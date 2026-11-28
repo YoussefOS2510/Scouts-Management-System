@@ -26,11 +26,11 @@ export default function LoginPage() {
   const handleLeaderLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!identifier.trim()) {
-      setError(language === 'ar' ? 'يرجى إدخال اسم المستخدم أو البريد الإلكتروني' : 'Please enter your username or email');
+      setError(language === 'ar' ? 'اكتب اسم المستخدم أو الإيميل' : 'Please enter your username or email');
       return;
     }
     if (!password.trim()) {
-      setError(language === 'ar' ? 'يرجى إدخال كلمة المرور' : 'Please enter your password');
+      setError(language === 'ar' ? 'اكتب كلمة السر' : 'Please enter your password');
       return;
     }
     const success = login(identifier, password);
@@ -39,7 +39,7 @@ export default function LoginPage() {
     } else {
       setError(
         language === 'ar'
-          ? 'بيانات الدخول غير صحيحة (اسم المستخدم أو كلمة المرور).'
+          ? 'اسم المستخدم أو كلمة السر غلط.'
           : 'Invalid username or password. Please check your credentials.'
       );
     }
@@ -101,7 +101,7 @@ export default function LoginPage() {
               onClick={() => router.push('/')}
               className="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
-              <span>{language === 'ar' ? 'لوحة القيادة' : 'Dashboard'}</span>
+              <span>{language === 'ar' ? 'الصفحة الرئيسية' : 'Dashboard'}</span>
               <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </button>
             <button
@@ -110,7 +110,7 @@ export default function LoginPage() {
               className="py-2.5 px-4 rounded-xl border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Lock className="w-3.5 h-3.5" />
-              <span>{language === 'ar' ? 'تسجيل الخروج' : 'Sign Out'}</span>
+              <span>{language === 'ar' ? 'خروج' : 'Sign Out'}</span>
             </button>
           </div>
         </div>
@@ -127,7 +127,7 @@ export default function LoginPage() {
             <form onSubmit={handleLeaderLogin} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                  {language === 'ar' ? 'اسم المستخدم أو البريد الإلكتروني' : 'Username or Email'}
+                  {language === 'ar' ? 'اسم المستخدم أو الإيميل' : 'Username or Email'}
                 </label>
                 <div className="relative">
                   <input
@@ -147,7 +147,7 @@ export default function LoginPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                  {language === 'ar' ? 'كلمة المرور' : 'Password'}
+                  {language === 'ar' ? 'كلمة السر' : 'Password'}
                 </label>
                 <div className="relative">
                   <input
@@ -170,7 +170,7 @@ export default function LoginPage() {
                 className="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
-                <span>{language === 'ar' ? 'تسجيل دخول' : 'Sign In'}</span>
+                <span>{language === 'ar' ? 'دخول' : 'Sign In'}</span>
               </button>
             </form>
           </div>

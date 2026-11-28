@@ -320,7 +320,7 @@ function UnitHubContent() {
       );
     } catch (err: any) {
       console.error('Failed to download Tamam PDF:', err);
-      alert(language === 'ar' ? 'تعذر إنشاء ملف PDF للتمام' : 'Failed to generate Tamam PDF');
+      alert(language === 'ar' ? 'معرفناش نعمل ملف PDF للتمام' : 'Failed to generate Tamam PDF');
     } finally {
       setDownloadingTamamId(null);
     }
@@ -341,7 +341,7 @@ function UnitHubContent() {
       await downloadTamamPdf(sheets, `تمام_${unitObj.name_ar}`);
     } catch (err: any) {
       console.error('Failed to download all Tamam PDF:', err);
-      alert(language === 'ar' ? 'تعذر إنشاء ملف PDF للتمام' : 'Failed to generate Tamam PDF');
+      alert(language === 'ar' ? 'معرفناش نعمل ملف PDF للتمام' : 'Failed to generate Tamam PDF');
     } finally {
       setDownloadingTamamId(null);
     }
@@ -414,7 +414,7 @@ function UnitHubContent() {
         setEvents((prev) => [newSession, ...prev]);
         setNotification(
           language === 'ar'
-            ? `تم إنشاء فعالية "${newSession.session_title}" بنجاح!`
+            ? `نشاط "${newSession.session_title}" اتضاف تمام!`
             : `Event "${newSession.session_title}" created successfully!`
         );
         setTimeout(() => setNotification(null), 4000);
@@ -474,7 +474,7 @@ function UnitHubContent() {
 
       setNotification(
         language === 'ar'
-          ? `تم تسجيل الكشاف (${created.full_name_ar}) بكود [${created.member_code}] وحفظه في قاعدة البيانات بنجاح!`
+          ? `الكشاف (${created.full_name_ar}) اتسجل بكود [${created.member_code}] تمام!`
           : `Scout member (${created.full_name_ar}) saved to database with code [${created.member_code}]!`
       );
       setTimeout(() => setNotification(null), 4000);
@@ -482,7 +482,7 @@ function UnitHubContent() {
       console.error('Error registering member:', err);
       alert(
         language === 'ar'
-          ? `تعذر حفظ الكشاف في قاعدة البيانات: ${err.message}`
+          ? `معرفناش نحفظ الكشاف: ${err.message}`
           : `Failed to save scout to database: ${err.message}`
       );
     } finally {
@@ -517,7 +517,7 @@ function UnitHubContent() {
 
         setNotification(
           language === 'ar'
-            ? `تمت إضافة ${subdivisionTerms.singularAr} "${created.name_ar}" بنجاح${countMsg}!`
+            ? `${subdivisionTerms.singularAr} "${created.name_ar}" اتضاف تمام${countMsg}!`
             : `Added "${created.name_ar}" successfully${countMsg}!`
         );
         setTimeout(() => setNotification(null), 4000);
@@ -563,7 +563,7 @@ function UnitHubContent() {
 
       setNotification(
         language === 'ar'
-          ? `تم تحديث ${subdivisionTerms.singularAr} "${patrolName}" بنجاح${countMsg}!`
+          ? `${subdivisionTerms.singularAr} "${patrolName}" اتعدل تمام${countMsg}!`
           : `Updated "${patrolName}" successfully${countMsg}!`
       );
       setTimeout(() => setNotification(null), 4000);
@@ -586,7 +586,7 @@ function UnitHubContent() {
         setPatrolToDelete(null);
         setNotification(
           language === 'ar'
-            ? `تم حذف ${subdivisionTerms.singularAr} "${deletedName}" ونقل الكشافين إلى غير المعينين.`
+            ? `${subdivisionTerms.singularAr} "${deletedName}" اتمسح وأعضاؤه بقوا من غير تشكيل.`
             : `Deleted "${deletedName}" successfully.`
         );
         setTimeout(() => setNotification(null), 4000);
@@ -777,7 +777,7 @@ function UnitHubContent() {
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-neutral-400 rtl:rotate-180" />
             <Link href="/" className="hover:text-sky-500 transition-colors">
-              {language === 'ar' ? 'دليل الوحدات' : 'Units'}
+              {language === 'ar' ? 'الفرق الكشفية' : 'Units'}
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-neutral-400 rtl:rotate-180" />
             <span className="text-neutral-900 dark:text-neutral-100 font-semibold" dir="auto">
@@ -838,21 +838,21 @@ function UnitHubContent() {
           </div>
 
           {/* Primary Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             {canManageEvents && (
               <button
                 onClick={() => setIsNewEventModalOpen(true)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                className="flex-1 sm:flex-initial justify-center min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
               >
                 <CalendarPlus className="w-4 h-4" />
-                <span>{language === 'ar' ? 'إضافة فعالية جديدة' : 'Set New Event'}</span>
+                <span>{language === 'ar' ? 'نشاط جديد' : 'Set New Event'}</span>
               </button>
             )}
 
             {canManageMembers && (
               <button
                 onClick={() => setIsAddMemberModalOpen(true)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                className="flex-1 sm:flex-initial justify-center min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>{language === 'ar' ? 'إضافة كشاف جديد' : 'Add New Member'}</span>
@@ -861,7 +861,7 @@ function UnitHubContent() {
 
             <Link
               href={`/attendance?unitId=${unitId}`}
-              className="px-3 py-2 rounded-xl text-xs font-medium bg-neutral-100 hover:bg-neutral-200/70 dark:bg-[#1E293B] dark:hover:bg-neutral-700/80 text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5 transition-colors border border-neutral-200/80 dark:border-neutral-700/50"
+              className="flex-1 sm:flex-initial justify-center min-h-[40px] px-3 py-2 rounded-xl text-xs font-medium bg-neutral-100 hover:bg-neutral-200/70 dark:bg-[#1E293B] dark:hover:bg-neutral-700/80 text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5 transition-colors border border-neutral-200/80 dark:border-neutral-700/50"
             >
               <CalendarCheck className="w-4 h-4 text-emerald-500" />
               <span>{language === 'ar' ? 'كشف الحضور' : 'Take Attendance'}</span>
@@ -882,7 +882,7 @@ function UnitHubContent() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-[#111827] rounded-xl p-3 sm:p-4 border border-neutral-200 dark:border-neutral-800/80">
           <div className="flex items-center justify-between text-neutral-400 mb-1">
-            <span className="text-[11px] font-medium">{language === 'ar' ? 'أعضاء الوحدة' : 'Scouts'}</span>
+            <span className="text-[11px] font-medium">{language === 'ar' ? 'أعضاء الفريق' : 'Scouts'}</span>
             <Users className="w-4 h-4 text-sky-500" />
           </div>
           <div className="text-2xl font-bold font-mono text-neutral-900 dark:text-neutral-100">
@@ -910,27 +910,27 @@ function UnitHubContent() {
 
         <div className="bg-white dark:bg-[#111827] rounded-xl p-3 sm:p-4 border border-neutral-200 dark:border-neutral-800/80">
           <div className="flex items-center justify-between text-neutral-400 mb-1">
-            <span className="text-[11px] font-medium">{language === 'ar' ? 'الفعاليات القادمة' : 'Upcoming'}</span>
+            <span className="text-[11px] font-medium">{language === 'ar' ? 'الأنشطة الجاية' : 'Upcoming'}</span>
             <Calendar className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-2xl font-bold font-mono text-neutral-900 dark:text-neutral-100">
             {upcomingEvents.length}
           </div>
           <div className="text-[10px] text-neutral-400 mt-0.5">
-            {language === 'ar' ? 'فعالية مجدولة' : 'Scheduled events'}
+            {language === 'ar' ? 'نشاط جاي' : 'Scheduled events'}
           </div>
         </div>
 
         <div className="bg-white dark:bg-[#111827] rounded-xl p-3 sm:p-4 border border-neutral-200 dark:border-neutral-800/80">
           <div className="flex items-center justify-between text-neutral-400 mb-1">
-            <span className="text-[11px] font-medium">{language === 'ar' ? 'سجل الفعاليات' : 'History'}</span>
+            <span className="text-[11px] font-medium">{language === 'ar' ? 'الأنشطة اللي فاتت' : 'History'}</span>
             <Clock className="w-4 h-4 text-purple-500" />
           </div>
           <div className="text-2xl font-bold font-mono text-neutral-900 dark:text-neutral-100">
             {previousEvents.length}
           </div>
           <div className="text-[10px] text-neutral-400 mt-0.5">
-            {language === 'ar' ? 'فعالية سابقة منفذة' : 'Completed sessions'}
+            {language === 'ar' ? 'نشاط فات' : 'Completed sessions'}
           </div>
         </div>
       </div>
@@ -945,7 +945,7 @@ function UnitHubContent() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-700 dark:text-sky-300">
-                  {language === 'ar' ? 'الفعالية الحالية / القادمة' : 'Active / Current Event'}
+                  {language === 'ar' ? 'النشاط الحالي / الجاي' : 'Active / Current Event'}
                 </span>
                 <span className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
                   {nextEvent.session_date}
@@ -978,19 +978,19 @@ function UnitHubContent() {
       )}
 
       {/* 4. MAIN NAVIGATION TABS */}
-      <div className="border-b border-neutral-200/80 dark:border-neutral-800/80 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1 sm:gap-2">
+      <div className="border-b border-neutral-200/80 dark:border-neutral-800/80 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1 sm:gap-2 min-w-max">
           {/* Tab 1: Events */}
           <button
             onClick={() => setActiveTab('events')}
-            className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+            className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === 'events'
                 ? 'border-sky-500 text-sky-600 dark:text-sky-400 font-bold'
                 : 'border-transparent text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200'
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>{language === 'ar' ? 'الفعاليات وسجل النشاط' : 'Events & Schedule'}</span>
+            <span>{language === 'ar' ? 'الأنشطة والجدول' : 'Events & Schedule'}</span>
             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-neutral-100 dark:bg-[#1E293B] text-neutral-600 dark:text-neutral-400">
               {events.length}
             </span>
@@ -999,14 +999,14 @@ function UnitHubContent() {
           {/* Tab 2: Unit Roster */}
           <button
             onClick={() => setActiveTab('roster')}
-            className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+            className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === 'roster'
                 ? 'border-sky-500 text-sky-600 dark:text-sky-400 font-bold'
                 : 'border-transparent text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200'
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>{language === 'ar' ? 'كشف أعضاء الوحدة' : 'Unit Roster'}</span>
+            <span>{language === 'ar' ? 'أعضاء الفريق' : 'Unit Roster'}</span>
             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-neutral-100 dark:bg-[#1E293B] text-neutral-600 dark:text-neutral-400">
               {unitMembers.length}
             </span>
@@ -1015,7 +1015,7 @@ function UnitHubContent() {
           {/* Tab 3: Patrols / Formations */}
           <button
             onClick={() => setActiveTab('patrols')}
-            className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+            className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === 'patrols'
                 ? 'border-sky-500 text-sky-600 dark:text-sky-400 font-bold'
                 : 'border-transparent text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200'
@@ -1051,7 +1051,7 @@ function UnitHubContent() {
                 }`}
               >
                 <Calendar className="w-3.5 h-3.5" />
-                <span>{language === 'ar' ? 'الفعاليات القادمة والحالية' : 'Upcoming & Current'}</span>
+                <span>{language === 'ar' ? 'الأنشطة الجاية والحالية' : 'Upcoming & Current'}</span>
                 <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-600">
                   {upcomingEvents.length}
                 </span>
@@ -1066,7 +1066,7 @@ function UnitHubContent() {
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" />
-                <span>{language === 'ar' ? 'الفعاليات السابقة والأرشيف' : 'Previous Events'}</span>
+                <span>{language === 'ar' ? 'الأنشطة اللي فاتت' : 'Previous Events'}</span>
                 <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-600">
                   {previousEvents.length}
                 </span>
@@ -1079,7 +1079,7 @@ function UnitHubContent() {
                 className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white flex items-center gap-1.5 transition-all shadow-xs cursor-pointer self-start sm:self-auto"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>{language === 'ar' ? 'إضافة فعالية جديدة' : 'Add Event'}</span>
+                <span>{language === 'ar' ? 'نشاط جديد' : 'Add Event'}</span>
               </button>
             )}
           </div>
@@ -1089,7 +1089,7 @@ function UnitHubContent() {
             <div className="space-y-3">
               {isLoadingEvents ? (
                 <div className="p-8 text-center text-xs text-neutral-400">
-                  {language === 'ar' ? 'جاري تحميل الفعاليات...' : 'Loading events...'}
+                  {language === 'ar' ? 'بنحمل الأنشطة...' : 'Loading events...'}
                 </div>
               ) : upcomingEvents.length === 0 ? (
                 <div className="p-10 text-center bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-neutral-200 dark:border-neutral-800 space-y-3">
@@ -1097,7 +1097,7 @@ function UnitHubContent() {
                     <Calendar className="w-6 h-6" />
                   </div>
                   <div className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
-                    {language === 'ar' ? 'لا توجد فعاليات قادمة مجدولة' : 'No upcoming events scheduled'}
+                    {language === 'ar' ? 'مفيش أنشطة جاية' : 'No upcoming events scheduled'}
                   </div>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-sm mx-auto">
                     {language === 'ar'
@@ -1110,7 +1110,7 @@ function UnitHubContent() {
                       className="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                     >
                       <Plus className="w-4 h-4" />
-                      <span>{language === 'ar' ? 'إنشاء فعالية الآن' : 'Create Event Now'}</span>
+                      <span>{language === 'ar' ? 'ضيف نشاط دلوقتي' : 'Create Event Now'}</span>
                     </button>
                   )}
                 </div>
@@ -1183,7 +1183,7 @@ function UnitHubContent() {
             <div className="space-y-3">
               {previousEvents.length === 0 ? (
                 <div className="p-8 text-center text-xs text-neutral-400 bg-white dark:bg-[#111827] rounded-xl border border-neutral-200 dark:border-neutral-800">
-                  {language === 'ar' ? 'لا توجد فعاليات سابقة مسجلة' : 'No previous events recorded'}
+                  {language === 'ar' ? 'مفيش أنشطة قديمة' : 'No previous events recorded'}
                 </div>
               ) : (
                 <div className="bg-white dark:bg-[#111827] rounded-2xl border border-neutral-200 dark:border-neutral-800/80 overflow-hidden divide-y divide-neutral-200/80 dark:divide-neutral-800/60">
@@ -1331,7 +1331,7 @@ function UnitHubContent() {
                   {filteredMembers.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-8 text-center text-neutral-400">
-                        {language === 'ar' ? 'لا يوجد كشافون مطابقون للبحث' : 'No scouts match your criteria'}
+                        {language === 'ar' ? 'مفيش كشافة بالاسم ده' : 'No scouts match your criteria'}
                       </td>
                     </tr>
                   ) : (
@@ -1501,7 +1501,7 @@ function UnitHubContent() {
                 onClick={handleDownloadAllUnitTamam}
                 disabled={downloadingTamamId === 'all' || unitPatrols.length === 0}
                 className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
-                title={language === 'ar' ? `تحميل كشوف تمام جميع ${subdivisionTerms.pluralAr} المرحلة PDF` : `Download All ${subdivisionTerms.pluralEn} Tamam PDF`}
+                title={language === 'ar' ? `تحميل تمام كل ${subdivisionTerms.pluralAr} الفريق PDF` : `Download All ${subdivisionTerms.pluralEn} Tamam PDF`}
               >
                 {downloadingTamamId === 'all' ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1655,7 +1655,7 @@ function UnitHubContent() {
                   <Layers className="w-5 h-5" />
                 </div>
                 <div className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                  {language === 'ar' ? `لا توجد ${subdivisionTerms.pluralAr} منشأة بعد` : 'No formations created yet'}
+                  {language === 'ar' ? `مفيش ${subdivisionTerms.pluralAr} لسه` : 'No formations created yet'}
                 </div>
                 {canManageMembers && (
                   <button
@@ -1754,7 +1754,7 @@ function UnitHubContent() {
                       <div className="space-y-1.5 max-h-64 overflow-y-auto mt-2.5 pe-1 no-scrollbar">
                         {membersInPatrol.length === 0 ? (
                           <div className="py-6 text-center text-xs text-neutral-400">
-                            {language === 'ar' ? 'لا يوجد كشافون معينون بعد' : 'No scouts assigned yet'}
+                            {language === 'ar' ? 'مفيش كشافة متضافين لسه' : 'No scouts assigned yet'}
                           </div>
                         ) : (
                           membersInPatrol.map((m) => (
@@ -1809,8 +1809,8 @@ function UnitHubContent() {
 
       {/* 6. CREATE EVENT MODAL */}
       {isNewEventModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp">
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20">
@@ -1818,11 +1818,11 @@ function UnitHubContent() {
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100">
-                    {language === 'ar' ? 'إضافة فعالية جديدة' : 'Create New Event'}
+                    {language === 'ar' ? 'نشاط جديد' : 'Create New Event'}
                   </h3>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     {language === 'ar'
-                      ? `إضافة فعالية لوحدة ${unitObj.name_ar}`
+                      ? `نشاط جديد لفريق ${unitObj.name_ar}`
                       : `Add event for unit ${unitObj.name_en}`}
                   </p>
                 </div>
@@ -1862,7 +1862,7 @@ function UnitHubContent() {
               {/* Title */}
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                  {language === 'ar' ? 'اسم الفعالية' : 'Event Title'} <span className="text-rose-500">*</span>
+                  {language === 'ar' ? 'اسم النشاط' : 'Event Title'} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -1879,7 +1879,7 @@ function UnitHubContent() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                    {language === 'ar' ? 'تاريخ الفعالية' : 'Date'} <span className="text-rose-500">*</span>
+                    {language === 'ar' ? 'تاريخ النشاط' : 'Date'} <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -1892,7 +1892,7 @@ function UnitHubContent() {
 
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                    {language === 'ar' ? 'نوع الفعالية' : 'Type'}
+                    {language === 'ar' ? 'نوع النشاط' : 'Type'}
                   </label>
                   <select
                     value={newEventType}
@@ -1927,7 +1927,7 @@ function UnitHubContent() {
               {/* Location */}
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                  {language === 'ar' ? 'مكان الفعالية' : 'Location'}{' '}
+                  {language === 'ar' ? 'مكان النشاط' : 'Location'}{' '}
                   <span className="text-neutral-400 text-[10px]">({language === 'ar' ? 'اختياري' : 'Optional'})</span>
                 </label>
                 <input
@@ -1943,14 +1943,14 @@ function UnitHubContent() {
               {/* Notes */}
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                  {language === 'ar' ? 'ملاحظات الفعالية' : 'Notes'}{' '}
+                  {language === 'ar' ? 'ملاحظات' : 'Notes'}{' '}
                   <span className="text-neutral-400 text-[10px]">({language === 'ar' ? 'اختياري' : 'Optional'})</span>
                 </label>
                 <textarea
                   rows={2}
                   value={newEventNotes}
                   onChange={(e) => setNewEventNotes(e.target.value)}
-                  placeholder={language === 'ar' ? 'توجيهات أو تجهيزات خاصة بالفعالية...' : 'Special instructions or gear required...'}
+                  placeholder={language === 'ar' ? 'أي تفاصيل أو تجهيزات للنشاط...' : 'Special instructions or gear required...'}
                   className="w-full bg-neutral-100 dark:bg-[#0B0F17] border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
                   dir="auto"
                 />
@@ -1988,8 +1988,8 @@ function UnitHubContent() {
                   <Plus className="w-4 h-4" />
                   <span>
                     {isSubmittingEvent
-                      ? language === 'ar' ? 'جاري الحفظ...' : 'Saving...'
-                      : language === 'ar' ? 'حفظ الفعالية' : 'Save Event'}
+                      ? language === 'ar' ? 'بيتحفظ...' : 'Saving...'
+                      : language === 'ar' ? 'حفظ النشاط' : 'Save Event'}
                   </span>
                 </button>
               </div>
@@ -2012,7 +2012,7 @@ function UnitHubContent() {
                     {language === 'ar' ? 'إضافة كشاف جديد' : 'Register New Scout'}
                   </h3>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    {language === 'ar' ? `تسجيل كشاف بوحدة ${unitObj.name_ar}` : `Adding to ${unitObj.name_en}`}
+                    {language === 'ar' ? `تسجيل كشاف في فريق ${unitObj.name_ar}` : `Adding to ${unitObj.name_en}`}
                   </p>
                 </div>
               </div>
@@ -2204,7 +2204,7 @@ function UnitHubContent() {
                   <UserPlus className="w-4 h-4" />
                   <span>
                     {isSubmittingMember
-                      ? language === 'ar' ? 'جاري التسجيل...' : 'Registering...'
+                      ? language === 'ar' ? 'بيتحفظ...' : 'Registering...'
                       : language === 'ar' ? 'تسجيل الكشاف' : 'Register Scout'}
                   </span>
                 </button>
@@ -2241,7 +2241,7 @@ function UnitHubContent() {
             </div>
 
             <div className="p-5 space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-2.5 bg-neutral-50 dark:bg-[#161F30] rounded-xl border border-neutral-200/60 dark:border-neutral-800/60">
                   <div className="text-[10px] text-neutral-400">
                     {language === 'ar' ? subdivisionTerms.singularAr : subdivisionTerms.singularEn}
@@ -2325,7 +2325,7 @@ function UnitHubContent() {
                     {language === 'ar' ? subdivisionTerms.addNewAr : subdivisionTerms.addNewEn}
                   </h3>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    {language === 'ar' ? `إضافة تشكيل لوحدة ${unitObj.name_ar}` : `Adding to ${unitObj.name_en}`}
+                    {language === 'ar' ? `إضافة تشكيل لفريق ${unitObj.name_ar}` : `Adding to ${unitObj.name_en}`}
                   </p>
                 </div>
               </div>
@@ -2442,7 +2442,7 @@ function UnitHubContent() {
                       <div className="max-h-48 overflow-y-auto space-y-1 p-1 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-[#0B0F17]/40">
                         {filteredUnassignedForModal.length === 0 ? (
                           <div className="py-6 text-center text-xs text-neutral-400">
-                            {language === 'ar' ? 'لا يوجد كشافين مطابقين للبحث' : 'No matching unassigned scouts'}
+                            {language === 'ar' ? 'مفيش كشافة مطابقين للبحث' : 'No matching unassigned scouts'}
                           </div>
                         ) : (
                           filteredUnassignedForModal.map((member) => {
@@ -2497,7 +2497,7 @@ function UnitHubContent() {
                   ) : (
                     <div className="p-3 rounded-xl bg-neutral-100 dark:bg-[#161F30] text-center text-xs text-neutral-500">
                       {language === 'ar'
-                        ? 'جميع كشافي هذه الوحدة مسكنون بالفعل في تشكيلاتهم.'
+                        ? 'كل كشافة الفريق متوزعين خلاص.'
                         : 'All scouts in this unit are already assigned to patrols.'}
                     </div>
                   )}
@@ -2524,7 +2524,7 @@ function UnitHubContent() {
                   <Plus className="w-4 h-4" />
                   <span>
                     {isSubmittingPatrol
-                      ? language === 'ar' ? 'جاري الإضافة...' : 'Adding...'
+                      ? language === 'ar' ? 'بيتضاف...' : 'Adding...'
                       : selectedScoutIds.length > 0
                         ? language === 'ar'
                           ? `إضافة التشكيل وتسكين ${selectedScoutIds.length} كشاف`
@@ -2615,7 +2615,7 @@ function UnitHubContent() {
 
                   {currentMembersInEditingPatrol.length === 0 ? (
                     <div className="p-2.5 rounded-xl bg-neutral-50 dark:bg-[#0B0F17]/50 text-center text-xs text-neutral-400 border border-neutral-200/60 dark:border-neutral-800">
-                      {language === 'ar' ? 'لا يوجد كشافون مسكنون في هذا التشكيل حالياً.' : 'No scouts currently assigned to this formation.'}
+                      {language === 'ar' ? 'مفيش كشافة في التشكيل ده دلوقتي.' : 'No scouts currently assigned to this formation.'}
                     </div>
                   ) : (
                     <div className="space-y-1.5 max-h-40 overflow-y-auto p-2 rounded-xl bg-neutral-50/70 dark:bg-[#0B0F17]/50 border border-neutral-200/70 dark:border-neutral-800">
@@ -2715,7 +2715,7 @@ function UnitHubContent() {
                       <div className="max-h-48 overflow-y-auto space-y-1 p-1 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-[#0B0F17]/40">
                         {filteredUnassignedForEditModal.length === 0 ? (
                           <div className="py-6 text-center text-xs text-neutral-400">
-                            {language === 'ar' ? 'لا يوجد كشافين مطابقين للبحث' : 'No matching unassigned scouts'}
+                            {language === 'ar' ? 'مفيش كشافة مطابقين للبحث' : 'No matching unassigned scouts'}
                           </div>
                         ) : (
                           filteredUnassignedForEditModal.map((member) => {
@@ -2770,7 +2770,7 @@ function UnitHubContent() {
                   ) : (
                     <div className="p-3 rounded-xl bg-neutral-100 dark:bg-[#161F30] text-center text-xs text-neutral-500">
                       {language === 'ar'
-                        ? 'جميع كشافي هذه الوحدة مسكنون بالفعل في تشكيلاتهم.'
+                        ? 'كل كشافة الفريق متوزعين خلاص.'
                         : 'All scouts in this unit are already assigned to patrols.'}
                     </div>
                   )}
@@ -2797,7 +2797,7 @@ function UnitHubContent() {
                   <Check className="w-4 h-4" />
                   <span>
                     {isUpdatingPatrol
-                      ? language === 'ar' ? 'جاري الحفظ...' : 'Saving...'
+                      ? language === 'ar' ? 'بيتحفظ...' : 'Saving...'
                       : editSelectedScoutIds.length > 0
                         ? language === 'ar'
                           ? `حفظ التعديلات وتسكين ${editSelectedScoutIds.length} كشاف`
@@ -2828,7 +2828,7 @@ function UnitHubContent() {
               </h3>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 {language === 'ar'
-                  ? `هل أنت متأكد من حذف هذا التشكيل؟ سيتم نقل كافة الكشافين التابعين له إلى قائمة "غير المعينين" دون حذف أي كشاف من الوحدة.`
+                  ? `متأكد إنك عايز تمسح التشكيل ده؟ الكشافة اللي فيه مش هيتمسحوا، هيرجعوا بس من غير تشكيل.`
                   : `Are you sure you want to delete this formation? All assigned scouts will become unassigned.`}
               </p>
 
@@ -2849,7 +2849,7 @@ function UnitHubContent() {
                   <Trash2 className="w-4 h-4" />
                   <span>
                     {isDeletingPatrol
-                      ? language === 'ar' ? 'جاري الحذف...' : 'Deleting...'
+                      ? language === 'ar' ? 'بيتمسح...' : 'Deleting...'
                       : language === 'ar' ? 'تأكيد الحذف' : 'Confirm Delete'}
                   </span>
                 </button>
