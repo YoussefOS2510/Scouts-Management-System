@@ -56,7 +56,7 @@ export default async function RootLayout({
 }) {
   const cookieStore = await cookies();
   const savedTheme = cookieStore.get('scouts_theme')?.value;
-  const initialTheme: 'light' | 'dark' = savedTheme === 'light' ? 'light' : 'dark';
+  const initialTheme: 'light' | 'dark' = savedTheme === 'dark' ? 'dark' : 'light';
   const savedLang = cookieStore.get('scouts_language')?.value;
   const initialLang: 'ar' | 'en' = savedLang === 'ar' ? 'ar' : 'en';
   const initialDir = initialLang === 'ar' ? 'rtl' : 'ltr';
@@ -68,7 +68,7 @@ export default async function RootLayout({
       className={`${initialTheme === 'dark' ? 'dark ' : ''}${notoSansArabic.variable} ${inter.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-[#F8FAFD] dark:bg-[#0B0F17] text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased selection:bg-sky-500/20 selection:text-sky-300">
+      <body className="min-h-screen app-canvas text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased selection:bg-sky-500/20 selection:text-sky-700 dark:selection:text-sky-300">
         <LanguageProvider initialLanguage={initialLang}>
           <ToastProvider>
             <AuthProvider>

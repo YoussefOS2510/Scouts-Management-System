@@ -25,7 +25,6 @@ import {
   ChevronDown,
   Menu,
   X,
-  HardDrive,
   CheckCircle2,
   ExternalLink,
   Sliders,
@@ -38,7 +37,7 @@ import {
 
 export function GoogleWorkspaceLayout({
   children,
-  initialTheme = 'dark',
+  initialTheme = 'light',
 }: {
   children: React.ReactNode;
   initialTheme?: 'light' | 'dark';
@@ -285,7 +284,7 @@ export function GoogleWorkspaceLayout({
   // 2. Standalone clean layout for the /login page
   if (pathname === '/login') {
     return (
-      <div className="min-h-screen bg-[#F8FAFD] dark:bg-[#0B0F17] flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8">
         {children}
       </div>
     );
@@ -306,9 +305,9 @@ export function GoogleWorkspaceLayout({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFD] dark:bg-[#0B0F17] text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased print:min-h-0 print:block print:bg-white print:text-black">
+    <div className="min-h-screen flex flex-col text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased print:min-h-0 print:block print:bg-white print:text-black">
       {/* 1. TOP APP BAR (SaaS Standard Header) */}
-      <header className="h-16 shrink-0 bg-white dark:bg-[#111827] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 relative print:hidden">
+      <header className="h-16 shrink-0 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md shadow-[0_1px_2px_rgba(15,23,42,0.04)] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 relative print:hidden">
         {isMobileSearchOpen ? (
           /* Mobile Search Bar Overlay (Active) */
           <div className="flex-1 flex items-center gap-2 px-1">
@@ -664,7 +663,7 @@ export function GoogleWorkspaceLayout({
         <aside
           className={`${
             isSidebarOpen ? 'w-64' : 'w-20'
-          } hidden md:flex flex-col shrink-0 bg-white dark:bg-[#111827] p-3 transition-all duration-200 border-e border-neutral-200/80 dark:border-neutral-800/60 select-none print:hidden`}
+          } hidden md:flex flex-col shrink-0 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md p-3 transition-all duration-200 border-e border-neutral-200/80 dark:border-neutral-800/60 select-none print:hidden`}
         >
           {/* New Action Button (Only visible if the leader has permission for at least one action) */}
           {hasAnyNewAction && (
@@ -769,22 +768,6 @@ export function GoogleWorkspaceLayout({
               );
             })}
           </nav>
-
-          {/* Bottom Drive Storage Indicator */}
-          {isSidebarOpen && (
-            <div className="pt-3 border-t border-neutral-200/80 dark:border-neutral-800/60 space-y-2">
-              <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-                <HardDrive className="w-3.5 h-3.5 text-sky-500" />
-                <span>{language === 'ar' ? 'مساحة التخزين السحابي' : 'Storage'}</span>
-              </div>
-              <div className="w-full h-1 bg-neutral-200 dark:bg-[#1E293B] rounded-full overflow-hidden">
-                <div className="w-[15%] h-full bg-sky-500 rounded-full" />
-              </div>
-              <div className="text-[10px] text-neutral-400 dark:text-neutral-400 font-mono">
-                {language === 'ar' ? '15 GB من 100 GB مستخدمة' : '15 GB of 100 GB used'}
-              </div>
-            </div>
-          )}
         </aside>
 
         {/* Mobile Slide-over Drawer */}
@@ -959,23 +942,6 @@ export function GoogleWorkspaceLayout({
                   <Settings className="w-4 h-4 text-sky-500" />
                   <span>{language === 'ar' ? 'إعدادات المنظومة' : 'Workspace Settings'}</span>
                 </button>
-
-                {/* Drive Storage Indicator */}
-                <div className="p-2.5 rounded-xl bg-neutral-50 dark:bg-[#0B0F17] border border-neutral-200/60 dark:border-neutral-800/60 space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
-                    <div className="flex items-center gap-1.5">
-                      <HardDrive className="w-3 h-3 text-sky-500" />
-                      <span>{language === 'ar' ? 'سحابة درايف' : 'Storage'}</span>
-                    </div>
-                    <span className="font-mono text-[10px]">15%</span>
-                  </div>
-                  <div className="w-full h-1 bg-neutral-200 dark:bg-[#1E293B] rounded-full overflow-hidden">
-                    <div className="w-[15%] h-full bg-sky-500 rounded-full" />
-                  </div>
-                  <div className="text-[9px] text-neutral-400 dark:text-neutral-400 font-mono">
-                    {language === 'ar' ? '15 GB من 100 GB مستخدمة' : '15 GB of 100 GB used'}
-                  </div>
-                </div>
 
                 {currentUser && (
                   <button
