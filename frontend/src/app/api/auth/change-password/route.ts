@@ -17,15 +17,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!currentPassword || !newPassword) {
+    if (!newPassword) {
       return NextResponse.json(
-        { success: false, error: 'اكتب كلمة السر الحالية والجديدة' },
+        { success: false, error: 'اكتب كلمة السر الجديدة' },
         { status: 400 }
       );
     }
 
     const rows = await query(
-      `SELECT id, email, password_hash, is_active FROM users WHERE id = @userId LIMIT 1;`,
+      `SELECT id, email, password_hash, is_active, COALESCE(must_change_password, TRUE) AS must_change_password FROM users WHERE id = @userId LIMIT 1;`,
       { userId: { type: sql.UniqueIdentifier, value: userId } }
     );
 
@@ -44,11 +44,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!verifyPassword(currentPassword, userRow.password_hash)) {
-      return NextResponse.json(
-        { success: false, error: 'كلمة السر الحالية غلط' },
-        { status: 401 }
-      );
+    if (!userRow.must_change_password) {
+      if (!currentPassword) {
+        return NextResponse.json(
+          { success: false, error: 'اكتب كلمة السر الحالية' },
+          { status: 400 }
+        );
+      }
+      if (!verifyPassword(currentPassword, userRow.password_hash)) {
+        return NextResponse.json(
+          { success: false, error: 'كلمة السر الحالية غلط' },
+          { status: 401 }
+        );
+      }
     }
 
     const strength = validatePasswordStrength(newPassword);

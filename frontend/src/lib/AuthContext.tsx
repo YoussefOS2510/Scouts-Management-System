@@ -51,7 +51,7 @@ interface AuthContextType {
     password?: string
   ) => Promise<{ success: boolean; mustChangePassword?: boolean; error?: string }>;
   changePassword: (
-    currentPassword: string,
+    currentPassword: string | undefined,
     newPassword: string
   ) => Promise<{ success: boolean; error?: string }>;
   loginAs: (userId: string) => void;
@@ -619,7 +619,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const changePassword = async (
-    currentPassword: string,
+    currentPassword: string | undefined,
     newPassword: string
   ): Promise<{ success: boolean; error?: string }> => {
     if (!currentUser?.id) {
