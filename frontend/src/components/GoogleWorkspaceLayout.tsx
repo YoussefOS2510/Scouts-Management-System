@@ -33,7 +33,9 @@ import {
   FileSpreadsheet,
   Compass,
   Sparkles,
+  UserCheck,
 } from 'lucide-react';
+import { EditLeaderProfileModal } from './EditLeaderProfileModal';
 
 export function GoogleWorkspaceLayout({
   children,
@@ -66,6 +68,7 @@ export function GoogleWorkspaceLayout({
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isEditSelfProfileOpen, setIsEditSelfProfileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(initialTheme === 'dark');
@@ -644,6 +647,20 @@ export function GoogleWorkspaceLayout({
                     )}
 
                 <div className="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-2 space-y-1">
+                    {currentUser && !isScout && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          setIsEditSelfProfileOpen(true);
+                        }}
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors text-start cursor-pointer"
+                      >
+                        <UserCheck className="w-3.5 h-3.5" />
+                        <span>{language === 'ar' ? 'تعديل بياناتي' : 'Edit My Profile'}</span>
+                      </button>
+                    )}
+
                     <Link
                       href="/login"
                       onClick={() => setIsUserMenuOpen(false)}
@@ -958,6 +975,20 @@ export function GoogleWorkspaceLayout({
 
               {/* Bottom Quick Tools in Drawer */}
               <div className="pt-3 border-t border-neutral-200/80 dark:border-neutral-800/60 space-y-2 shrink-0">
+                {currentUser && !isScout && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMobileSidebarOpen(false);
+                      setIsEditSelfProfileOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors cursor-pointer"
+                  >
+                    <UserCheck className="w-4 h-4" />
+                    <span>{language === 'ar' ? 'تعديل بياناتي' : 'Edit My Profile'}</span>
+                  </button>
+                )}
+
                 <button
                   onClick={() => {
                     setIsMobileSidebarOpen(false);
@@ -1112,6 +1143,13 @@ export function GoogleWorkspaceLayout({
             </div>
           </div>
         </div>
+      )}
+      {/* Edit Own Leader Profile Modal */}
+      {isEditSelfProfileOpen && currentUser && !isScout && (
+        <EditLeaderProfileModal
+          leader={currentUser}
+          onClose={() => setIsEditSelfProfileOpen(false)}
+        />
       )}
     </div>
   );

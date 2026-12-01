@@ -1,6 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query, checkLeaderPermission, sql } from '@/lib/db';
 
+const USERS_SELECT_SQL = `
+  SELECT
+    id,
+    email,
+    full_name,
+    full_name_en,
+    phone,
+    university_faculty,
+    academic_year,
+    TO_CHAR(date_of_birth, 'YYYY-MM-DD') AS date_of_birth,
+    address,
+    father_of_confession,
+    church_services,
+    is_active
+  FROM users
+  ORDER BY full_name
+`;
+
 export async function GET() {
   try {
     const [
@@ -17,7 +35,7 @@ export async function GET() {
       query(`SELECT role_id, permission_id FROM role_permissions`),
       query(`SELECT id, user_id, permission_id, unit_id, is_granted FROM user_permission_overrides`),
       query(`SELECT id, user_id, role_id, unit_id FROM user_roles`),
-      query(`SELECT id, email, full_name, phone, is_active FROM users ORDER BY email`),
+      query(USERS_SELECT_SQL),
       query(`SELECT id, code, name_ar, name_en, stage_group, gender, is_leadership, target_grade FROM units ORDER BY id`),
     ]);
 
@@ -203,29 +221,60 @@ export async function POST(req: NextRequest) {
         }
       }
     } else if (action === 'create_leader') {
-      const { full_name, email, phone, role_id, unit_ids } = body;
+      const {
+        full_name,
+        full_name_en,
+        email,
+        phone,
+        university_faculty,
+        academic_year,
+        date_of_birth,
+        address,
+        father_of_confession,
+        church_services,
+        role_id,
+        unit_ids,
+      } = body;
       if (!full_name || !email || !role_id) {
         return NextResponse.json({ success: false, error: 'Missing required leader fields' }, { status: 400 });
       }
 
       // Check if email already exists
-      const existing = await query(`SELECT id FROM users WHERE email = @email`, {
+      const existing = await query(`SELECT id FROM users WHERE LOWER(email) = LOWER(@email)`, {
         email: { type: sql.NVarChar(255), value: email.trim().toLowerCase() },
       });
 
       let userId = existing[0]?.id;
 
       if (!userId) {
+        const cleanDob = date_of_birth && /^\d{4}-\d{2}-\d{2}$/.test(String(date_of_birth).trim())
+          ? String(date_of_birth).trim()
+          : null;
         const insertUser = await query(
           `
-          INSERT INTO users (email, password_hash, full_name, phone, is_active)
-          VALUES (@email, 'pbkdf2_sha256$260000$password123', @fullName, @phone, TRUE)
+          INSERT INTO users (
+            email, password_hash, full_name, full_name_en, phone,
+            university_faculty, academic_year, date_of_birth, address,
+            father_of_confession, church_services, is_active
+          )
+          VALUES (
+            @email, 'pbkdf2_sha256$260000$password123', @fullName, @fullNameEn, @phone,
+            @universityFaculty, @academicYear, @dateOfBirth, @address,
+            @fatherOfConfession, @churchServices, TRUE
+          )
           RETURNING id;
           `,
           {
             email: { type: sql.NVarChar(255), value: email.trim().toLowerCase() },
             fullName: { type: sql.NVarChar(150), value: full_name.trim() },
-            phone: { type: sql.NVarChar(20), value: phone ? phone.trim() : null },
+            fullNameEn: { type: sql.NVarChar(150), value: full_name_en?.trim() || null },
+            phone: { type: sql.NVarChar(20), value: phone?.trim() || null },
+            universityFaculty: { type: sql.NVarChar(200), value: university_faculty?.trim() || null },
+            academicYear: { type: sql.NVarChar(100), value: academic_year?.trim() || null },
+            dateOfBirth: { type: sql.Date, value: cleanDob },
+            address: { type: sql.Text, value: address?.trim() || null },
+            fatherOfConfession: { type: sql.NVarChar(150), value: father_of_confession?.trim() || null },
+            churchServices: { type: sql.Text, value: church_services?.trim() || null },
           }
         );
         userId = insertUser[0]?.id;
@@ -352,6 +401,106 @@ export async function POST(req: NextRequest) {
           );
         } catch {}
       }
+    } else if (action === 'update_leader_profile') {
+      const {
+        actorUserId,
+        targetUserId,
+        full_name,
+        full_name_en,
+        email,
+        phone,
+        university_faculty,
+        academic_year,
+        date_of_birth,
+        address,
+        father_of_confession,
+        church_services,
+      } = body;
+
+      if (!actorUserId || !targetUserId || !full_name?.trim() || !email?.trim()) {
+        return NextResponse.json({ success: false, error: 'Missing required profile fields' }, { status: 400 });
+      }
+
+      const actorRows = await query<{ id: string; email: string }>(
+        `SELECT id, email FROM users WHERE id = @actorId LIMIT 1`,
+        { actorId: { type: sql.UniqueIdentifier, value: actorUserId } }
+      );
+      if (actorRows.length === 0) {
+        return NextResponse.json({ success: false, error: 'Unauthorized actor' }, { status: 403 });
+      }
+      const actor = actorRows[0];
+      const isSelf = actor.id === targetUserId;
+      const isRootAdmin = actor.email.toLowerCase() === 'admin@scouts.org';
+
+      let canManageOthers = isRootAdmin;
+      if (!canManageOthers && !isSelf) {
+        const roleRows = await query<{ name: string }>(
+          `SELECT r.name FROM user_roles ur JOIN roles r ON ur.role_id = r.id WHERE ur.user_id = @actorId`,
+          { actorId: { type: sql.UniqueIdentifier, value: actorUserId } }
+        );
+        if (roleRows.some((r) => r.name === 'admin')) {
+          canManageOthers = true;
+        } else {
+          canManageOthers = await checkLeaderPermission(actor.id, 'users.manage_roles', null);
+        }
+      }
+
+      if (!isSelf && !canManageOthers) {
+        return NextResponse.json(
+          { success: false, error: 'You can only edit your own profile' },
+          { status: 403 }
+        );
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+      const dupCheck = await query<{ id: string }>(
+        `SELECT id FROM users WHERE LOWER(email) = @email AND id != @targetId LIMIT 1`,
+        {
+          email: { type: sql.NVarChar(255), value: normalizedEmail },
+          targetId: { type: sql.UniqueIdentifier, value: targetUserId },
+        }
+      );
+      if (dupCheck.length > 0) {
+        return NextResponse.json(
+          { success: false, error: 'This email is already in use by another leader' },
+          { status: 409 }
+        );
+      }
+
+      const cleanDob = date_of_birth && /^\d{4}-\d{2}-\d{2}$/.test(String(date_of_birth).trim())
+        ? String(date_of_birth).trim()
+        : null;
+
+      await query(
+        `
+        UPDATE users
+        SET
+          full_name = @fullName,
+          full_name_en = @fullNameEn,
+          email = @email,
+          phone = @phone,
+          university_faculty = @universityFaculty,
+          academic_year = @academicYear,
+          date_of_birth = @dateOfBirth,
+          address = @address,
+          father_of_confession = @fatherOfConfession,
+          church_services = @churchServices
+        WHERE id = @targetId
+        `,
+        {
+          targetId: { type: sql.UniqueIdentifier, value: targetUserId },
+          fullName: { type: sql.NVarChar(150), value: full_name.trim() },
+          fullNameEn: { type: sql.NVarChar(150), value: full_name_en?.trim() || null },
+          email: { type: sql.NVarChar(255), value: normalizedEmail },
+          phone: { type: sql.NVarChar(20), value: phone?.trim() || null },
+          universityFaculty: { type: sql.NVarChar(200), value: university_faculty?.trim() || null },
+          academicYear: { type: sql.NVarChar(100), value: academic_year?.trim() || null },
+          dateOfBirth: { type: sql.Date, value: cleanDob },
+          address: { type: sql.Text, value: address?.trim() || null },
+          fatherOfConfession: { type: sql.NVarChar(150), value: father_of_confession?.trim() || null },
+          churchServices: { type: sql.Text, value: church_services?.trim() || null },
+        }
+      );
     } else {
       return NextResponse.json({ success: false, error: 'Unknown action' }, { status: 400 });
     }
@@ -360,7 +509,7 @@ export async function POST(req: NextRequest) {
     const [overrides, userRoles, users] = await Promise.all([
       query(`SELECT id, user_id, permission_id, unit_id, is_granted FROM user_permission_overrides`),
       query(`SELECT id, user_id, role_id, unit_id FROM user_roles`),
-      query(`SELECT id, email, full_name, phone, is_active FROM users ORDER BY email`),
+      query(USERS_SELECT_SQL),
     ]);
 
     const formattedOverrides = overrides.map((ov: any) => ({

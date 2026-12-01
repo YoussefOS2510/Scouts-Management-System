@@ -101,7 +101,14 @@ export interface User {
   id: string;
   email: string;
   full_name: string;
-  phone?: string;
+  full_name_en?: string | null;
+  phone?: string | null;
+  university_faculty?: string | null;
+  academic_year?: string | null;
+  date_of_birth?: string | null;
+  address?: string | null;
+  father_of_confession?: string | null;
+  church_services?: string | null;
   is_active: boolean;
 }
 
