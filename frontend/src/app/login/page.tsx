@@ -22,8 +22,9 @@ export default function LoginPage() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleLeaderLogin = (e: React.FormEvent) => {
+  const handleLeaderLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!identifier.trim()) {
       setError(language === 'ar' ? 'اكتب اسم المستخدم أو الإيميل' : 'Please enter your username or email');
@@ -33,14 +34,18 @@ export default function LoginPage() {
       setError(language === 'ar' ? 'اكتب كلمة السر' : 'Please enter your password');
       return;
     }
-    const success = login(identifier, password);
-    if (success) {
+    setIsSubmitting(true);
+    setError(null);
+    const result = await login(identifier, password);
+    setIsSubmitting(false);
+    if (result.success) {
       router.push('/');
     } else {
       setError(
-        language === 'ar'
-          ? 'اسم المستخدم أو كلمة السر غلط.'
-          : 'Invalid username or password. Please check your credentials.'
+        result.error ||
+          (language === 'ar'
+            ? 'اسم المستخدم أو كلمة السر غلط.'
+            : 'Invalid username or password. Please check your credentials.')
       );
     }
   };
@@ -167,10 +172,11 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                disabled={isSubmitting}
+                className="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:opacity-60"
               >
                 <LogIn className="w-4 h-4" />
-                <span>{language === 'ar' ? 'دخول' : 'Sign In'}</span>
+                <span>{isSubmitting ? (language === 'ar' ? 'جاري الدخول...' : 'Signing in...') : (language === 'ar' ? 'دخول' : 'Sign In')}</span>
               </button>
             </form>
           </div>

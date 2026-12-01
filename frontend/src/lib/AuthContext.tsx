@@ -46,7 +46,14 @@ interface AuthContextType {
   auditLogs: AuditLogEntry[];
   isSuperAdmin: boolean;
   isAuthReady: boolean;
-  login: (identifier: string, password?: string) => boolean;
+  login: (
+    identifier: string,
+    password?: string
+  ) => Promise<{ success: boolean; mustChangePassword?: boolean; error?: string }>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<{ success: boolean; error?: string }>;
   loginAs: (userId: string) => void;
   loginAsScout: (memberCode: string, pin: string) => { success: boolean; error?: string };
   loginAsMember: (memberId: string) => void;
@@ -571,38 +578,79 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { success: true };
   };
 
-  const login = (identifier: string, pass?: string): boolean => {
-    const cleanId = identifier.trim().toLowerCase();
-    const cleanPass = (pass || '').trim();
-
-    // 1. Admin login: admin / admin OR admin@scouts.org / admin
-    if (cleanId === 'admin' || cleanId === 'admin@scouts.org') {
-      if (cleanPass !== 'admin') {
-        return false;
-      }
-      const adminUser =
-        users.find((u) => u.email.toLowerCase() === 'admin@scouts.org' || isSameUser(u.id, 'u0')) ||
-        INITIAL_USERS.find((u) => u.email.toLowerCase() === 'admin@scouts.org' || isSameUser(u.id, 'u0')) || {
-          id: 'eddc77ff-69dc-452b-a5e1-0359ef7a8007',
-          email: 'admin@scouts.org',
-          full_name: 'مدير النظام (System Admin)',
-          is_active: true,
-        };
-      loginAs(adminUser.id);
-      return true;
+  const login = async (
+    identifier: string,
+    pass?: string
+  ): Promise<{ success: boolean; mustChangePassword?: boolean; error?: string }> => {
+    const cleanId = identifier.trim();
+    const cleanPass = pass || '';
+    if (!cleanId || !cleanPass) {
+      return { success: false, error: 'اكتب اسم المستخدم وكلمة السر' };
     }
 
-    // 2. Any other registered leader
-    const user = users.find((u) => u.email.toLowerCase() === cleanId);
-    if (user) {
-      if (cleanPass === 'admin' || cleanPass.length > 0) {
-        loginAs(user.id);
-        return true;
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: cleanId, password: cleanPass }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.user) {
+        return { success: false, error: data.error || 'اسم المستخدم أو كلمة السر غلط' };
       }
-      return false;
-    }
 
-    return false;
+      const authenticatedUser: User = data.user;
+      setUsers((prev) => {
+        const exists = prev.some((u) => isSameUser(u.id, authenticatedUser.id));
+        return exists
+          ? prev.map((u) => (isSameUser(u.id, authenticatedUser.id) ? { ...u, ...authenticatedUser } : u))
+          : [...prev, authenticatedUser];
+      });
+
+      loginAs(authenticatedUser.id);
+      return {
+        success: true,
+        mustChangePassword: Boolean(authenticatedUser.must_change_password),
+      };
+    } catch (e: any) {
+      console.error('Login API error:', e);
+      return { success: false, error: e?.message || 'حصلت مشكلة في الاتصال بالسيرفر' };
+    }
+  };
+
+  const changePassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    if (!currentUser?.id) {
+      return { success: false, error: 'مفيش حساب مسجل دخول حالياً' };
+    }
+    try {
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: currentUser.id,
+          currentPassword,
+          newPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || 'فشل تغيير كلمة السر' };
+      }
+
+      setUsers((prev) =>
+        prev.map((u) =>
+          isSameUser(u.id, currentUser.id) ? { ...u, must_change_password: false } : u
+        )
+      );
+
+      return { success: true };
+    } catch (e: any) {
+      console.error('Change password API error:', e);
+      return { success: false, error: e?.message || 'حصلت مشكلة في الاتصال بالسيرفر' };
+    }
   };
 
   const logout = () => {
@@ -1588,6 +1636,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isSuperAdmin,
         isAuthReady,
         login,
+        changePassword,
         loginAs,
         loginAsScout,
         loginAsMember,
