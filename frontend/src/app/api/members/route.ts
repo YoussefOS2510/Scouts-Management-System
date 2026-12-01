@@ -524,6 +524,30 @@ export async function PUT(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Missing memberId' }, { status: 400 });
       }
 
+      if (body.actorUserId) {
+        const actorRes = await query(
+          `
+          SELECT u.email, r.name AS role_name
+          FROM users u
+          LEFT JOIN user_roles ur ON ur.user_id = u.id
+          LEFT JOIN roles r ON r.id = ur.role_id
+          WHERE u.id = @actorId
+          `,
+          { actorId: { type: sql.UniqueIdentifier, value: String(body.actorUserId) } }
+        );
+        const isActorAdmin = actorRes.some(
+          (row: any) =>
+            String(row.email || '').toLowerCase() === 'admin@scouts.org' ||
+            row.role_name === 'admin'
+        );
+        if (!isActorAdmin) {
+          return NextResponse.json(
+            { success: false, error: 'Only admins can edit scout details' },
+            { status: 403 }
+          );
+        }
+      }
+
       const {
         full_name_ar,
         full_name_en,

@@ -46,6 +46,7 @@ const ExcelImportModal = dynamic(() => import('@/components/ExcelImportModal'), 
 import { FileSpreadsheet, AlertTriangle, Pencil } from 'lucide-react';
 import { getSubdivisionTerms } from '@/lib/scout-terms';
 import { EditLeaderProfileModal } from '@/components/EditLeaderProfileModal';
+import { EditScoutModal } from '@/components/EditScoutModal';
 import type { User as LeaderUser } from '@/lib/types';
 
 export default function MembersDirectoryPage() {
@@ -105,6 +106,7 @@ export default function MembersDirectoryPage() {
   const [leaderToDelete, setLeaderToDelete] = useState<any | null>(null);
   const [isDeletingLeader, setIsDeletingLeader] = useState(false);
   const [editingLeader, setEditingLeader] = useState<LeaderUser | null>(null);
+  const [editingMember, setEditingMember] = useState<any | null>(null);
 
   // Patrol Management States & Modals
   const [isAddPatrolOpen, setIsAddPatrolOpen] = useState(false);
@@ -846,6 +848,16 @@ export default function MembersDirectoryPage() {
                         <td className="px-4 py-3">
                           <div className="font-medium text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                             <span>{leader.full_name}</span>
+                            {isSuperAdmin && (
+                              <button
+                                type="button"
+                                onClick={() => setEditingLeader(leader)}
+                                title={language === 'ar' ? 'تعديل بيانات القائد' : 'Edit Leader'}
+                                className="p-1 rounded-md text-zinc-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/40 transition-colors cursor-pointer shrink-0"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                             {isRoot && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-mono">
                                 {language === 'ar' ? 'مدير عام' : 'Root Admin'}
@@ -899,11 +911,11 @@ export default function MembersDirectoryPage() {
                         </td>
                         <td className="px-4 py-3 text-end whitespace-nowrap">
                           <div className="inline-flex items-center gap-1 justify-end">
-                            {canEdit && (
+                            {!isSuperAdmin && leader.id === currentUser?.id && (
                               <button
                                 type="button"
                                 onClick={() => setEditingLeader(leader)}
-                                title={language === 'ar' ? 'تعديل بيانات القائد' : 'Edit Leader'}
+                                title={language === 'ar' ? 'تعديل بياناتي' : 'Edit My Profile'}
                                 className="p-1.5 rounded-lg text-zinc-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/40 transition-colors cursor-pointer"
                               >
                                 <Pencil className="w-4 h-4" />
@@ -972,6 +984,19 @@ export default function MembersDirectoryPage() {
                           <span className="font-medium text-zinc-900 dark:text-zinc-100 leading-tight">
                             {member.full_name_ar}
                           </span>
+                          {isSuperAdmin && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingMember(member);
+                              }}
+                              title={language === 'ar' ? 'تعديل بيانات الكشاف' : 'Edit Scout'}
+                              className="p-1 rounded-md text-zinc-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer shrink-0"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           {member.has_missing_data && (
                             <span
                               className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-semibold shrink-0 cursor-help"
@@ -1100,9 +1125,21 @@ export default function MembersDirectoryPage() {
 
                   {/* Names */}
                   <div className="mt-2.5">
-                    <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">
-                      {member.full_name_ar}
-                    </h3>
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">
+                        {member.full_name_ar}
+                      </h3>
+                      {isSuperAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => setEditingMember(member)}
+                          title={language === 'ar' ? 'تعديل بيانات الكشاف' : 'Edit Scout'}
+                          className="p-1 rounded-md text-zinc-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer shrink-0"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                     {member.full_name_en && (
                       <div className="text-xs text-zinc-400 font-medium">{member.full_name_en}</div>
                     )}
@@ -2446,6 +2483,20 @@ export default function MembersDirectoryPage() {
           setActionSuccessMsg(
             language === 'ar'
               ? `تم تحديث بيانات القائد "${updatedName}" بنجاح`
+              : `Updated profile for "${updatedName}"`
+          );
+          setTimeout(() => setActionSuccessMsg(null), 4000);
+        }}
+      />
+
+      {/* 7. EDIT SCOUT MODAL */}
+      <EditScoutModal
+        member={editingMember}
+        onClose={() => setEditingMember(null)}
+        onSaved={(updatedName) => {
+          setActionSuccessMsg(
+            language === 'ar'
+              ? `تم تحديث بيانات الكشاف "${updatedName}" بنجاح`
               : `Updated profile for "${updatedName}"`
           );
           setTimeout(() => setActionSuccessMsg(null), 4000);

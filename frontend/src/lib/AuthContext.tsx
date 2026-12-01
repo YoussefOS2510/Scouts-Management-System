@@ -66,6 +66,7 @@ interface AuthContextType {
   assignLeaderUnit: (userId: string, unitId: number | null | number[], roleId?: number) => boolean;
   assignLeaderUnits: (userId: string, unitIds: number[], roleId?: number) => boolean;
   addMember: (memberData: Omit<Member, 'id'> & { id?: string }) => Promise<Member>;
+  updateMember: (memberId: string, updates: Partial<Member>) => Promise<{ success: boolean; error?: string }>;
   deleteMember: (memberId: string) => Promise<boolean>;
   addLeader: (leaderData: {
     full_name: string;
@@ -1262,6 +1263,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateMember = async (
+    memberId: string,
+    updates: Partial<Member>
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const res = await fetch('/api/members', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_member',
+          memberId,
+          actorUserId: currentUser?.id,
+          ...updates,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || 'Failed to update scout profile' };
+      }
+
+      if (data.member) {
+        setMembers((prev) =>
+          prev.map((m) => (m.id === memberId ? { ...m, ...data.member } : m))
+        );
+      }
+
+      logAction({
+        action_type: 'member_updated' as AuditActionType,
+        title_ar: 'تعديل بيانات كشاف',
+        title_en: 'Scout Profile Updated',
+        description_ar: `تم تعديل بيانات الكشاف (${updates.full_name_ar || data.member?.full_name_ar || ''})`,
+        description_en: `Updated profile for scout (${updates.full_name_ar || data.member?.full_name_ar || ''})`,
+        unit_id: updates.unit_id ?? data.member?.unit_id ?? null,
+        metadata: { member_id: memberId },
+      });
+
+      return { success: true };
+    } catch (e: any) {
+      console.error('Failed to update member in DB:', e);
+      return { success: false, error: e?.message || 'Network error while updating scout' };
+    }
+  };
+
   const updateLeaderProfile = async (
     targetUserId: string,
     updates: Partial<User>
@@ -1555,6 +1599,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         assignLeaderUnit,
         assignLeaderUnits,
         addMember,
+        updateMember,
         deleteMember,
         addLeader,
         updateLeaderProfile,
