@@ -43,8 +43,10 @@ import { downloadTamamPdf } from '@/lib/tamam-pdf';
 import { INITIAL_ROLES } from '../../lib/data';
 import dynamic from 'next/dynamic';
 const ExcelImportModal = dynamic(() => import('@/components/ExcelImportModal'), { ssr: false });
-import { FileSpreadsheet, AlertTriangle } from 'lucide-react';
+import { FileSpreadsheet, AlertTriangle, Pencil } from 'lucide-react';
 import { getSubdivisionTerms } from '@/lib/scout-terms';
+import { EditLeaderProfileModal } from '@/components/EditLeaderProfileModal';
+import type { User as LeaderUser } from '@/lib/types';
 
 export default function MembersDirectoryPage() {
   const { language, t } = useLanguage();
@@ -102,6 +104,7 @@ export default function MembersDirectoryPage() {
   const [isDeletingMember, setIsDeletingMember] = useState(false);
   const [leaderToDelete, setLeaderToDelete] = useState<any | null>(null);
   const [isDeletingLeader, setIsDeletingLeader] = useState(false);
+  const [editingLeader, setEditingLeader] = useState<LeaderUser | null>(null);
 
   // Patrol Management States & Modals
   const [isAddPatrolOpen, setIsAddPatrolOpen] = useState(false);
@@ -259,8 +262,10 @@ export default function MembersDirectoryPage() {
         (typeof selectedUnitId === 'number' && assignedUnits.includes(selectedUnitId));
       const matchSearch =
         u.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (u.full_name_en && u.full_name_en.toLowerCase().includes(searchTerm.toLowerCase())) ||
         u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (u.phone && u.phone.includes(searchTerm));
+        (u.phone && u.phone.includes(searchTerm)) ||
+        (u.university_faculty && u.university_faculty.toLowerCase().includes(searchTerm.toLowerCase()));
       return matchUnit && matchSearch;
     });
   }, [allUsers, userRoles, selectedUnitId, searchTerm]);
@@ -815,6 +820,7 @@ export default function MembersDirectoryPage() {
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'اسم القائد' : 'Leader Name'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'الإيميل' : 'Email Address'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'رقم الهاتف' : 'Phone'}</th>
+                  <th className="px-4 py-2.5 text-start font-medium hidden lg:table-cell">{language === 'ar' ? 'الكلية / السنة' : 'College / Year'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'الدور القيادي' : 'Primary Role'}</th>
                   <th className="px-4 py-2.5 text-start font-medium">{language === 'ar' ? 'الفرق والمراحل' : 'Assigned Units'}</th>
                   <th className="px-4 py-2.5 text-end font-medium">{language === 'ar' ? 'إجراءات' : 'Actions'}</th>
@@ -823,7 +829,7 @@ export default function MembersDirectoryPage() {
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60 text-sm">
                 {filteredLeaders.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-12 text-center text-xs text-zinc-400">
+                    <td colSpan={7} className="px-4 py-12 text-center text-xs text-zinc-400">
                       {language === 'ar' ? 'مفيش قادة مطابقين للبحث' : 'No leaders matching search'}
                     </td>
                   </tr>
@@ -833,6 +839,7 @@ export default function MembersDirectoryPage() {
                     const firstRole = roles.find((r) => r.id === leaderUserRoles[0]?.role_id) || INITIAL_ROLES.find((r) => r.id === leaderUserRoles[0]?.role_id);
                     const isRoot = leader.email.toLowerCase() === 'admin@scouts.org';
                     const canDelete = (isSuperAdmin || can('users.manage_roles')) && !isRoot;
+                    const canEdit = isSuperAdmin || can('users.manage_roles') || leader.id === currentUser?.id;
 
                     return (
                       <tr key={leader.id} className="hover:bg-zinc-50/75 dark:hover:bg-zinc-800/30 transition-colors">
@@ -845,12 +852,27 @@ export default function MembersDirectoryPage() {
                               </span>
                             )}
                           </div>
+                          {leader.full_name_en && (
+                            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-sans mt-0.5" dir="ltr">
+                              {leader.full_name_en}
+                            </div>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-xs font-mono text-zinc-600 dark:text-zinc-400">
                           {leader.email}
                         </td>
                         <td className="px-4 py-3 text-xs font-mono text-zinc-600 dark:text-zinc-400">
                           {leader.phone || '—'}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-zinc-600 dark:text-zinc-400 hidden lg:table-cell">
+                          {leader.university_faculty || leader.academic_year ? (
+                            <div className="max-w-[200px] truncate" title={[leader.university_faculty, leader.academic_year].filter(Boolean).join(' • ')}>
+                              <span>{leader.university_faculty || '—'}</span>
+                              {leader.academic_year && (
+                                <span className="block text-[10px] text-zinc-400">{leader.academic_year}</span>
+                              )}
+                            </div>
+                          ) : '—'}
                         </td>
                         <td className="px-4 py-3 text-xs">
                           <span className="px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 font-medium border border-purple-200 dark:border-purple-800/50">
@@ -876,20 +898,32 @@ export default function MembersDirectoryPage() {
                           </div>
                         </td>
                         <td className="px-4 py-3 text-end whitespace-nowrap">
-                          {canDelete ? (
-                            <button
-                              type="button"
-                              onClick={() => setLeaderToDelete(leader)}
-                              title={language === 'ar' ? 'مسح القائد' : 'Delete Leader'}
-                              className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          ) : isRoot ? (
-                            <span className="text-[11px] text-zinc-400 italic">
-                              {language === 'ar' ? 'محمي' : 'Protected'}
-                            </span>
-                          ) : null}
+                          <div className="inline-flex items-center gap-1 justify-end">
+                            {canEdit && (
+                              <button
+                                type="button"
+                                onClick={() => setEditingLeader(leader)}
+                                title={language === 'ar' ? 'تعديل بيانات القائد' : 'Edit Leader'}
+                                className="p-1.5 rounded-lg text-zinc-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/40 transition-colors cursor-pointer"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                            )}
+                            {canDelete ? (
+                              <button
+                                type="button"
+                                onClick={() => setLeaderToDelete(leader)}
+                                title={language === 'ar' ? 'مسح القائد' : 'Delete Leader'}
+                                className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            ) : isRoot ? (
+                              <span className="text-[11px] text-zinc-400 italic">
+                                {language === 'ar' ? 'محمي' : 'Protected'}
+                              </span>
+                            ) : null}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -2399,6 +2433,20 @@ export default function MembersDirectoryPage() {
             language === 'ar'
               ? 'بيانات الكشافة اتسحبت من الإكسيل تمام!'
               : 'Scouts data imported from Excel successfully!'
+          );
+          setTimeout(() => setActionSuccessMsg(null), 4000);
+        }}
+      />
+
+      {/* 6. EDIT LEADER PROFILE MODAL */}
+      <EditLeaderProfileModal
+        leader={editingLeader}
+        onClose={() => setEditingLeader(null)}
+        onSaved={(updatedName) => {
+          setActionSuccessMsg(
+            language === 'ar'
+              ? `تم تحديث بيانات القائد "${updatedName}" بنجاح`
+              : `Updated profile for "${updatedName}"`
           );
           setTimeout(() => setActionSuccessMsg(null), 4000);
         }}

@@ -75,6 +75,10 @@ interface AuthContextType {
     unit_id?: number | null;
     unit_ids?: number[];
   }) => User;
+  updateLeaderProfile: (
+    targetUserId: string,
+    updates: Partial<User>
+  ) => Promise<{ success: boolean; error?: string }>;
   deleteLeader: (userId: string) => Promise<boolean>;
   members: Member[];
   patrols: Patrol[];
@@ -1258,6 +1262,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateLeaderProfile = async (
+    targetUserId: string,
+    updates: Partial<User>
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const res = await fetch('/api/permissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_leader_profile',
+          actorUserId: currentUser?.id,
+          targetUserId,
+          full_name: updates.full_name,
+          full_name_en: updates.full_name_en,
+          email: updates.email,
+          phone: updates.phone,
+          university_faculty: updates.university_faculty,
+          academic_year: updates.academic_year,
+          date_of_birth: updates.date_of_birth,
+          address: updates.address,
+          father_of_confession: updates.father_of_confession,
+          church_services: updates.church_services,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || 'Failed to update leader profile' };
+      }
+      if (data.users) {
+        setUsers(data.users);
+        saveRbacCache({ users: data.users });
+      }
+      return { success: true };
+    } catch (e: any) {
+      console.error('Failed to update leader profile:', e);
+      return { success: false, error: e?.message || 'Network error' };
+    }
+  };
+
   const deleteLeader = async (userId: string): Promise<boolean> => {
     const targetUser = users.find((u) => u.id === userId);
     if (!targetUser) return false;
@@ -1514,6 +1557,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         addMember,
         deleteMember,
         addLeader,
+        updateLeaderProfile,
         deleteLeader,
         members,
         patrols,
