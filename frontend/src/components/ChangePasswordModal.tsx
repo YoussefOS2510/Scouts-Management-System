@@ -64,7 +64,7 @@ export function ChangePasswordModal({
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    if (!currentPassword) {
+    if (!isForced && !currentPassword) {
       setErrorMsg(language === 'ar' ? 'اكتب كلمة السر الحالية' : 'Please enter your current password');
       return;
     }
@@ -84,7 +84,7 @@ export function ChangePasswordModal({
     }
 
     setIsSaving(true);
-    const res = await changePassword(currentPassword, newPassword);
+    const res = await changePassword(isForced ? undefined : currentPassword, newPassword);
     setIsSaving(false);
 
     if (!res.success) {
@@ -192,29 +192,31 @@ export function ChangePasswordModal({
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-              {language === 'ar' ? 'كلمة السر الحالية *' : 'Current Password *'}
-            </label>
-            <div className="relative">
-              <input
-                type={showCurrent ? 'text' : 'password'}
-                required
-                dir="ltr"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder={isForced ? 'Smsr@2026' : '••••••••'}
-                className="w-full px-3 py-2 pe-9 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-              <button
-                type="button"
-                onClick={() => setShowCurrent((v) => !v)}
-                className="absolute end-2.5 top-2.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
-              >
-                {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+          {!isForced && (
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                {language === 'ar' ? 'كلمة السر الحالية *' : 'Current Password *'}
+              </label>
+              <div className="relative">
+                <input
+                  type={showCurrent ? 'text' : 'password'}
+                  required
+                  dir="ltr"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3 py-2 pe-9 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrent((v) => !v)}
+                  className="absolute end-2.5 top-2.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
+                >
+                  {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div>
             <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
