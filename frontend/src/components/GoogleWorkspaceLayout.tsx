@@ -34,8 +34,10 @@ import {
   Compass,
   Sparkles,
   UserCheck,
+  KeyRound,
 } from 'lucide-react';
 import { EditLeaderProfileModal } from './EditLeaderProfileModal';
+import { ChangePasswordModal } from './ChangePasswordModal';
 
 export function GoogleWorkspaceLayout({
   children,
@@ -69,6 +71,7 @@ export function GoogleWorkspaceLayout({
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isEditSelfProfileOpen, setIsEditSelfProfileOpen] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(initialTheme === 'dark');
@@ -648,17 +651,30 @@ export function GoogleWorkspaceLayout({
 
                 <div className="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-2 space-y-1">
                     {currentUser && !isScout && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsUserMenuOpen(false);
-                          setIsEditSelfProfileOpen(true);
-                        }}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors text-start cursor-pointer"
-                      >
-                        <UserCheck className="w-3.5 h-3.5" />
-                        <span>{language === 'ar' ? 'تعديل بياناتي' : 'Edit My Profile'}</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsUserMenuOpen(false);
+                            setIsEditSelfProfileOpen(true);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors text-start cursor-pointer"
+                        >
+                          <UserCheck className="w-3.5 h-3.5" />
+                          <span>{language === 'ar' ? 'تعديل بياناتي' : 'Edit My Profile'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsUserMenuOpen(false);
+                            setIsChangePasswordOpen(true);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors text-start cursor-pointer"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" />
+                          <span>{language === 'ar' ? 'تغيير كلمة السر' : 'Change Password'}</span>
+                        </button>
+                      </>
                     )}
 
                     <Link
@@ -976,17 +992,30 @@ export function GoogleWorkspaceLayout({
               {/* Bottom Quick Tools in Drawer */}
               <div className="pt-3 border-t border-neutral-200/80 dark:border-neutral-800/60 space-y-2 shrink-0">
                 {currentUser && !isScout && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileSidebarOpen(false);
-                      setIsEditSelfProfileOpen(true);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors cursor-pointer"
-                  >
-                    <UserCheck className="w-4 h-4" />
-                    <span>{language === 'ar' ? 'تعديل بياناتي' : 'Edit My Profile'}</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileSidebarOpen(false);
+                        setIsEditSelfProfileOpen(true);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors cursor-pointer"
+                    >
+                      <UserCheck className="w-4 h-4" />
+                      <span>{language === 'ar' ? 'تعديل بياناتي' : 'Edit My Profile'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileSidebarOpen(false);
+                        setIsChangePasswordOpen(true);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors cursor-pointer"
+                    >
+                      <KeyRound className="w-4 h-4" />
+                      <span>{language === 'ar' ? 'تغيير كلمة السر' : 'Change Password'}</span>
+                    </button>
+                  </>
                 )}
 
                 <button
@@ -1151,6 +1180,13 @@ export function GoogleWorkspaceLayout({
           onClose={() => setIsEditSelfProfileOpen(false)}
         />
       )}
+
+      {/* Forced or Voluntary Leader Change Password Modal */}
+      <ChangePasswordModal
+        isOpen={Boolean(currentUser && !isScout && currentUser.must_change_password) || isChangePasswordOpen}
+        isForced={Boolean(currentUser && !isScout && currentUser.must_change_password)}
+        onClose={() => setIsChangePasswordOpen(false)}
+      />
     </div>
   );
 }

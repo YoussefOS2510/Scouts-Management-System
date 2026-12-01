@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query, checkLeaderPermission, sql } from '@/lib/db';
+import { hashPassword } from '@/lib/password';
+import { DEFAULT_BASE_PASSWORD } from '@/lib/password-rules';
 
 const USERS_SELECT_SQL = `
   SELECT
@@ -14,7 +16,8 @@ const USERS_SELECT_SQL = `
     address,
     father_of_confession,
     church_services,
-    is_active
+    is_active,
+    COALESCE(must_change_password, TRUE) AS must_change_password
   FROM users
   ORDER BY full_name
 `;
@@ -250,15 +253,16 @@ export async function POST(req: NextRequest) {
         const cleanDob = date_of_birth && /^\d{4}-\d{2}-\d{2}$/.test(String(date_of_birth).trim())
           ? String(date_of_birth).trim()
           : null;
+        const basePasswordHash = hashPassword(DEFAULT_BASE_PASSWORD);
         const insertUser = await query(
           `
           INSERT INTO users (
-            email, password_hash, full_name, full_name_en, phone,
+            email, password_hash, must_change_password, full_name, full_name_en, phone,
             university_faculty, academic_year, date_of_birth, address,
             father_of_confession, church_services, is_active
           )
           VALUES (
-            @email, 'pbkdf2_sha256$260000$password123', @fullName, @fullNameEn, @phone,
+            @email, @passwordHash, TRUE, @fullName, @fullNameEn, @phone,
             @universityFaculty, @academicYear, @dateOfBirth, @address,
             @fatherOfConfession, @churchServices, TRUE
           )
@@ -266,6 +270,7 @@ export async function POST(req: NextRequest) {
           `,
           {
             email: { type: sql.NVarChar(255), value: email.trim().toLowerCase() },
+            passwordHash: { type: sql.NVarChar(255), value: basePasswordHash },
             fullName: { type: sql.NVarChar(150), value: full_name.trim() },
             fullNameEn: { type: sql.NVarChar(150), value: full_name_en?.trim() || null },
             phone: { type: sql.NVarChar(20), value: phone?.trim() || null },

@@ -110,6 +110,7 @@ export interface User {
   father_of_confession?: string | null;
   church_services?: string | null;
   is_active: boolean;
+  must_change_password?: boolean;
 }
 
 export interface Role {
