@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "title_ar": "مطابقة المحتوى للتقاليد والقيم والوعد الكشفي",
+    "title_en": "Adheres to Scout Traditions, Law & Promise",
+    "is_required": true,
+    "is_active": true,
+    "sort_order": 1
+  },
+  {
+    "id": 2,
+    "title_ar": "ملائمة المادة للفئة العمرية والمرحلة الكشفية المحددة",
+    "title_en": "Age-appropriate for Target Scout Units & Section",
+    "is_required": true,
+    "is_active": true,
+    "sort_order": 2
+  },
+  {
+    "id": 3,
+    "title_ar": "التحقق من اشتراطات وتدابير السلامة والأمان الميداني",
+    "title_en": "Field Safety Measures & Precautions Verified",
+    "is_required": true,
+    "is_active": true,
+    "sort_order": 4
+  },
+  {
+    "id": 4,
+    "title_ar": "وضوح الخطوات والشرح العملي وجودة العرض أو الملف",
+    "title_en": "Clear Step-by-Step Instructions & Quality Presentation",
+    "is_required": true,
+    "is_active": true,
+    "sort_order": 3
+  },
+  {
+    "id": 5,
+    "title_ar": "خلو المادة من أي علامات تجارية أو إعلانات غير ملائمة",
+    "title_en": "Free of Unauthorized Commercial Marks or Disclaimers",
+    "is_required": false,
+    "is_active": true,
+    "sort_order": 5
+  }
+]

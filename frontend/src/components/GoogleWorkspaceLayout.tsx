@@ -34,6 +34,10 @@ import {
   FileSpreadsheet,
   Compass,
   Sparkles,
+  BookOpen,
+  Bell,
+  Check,
+  AlertCircle,
 } from 'lucide-react';
 
 export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode }) {
@@ -104,6 +108,9 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
         setIsUserMenuOpen(false);
       }
+      if (notifMenuRef.current && !notifMenuRef.current.contains(event.target as Node)) {
+        setIsNotifMenuOpen(false);
+      }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -144,6 +151,149 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
   const canNewMedia = !isScout && (isSuperAdmin || can('media.upload'));
   const hasAnyNewAction = canNewAttendance || canNewMemberOrLeader || canNewGear || canNewMedia;
 
+  // Scoutipedia review notification & duty reminder state
+  const [scoutipediaReviewNotification, setScoutipediaReviewNotification] = useState<{
+    pendingReviewsCount: number;
+    isDutyReviewer: boolean;
+    isNextDutyReviewer: boolean;
+  }>({
+    pendingReviewsCount: 0,
+    isDutyReviewer: false,
+    isNextDutyReviewer: false,
+  });
+
+  // Global user notifications dropdown state
+  const [userAppNotifications, setUserAppNotifications] = useState<any[]>([]);
+  const [isNotifMenuOpen, setIsNotifMenuOpen] = useState(false);
+  const notifMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!currentUser || isScout) return;
+
+    let isMounted = true;
+
+    async function fetchScoutipediaReviewStatus() {
+      try {
+        const [contentRes, rotRes] = await Promise.allSettled([
+          fetch('/api/scoutipedia/content?status=draft&limit=1', { cache: 'no-store' }),
+          fetch('/api/scoutipedia/rotation', { cache: 'no-store' }),
+        ]);
+
+        let pendingCount = 0;
+        let isDuty = false;
+        let isNextDuty = false;
+
+        if (contentRes.status === 'fulfilled' && contentRes.value.ok) {
+          const cData = await contentRes.value.json();
+          if (cData && typeof cData.total === 'number') {
+            pendingCount = cData.total;
+          }
+        }
+
+        if (rotRes.status === 'fulfilled' && rotRes.value.ok) {
+          const rData = await rotRes.value.json();
+          if (rData && rData.success) {
+            const currentRev = rData.current_reviewer_user_id;
+            const nextRev = rData.next_reviewer_user_id;
+            const uid = currentUser?.id;
+            const email = currentUser?.email;
+
+            // Strict matching: ONLY true if currentUser is ACTUALLY on active reviewer duty
+            if (
+              uid &&
+              (currentRev === uid ||
+                (email === 'admin@scouts.org' && currentRev === 'eddc77ff-69dc-452b-a5e1-0359ef7a8007') ||
+                (rData.rotation && rData.rotation.some((r: any) => r.is_current_week && (r.user_id === uid || r.user_email === email))))
+            ) {
+              isDuty = true;
+            }
+
+            if (
+              uid &&
+              !isDuty &&
+              (nextRev === uid ||
+                (email === 'admin@scouts.org' && nextRev === 'eddc77ff-69dc-452b-a5e1-0359ef7a8007') ||
+                (rData.rotation && rData.rotation.some((r: any) => r.is_next_week && (r.user_id === uid || r.user_email === email))))
+            ) {
+              isNextDuty = true;
+            }
+          }
+        }
+
+        if (isMounted) {
+          setScoutipediaReviewNotification({
+            pendingReviewsCount: pendingCount,
+            isDutyReviewer: isDuty,
+            isNextDutyReviewer: isNextDuty,
+          });
+        }
+      } catch {
+        // Non-blocking background check
+      }
+    }
+
+    fetchScoutipediaReviewStatus();
+    const interval = setInterval(fetchScoutipediaReviewStatus, 120000);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, [currentUser, isScout]);
+
+  // Fetch current user notifications for upload approvals/rejections
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    let isMounted = true;
+
+    async function fetchUserNotifications() {
+      try {
+        const res = await fetch(`/api/notifications?user_id=${encodeURIComponent(currentUser?.id || '')}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (isMounted && data.success && Array.isArray(data.notifications)) {
+            setUserAppNotifications(data.notifications);
+          }
+        }
+      } catch {
+        // non-critical
+      }
+    }
+
+    fetchUserNotifications();
+    const notifInterval = setInterval(fetchUserNotifications, 30000);
+    return () => {
+      isMounted = false;
+      clearInterval(notifInterval);
+    };
+  }, [currentUser?.id]);
+
+  const handleDismissLayoutNotif = async (notifId: string) => {
+    setUserAppNotifications((prev) => prev.filter((n) => n.id !== notifId));
+    try {
+      await fetch('/api/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'mark_read', id: notifId }),
+      });
+    } catch {
+      // non-critical
+    }
+  };
+
+  // On-duty warning / badge is ONLY shown when the user has active duty, and REMOVED when they are not!
+  const hasScoutipediaNotice =
+    !isScout && scoutipediaReviewNotification.isDutyReviewer;
+
+  const scoutipediaBadge = hasScoutipediaNotice
+    ? scoutipediaReviewNotification.pendingReviewsCount > 0
+      ? language === 'ar'
+        ? `${scoutipediaReviewNotification.pendingReviewsCount} ${scoutipediaReviewNotification.pendingReviewsCount === 1 ? 'مراجعة' : 'مراجعات'}`
+        : `${scoutipediaReviewNotification.pendingReviewsCount} review${scoutipediaReviewNotification.pendingReviewsCount > 1 ? 's' : ''}`
+      : language === 'ar'
+      ? 'مناوب'
+      : 'On Duty'
+    : undefined;
+
   // Clean scoped navigation items: leader console never includes 'Youth' portal in primary nav
   const navItems = isScout
     ? [
@@ -157,6 +307,13 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
           href: '/media',
           label: language === 'ar' ? 'مكتبة الوسائط' : 'Media Archive',
           icon: UploadCloud,
+        },
+        {
+          href: '/scoutipedia',
+          label: language === 'ar' ? 'الموسوعة الكشفية' : 'Scoutipedia',
+          icon: BookOpen,
+          badge: scoutipediaBadge,
+          hasNotification: hasScoutipediaNotice,
         },
       ]
     : [
@@ -202,6 +359,13 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
               },
             ]
           : []),
+        {
+          href: '/scoutipedia',
+          label: language === 'ar' ? 'الموسوعة الكشفية' : 'Scoutipedia',
+          icon: BookOpen,
+          badge: scoutipediaBadge,
+          hasNotification: hasScoutipediaNotice,
+        },
       ];
 
   if (!isScout && (isSuperAdmin || can('users.manage_roles'))) {
@@ -523,6 +687,128 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
                 <Search className="w-4 h-4" />
               </button>
 
+              {/* Notifications Bell Dropdown */}
+              <div ref={notifMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsNotifMenuOpen(!isNotifMenuOpen)}
+                  className="p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800/70 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors cursor-pointer relative"
+                  title={language === 'ar' ? 'التنبيهات والإشعارات' : 'Notifications'}
+                >
+                  <Bell className="w-4 h-4" />
+                  {userAppNotifications.filter((n) => !n.is_read).length > 0 && (
+                    <span className="absolute top-1.5 end-1.5 flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                    </span>
+                  )}
+                </button>
+
+                {isNotifMenuOpen && (
+                  <div className="absolute end-0 top-12 w-[calc(100vw-2rem)] max-w-sm bg-white dark:bg-[#111827] rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800/90 p-3 z-50 animate-fadeIn space-y-2.5 max-h-96 overflow-y-auto">
+                    <div className="flex items-center justify-between pb-2 border-b border-neutral-200 dark:border-neutral-800">
+                      <div className="flex items-center gap-1.5">
+                        <Bell className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                        <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
+                          {language === 'ar' ? 'التنبيهات والإشعارات' : 'Notifications & Alerts'}
+                        </span>
+                      </div>
+                      {userAppNotifications.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (currentUser?.id) {
+                              fetch('/api/notifications', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ action: 'mark_all_read', user_id: currentUser.id }),
+                              }).catch(() => {});
+                              setUserAppNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+                            }
+                          }}
+                          className="text-[11px] text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+                        >
+                          {language === 'ar' ? 'تحديد الكل كمقروء' : 'Mark all read'}
+                        </button>
+                      )}
+                    </div>
+
+                    {userAppNotifications.length === 0 ? (
+                      <div className="py-6 text-center text-xs text-neutral-400">
+                        {language === 'ar' ? 'لا توجد إشعارات حالياً' : 'No notifications'}
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {userAppNotifications.slice(0, 8).map((notif) => {
+                          const isApproved = notif.type === 'approved';
+                          const isRejected = notif.type === 'rejected';
+                          return (
+                            <div
+                              key={notif.id}
+                              className={`p-2.5 rounded-xl border text-xs space-y-1 transition-all ${
+                                !notif.is_read
+                                  ? isApproved
+                                    ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800'
+                                    : isRejected
+                                    ? 'bg-rose-50/70 dark:bg-rose-950/20 border-rose-300 dark:border-rose-800'
+                                    : 'bg-sky-50/70 dark:bg-sky-950/20 border-sky-300 dark:border-sky-800'
+                                  : 'bg-neutral-50/50 dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                    isApproved
+                                      ? 'bg-emerald-600 text-white'
+                                      : isRejected
+                                      ? 'bg-rose-600 text-white'
+                                      : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
+                                  }`}
+                                >
+                                  {isApproved
+                                    ? language === 'ar'
+                                      ? 'معتمد ✅'
+                                      : 'Approved'
+                                    : isRejected
+                                    ? language === 'ar'
+                                      ? 'مرفوض ❌'
+                                      : 'Rejected'
+                                    : language === 'ar'
+                                    ? 'تنبيه'
+                                    : 'Alert'}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDismissLayoutNotif(notif.id)}
+                                  className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 text-[10px] cursor-pointer"
+                                  title={language === 'ar' ? 'حذف' : 'Dismiss'}
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </div>
+                              <p className="font-semibold text-neutral-900 dark:text-neutral-100 text-[11px] leading-tight">
+                                {language === 'ar' ? notif.title_ar : notif.title_en}
+                              </p>
+                              <p className="text-neutral-600 dark:text-neutral-400 text-[11px] leading-relaxed">
+                                {language === 'ar' ? notif.message_ar : notif.message_en}
+                              </p>
+                              {notif.rejection_notes && (
+                                <div className="p-2 rounded-lg bg-white dark:bg-[#111827] border border-rose-200 dark:border-rose-900/60 text-rose-900 dark:text-rose-200 text-[10px] mt-1 font-mono">
+                                  <span className="font-bold block mb-0.5">
+                                    {language === 'ar' ? 'ملاحظات الرفض:' : 'Rejection Notes:'}
+                                  </span>
+                                  {notif.rejection_notes}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
               {/* Language Switch */}
               <button
                 onClick={toggleLanguage}
@@ -734,9 +1020,9 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
 
           {/* Navigation Items (Crisp modern active states) */}
           <nav className="flex-1 space-y-1 overflow-y-auto">
-            {navItems.map((item) => {
+            {navItems.map((item: any) => {
               const Icon = item.icon;
-              const isActive = pathname === item.href || (item.href === '/' && pathname.startsWith('/units')) || (item.href === '/events' && pathname.startsWith('/attendance'));
+              const isActive = pathname === item.href || (item.href === '/' && pathname.startsWith('/units')) || (item.href === '/events' && pathname.startsWith('/attendance')) || (item.href === '/scoutipedia' && pathname.startsWith('/scoutipedia'));
 
               return (
                 <Link
@@ -749,14 +1035,23 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
                   }`}
                   title={!isSidebarOpen ? item.label : undefined}
                 >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-600 dark:text-sky-400' : 'text-neutral-400'}`} />
+                  <div className="relative shrink-0">
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-sky-600 dark:text-sky-400' : 'text-neutral-400'}`} />
+                    {item.hasNotification && (
+                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#111827] animate-pulse" />
+                    )}
+                  </div>
                   {isSidebarOpen && (
                     <span className="truncate flex-1 text-start">
                       {item.label}
                     </span>
                   )}
                   {isSidebarOpen && item.badge && (
-                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-[#1E293B] text-neutral-500 dark:text-neutral-400 border border-neutral-200/60 dark:border-neutral-800/60">
+                    <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md border ${
+                      item.hasNotification
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 font-semibold animate-pulse'
+                        : 'bg-neutral-100 dark:bg-[#1E293B] text-neutral-500 dark:text-neutral-400 border-neutral-200/60 dark:border-neutral-800/60'
+                    }`}>
                       {item.badge}
                     </span>
                   )}
@@ -914,9 +1209,9 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
 
               {/* Mobile Drawer Navigation List */}
               <nav className="mt-3 flex-1 space-y-1">
-                {navItems.map((item) => {
+                {navItems.map((item: any) => {
                   const Icon = item.icon;
-                  const isActive = pathname === item.href || (item.href === '/' && pathname.startsWith('/units')) || (item.href === '/events' && pathname.startsWith('/attendance'));
+                  const isActive = pathname === item.href || (item.href === '/' && pathname.startsWith('/units')) || (item.href === '/events' && pathname.startsWith('/attendance')) || (item.href === '/scoutipedia' && pathname.startsWith('/scoutipedia'));
                   return (
                     <Link
                       key={item.href}
@@ -929,11 +1224,20 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Icon className="w-4 h-4" />
+                        <div className="relative shrink-0">
+                          <Icon className="w-4 h-4" />
+                          {item.hasNotification && (
+                            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#111827] animate-pulse" />
+                          )}
+                        </div>
                         <span>{item.label}</span>
                       </div>
                       {item.badge && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-[#1E293B] text-neutral-500 dark:text-neutral-400 border border-neutral-200/60 dark:border-neutral-800/60">
+                        <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md border ${
+                          item.hasNotification
+                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 font-semibold animate-pulse'
+                            : 'bg-neutral-100 dark:bg-[#1E293B] text-neutral-500 dark:text-neutral-400 border-neutral-200/60 dark:border-neutral-800/60'
+                        }`}>
                           {item.badge}
                         </span>
                       )}
@@ -1002,7 +1306,7 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-t border-neutral-200/80 dark:border-neutral-800/80 z-40 px-2 py-1.5 pb-safe flex items-center justify-around select-none print:hidden">
         {bottomBarItems.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href || (item.href === '/' && pathname.startsWith('/units')) || (item.href === '/events' && pathname.startsWith('/attendance'));
+          const isActive = pathname === item.href || (item.href === '/' && pathname.startsWith('/units')) || (item.href === '/events' && pathname.startsWith('/attendance')) || (item.href === '/scoutipedia' && pathname.startsWith('/scoutipedia'));
           return (
             <Link
               key={item.href}
@@ -1036,7 +1340,12 @@ export function GoogleWorkspaceLayout({ children }: { children: React.ReactNode 
           }`}
           title={language === 'ar' ? 'المزيد' : 'More'}
         >
-          <Menu className="w-5 h-5 stroke-2" />
+          <div className="relative">
+            <Menu className="w-5 h-5 stroke-2" />
+            {hasScoutipediaNotice && (
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#111827] animate-pulse" />
+            )}
+          </div>
           <span className="text-[10px] mt-1 leading-none">{language === 'ar' ? 'المزيد' : 'More'}</span>
         </button>
       </nav>

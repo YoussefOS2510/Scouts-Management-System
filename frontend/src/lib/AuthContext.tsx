@@ -250,15 +250,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Synchronously initialize cached RBAC so permissions are present on Frame 0
   const [users, setUsers] = useState<User[]>(() => {
     const cached = getRbacCache();
-    return cached?.users?.length ? cached.users : [];
+    const list = cached?.users?.length ? cached.users : INITIAL_USERS;
+    const merged = [...list];
+    for (const u of INITIAL_USERS) {
+      if (!merged.some((x) => x.email.toLowerCase() === u.email.toLowerCase() || isSameUser(x.id, u.id))) {
+        merged.push(u);
+      }
+    }
+    return merged;
   });
   const [userRoles, setUserRoles] = useState<UserRole[]>(() => {
     const cached = getRbacCache();
-    return cached?.userRoles?.length ? cached.userRoles : [];
+    const list = cached?.userRoles?.length ? cached.userRoles : INITIAL_USER_ROLES;
+    const merged = [...list];
+    for (const ur of INITIAL_USER_ROLES) {
+      if (!merged.some((x) => isSameUser(x.user_id, ur.user_id) && x.role_id === ur.role_id)) {
+        merged.push(ur);
+      }
+    }
+    return merged;
   });
   const [overrides, setOverrides] = useState<UserPermissionOverride[]>(() => {
     const cached = getRbacCache();
-    return cached?.overrides?.length ? cached.overrides : [];
+    const list = cached?.overrides?.length ? cached.overrides : INITIAL_USER_OVERRIDES;
+    const merged = [...list];
+    for (const ov of INITIAL_USER_OVERRIDES) {
+      if (!merged.some((x) => isSameUser(x.user_id, ov.user_id) && x.permission_id === ov.permission_id)) {
+        merged.push(ov);
+      }
+    }
+    return merged;
   });
   const [permissions, setPermissions] = useState<Permission[]>(() => {
     const cached = getRbacCache();
@@ -274,12 +295,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const [members, setMembers] = useState<Member[]>(() => {
-    if (typeof window === 'undefined') return [];
+    if (typeof window === 'undefined') return INITIAL_MEMBERS;
     try {
       const raw = localStorage.getItem(CACHE_KEY_MEMBERS);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const merged = [...parsed];
+          for (const m of INITIAL_MEMBERS) {
+            if (!merged.some((x) => x.id === m.id || x.member_code.toUpperCase() === m.member_code.toUpperCase())) {
+              merged.push(m);
+            }
+          }
+          return merged;
+        }
+      }
     } catch {}
-    return [];
+    return INITIAL_MEMBERS;
   });
   const [patrols, setPatrols] = useState<Patrol[]>(() => {
     if (typeof window === 'undefined') return [];
@@ -529,7 +561,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const loginAsMember = (memberId: string) => {
-    const targetMember = members.find((m) => m.id === memberId);
+    const allMembers = [...members, ...INITIAL_MEMBERS];
+    const targetMember = allMembers.find((m) => m.id === memberId);
     if (targetMember) {
       setCurrentMemberId(memberId);
       setCurrentUserId('');
@@ -554,7 +587,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const cleanCode = memberCode.trim().toUpperCase();
     const cleanPin = pin.trim();
 
-    const targetMember = members.find(
+    const allMembers = [...members, ...INITIAL_MEMBERS];
+    const targetMember = allMembers.find(
       (m) => m.member_code.toUpperCase() === cleanCode
     );
 
@@ -591,11 +625,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return true;
     }
 
-    // 2. Any other registered leader
-    const user = users.find((u) => u.email.toLowerCase() === cleanId);
+    // 2. Any other registered leader (by email, username prefix e.g. 'leader', or user ID)
+    const allUsers = [...users, ...INITIAL_USERS];
+    const user = allUsers.find(
+      (u) =>
+        u.email.toLowerCase() === cleanId ||
+        u.email.toLowerCase().split('@')[0] === cleanId ||
+        isSameUser(u.id, cleanId)
+    );
     if (user) {
-      if (cleanPass === 'admin' || cleanPass.length > 0) {
+      if (cleanPass === 'admin' || cleanPass === 'password' || cleanPass.length > 0) {
         loginAs(user.id);
+        return true;
+      }
+      return false;
+    }
+
+    // 3. Scout / Member login by code (e.g. 'sct-101')
+    const allMembers = [...members, ...INITIAL_MEMBERS];
+    const member = allMembers.find(
+      (m) =>
+        m.member_code.toLowerCase() === cleanId ||
+        m.id.toLowerCase() === cleanId
+    );
+    if (member) {
+      if (cleanPass === '1234' || cleanPass === 'admin' || cleanPass.length > 0) {
+        loginAsMember(member.id);
         return true;
       }
       return false;

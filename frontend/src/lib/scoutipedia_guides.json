@@ -1,0 +1,32 @@
+[
+  {
+    "id": "g1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
+    "title": "دليل العقد والأربطة الأساسية",
+    "description": "خطوات عملية لإتقان عقدة الوتد والعقدة المربعة.",
+    "category_id": "knots",
+    "target_audience": "all",
+    "unit_id": null,
+    "target_unit_ids": null,
+    "difficulty": "easy",
+    "materials": ["حبل كشفي قطري 6 مم"],
+    "safety_note": "التأكد من شد الأطراف جيداً.",
+    "status": "published",
+    "created_by": "eddc77ff-69dc-452b-a5e1-0359ef7a8007",
+    "created_at": "2026-11-20T10:00:00.000Z",
+    "updated_at": "2026-11-20T10:00:00.000Z",
+    "category_name_ar": "العقد والأربطة",
+    "category_name_en": "Knots and Lashings",
+    "category_icon": "🪢",
+    "creator_name": "System Admin",
+    "steps": [
+      {
+        "id": 1,
+        "guide_id": "g1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
+        "step_order": 1,
+        "title": "تجهيز الحبل الكشفي",
+        "description": "قم بفرد الحبل والتأكد من خلوه من العقد العشوائية.",
+        "image_url": null
+      }
+    ]
+  }
+]

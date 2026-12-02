@@ -264,3 +264,79 @@ export interface AuditLogEntry {
   timestamp?: string;
 }
 
+
+// =====================================================
+// Scoutipedia Module Types
+// =====================================================
+
+export interface ScoutipediaCategory {
+  id: string;
+  name_ar: string;
+  name_en: string;
+  icon: string;
+  description_ar?: string;
+  description_en?: string;
+  sort_order: number;
+}
+
+export type ScoutipediaContentType = 'video' | 'pdf';
+export type ScoutipediaStatus = 'draft' | 'published' | 'archived';
+export type ScoutipediaDifficulty = 'easy' | 'medium' | 'hard';
+
+export interface ScoutipediaContent {
+  id: string;
+  content_type: ScoutipediaContentType;
+  title: string;
+  description?: string;
+  category_id?: string;
+  category_name_ar?: string;
+  category_name_en?: string;
+  category_icon?: string;
+  target_audience?: 'all' | 'specific';
+  unit_id?: number | null;
+  unit_name_ar?: string;
+  unit_name_en?: string;
+  video_url?: string;
+  duration?: string;
+  thumbnail_url?: string;
+  file_url?: string;
+  file_size_bytes?: number;
+  page_count?: number;
+  status: ScoutipediaStatus;
+  created_by?: string;
+  created_by_name?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScoutipediaGuideStep {
+  id?: number;
+  guide_id?: string;
+  step_order: number;
+  title: string;
+  description: string;
+  image_url?: string;
+}
+
+export interface ScoutipediaGuide {
+  id: string;
+  title: string;
+  description?: string;
+  category_id?: string;
+  category_name_ar?: string;
+  category_name_en?: string;
+  category_icon?: string;
+  target_audience?: 'all' | 'specific';
+  unit_id?: number | null;
+  unit_name_ar?: string;
+  unit_name_en?: string;
+  difficulty: ScoutipediaDifficulty;
+  materials?: string[];
+  safety_note?: string;
+  status: ScoutipediaStatus;
+  steps: ScoutipediaGuideStep[];
+  created_by?: string;
+  created_by_name?: string;
+  created_at: string;
+  updated_at: string;
+}

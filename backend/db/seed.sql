@@ -91,7 +91,8 @@ INSERT INTO permissions (key, category, description_en, description_ar) VALUES
     ('admin.audit_logs', 'admin', 'View and track all actions executed by leaders', 'سجل التدقيق الشامل ومتابعة كافة عمليات القادة بالمنظومة'),
     ('scout.portal.view', 'scout', 'Access the dedicated Scout Space portal', 'الدخول إلى عرين الكشاف واستعراض الملف الشخصي'),
     ('scout.attendance.view_self', 'scout', 'View personal attendance statistics and records', 'الاطلاع على سجل ونسبة الحضور والأوسمة الشخصية'),
-    ('scout.media.view_team_history', 'scout', 'Access historical team photo folders matching progression', 'استعراض ألبومات وصور الفرق الكشفية التي انتمى إليها الكشاف عبر السنين')
+    ('scout.media.view_team_history', 'scout', 'Access historical team photo folders matching progression', 'استعراض ألبومات وصور الفرق الكشفية التي انتمى إليها الكشاف عبر السنين'),
+    ('scoutipedia.upload', 'media', 'Upload educational materials, videos, PDFs, and guides to Scoutipedia', 'رفع المواد التعليمية والفيديوهات وملفات PDF والأدلة إلى الموسوعة الكشفية')
 ON CONFLICT (key) DO NOTHING;
 
 -- 5. Seed Canonical Role-Permission Mappings

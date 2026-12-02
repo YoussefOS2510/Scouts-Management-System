@@ -27,6 +27,10 @@ google-oauth-tokens.json
 staging_buffer/*
 !staging_buffer/.gitkeep
 
+# Runtime Scoutipedia uploads
+frontend/public/uploads/*
+!frontend/public/uploads/.gitkeep
+
 # System & log files
 *.log
 *.csv

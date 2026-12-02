@@ -1,0 +1,16 @@
+[
+  {
+    "id": "notif-sample-1",
+    "user_id": "eddc77ff-69dc-452b-a5e1-0359ef7a8007",
+    "title_ar": "مرحباً بك في نظام الإشعارات للكشافوبيديا",
+    "title_en": "Welcome to Scoutipedia Notifications",
+    "message_ar": "سيصلك هنا أي إشعار فوري عند قبول أو رفض المواد التعليمية المرفوعة مع توضيح أسباب المراجعة.",
+    "message_en": "You will receive instant alerts here whenever educational submissions are approved or rejected with review notes.",
+    "type": "info",
+    "content_id": null,
+    "content_title": null,
+    "rejection_notes": null,
+    "is_read": true,
+    "created_at": "2026-11-27T20:00:00.000Z"
+  }
+]

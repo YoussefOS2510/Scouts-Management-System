@@ -39,6 +39,7 @@ import {
   Plus,
   RefreshCw,
   Trash2,
+  BookOpen,
 } from 'lucide-react';
 
 interface CapabilityModule {
@@ -126,6 +127,18 @@ const CAPABILITY_MODULES: CapabilityModule[] = [
     desc_en: 'Upload event photos and videos directly to Google Drive folders (Teams, Events).',
     primaryKey: 'media.upload',
     allKeys: ['media.upload', 'media.view_all'],
+  },
+  {
+    id: 'scoutipedia',
+    icon: BookOpen,
+    color: 'text-blue-600 dark:text-blue-400',
+    badgeBg: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+    title_ar: 'رفع محتوى الموسوعة الكشفية (Scoutipedia)',
+    title_en: 'Scoutipedia Upload Permission',
+    desc_ar: 'منح القائد صلاحية رفع الفيديوهات وملفات PDF والأدلة الكشفية للموسوعة وتحديد جمهورها.',
+    desc_en: 'Grant leader permission to upload videos, PDFs, and educational guides to Scoutipedia.',
+    primaryKey: 'scoutipedia.upload',
+    allKeys: ['scoutipedia.upload'],
   },
   {
     id: 'admin_analytics',

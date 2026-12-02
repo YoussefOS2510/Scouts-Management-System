@@ -93,10 +93,54 @@ export const INITIAL_PATROLS: Patrol[] = [
 ];
 
 // Live members are persisted in Microsoft SQL Server (dbo.members)
-export const INITIAL_MEMBERS: Member[] = [];
+export const INITIAL_MEMBERS: Member[] = [
+  {
+    id: 'member-scout-1',
+    member_code: 'SCT-101',
+    pin: '1234',
+    unit_id: 5,
+    full_name_ar: 'مينا سمير (Mina Samir)',
+    full_name_en: 'Mina Samir',
+    date_of_birth: '2010-05-15',
+    father_phone: '01222222222',
+    address_ar: 'مدينة الرحاب، القاهرة',
+    address_en: 'Al Rehab, Cairo',
+    academic_year: 'الصف الثاني الإعدادي',
+    is_active: true,
+  },
+];
 
 // Live users/leaders are persisted in Microsoft SQL Server (dbo.users)
-export const INITIAL_USERS: User[] = [];
+export const INITIAL_USERS: User[] = [
+  {
+    id: 'eddc77ff-69dc-452b-a5e1-0359ef7a8007',
+    email: 'admin@scouts.org',
+    full_name: 'مدير النظام (System Admin)',
+    phone: '01000000000',
+    is_active: true,
+  },
+  {
+    id: 'user-leader-1',
+    email: 'leader@scouts.org',
+    full_name: 'قائد كشفي (Test Leader)',
+    phone: '01111111111',
+    is_active: true,
+  },
+  {
+    id: 'user-uploader-1',
+    email: 'uploader@scouts.org',
+    full_name: 'مسؤول رفع المحتوى (Content Uploader)',
+    phone: '01222222222',
+    is_active: true,
+  },
+  {
+    id: 'user-motakadem-l1',
+    email: 'l1@scouts.org',
+    full_name: 'L1 (قائد مرحلة المتقدم)',
+    phone: '01234567890',
+    is_active: true,
+  },
+];
 
 export const INITIAL_ROLES: Role[] = [
   { id: 1, name: 'admin', description: 'System Administrator (أدمن النظام) - Full unrestricted CRUD access, statistics, and system administration' },
@@ -128,11 +172,12 @@ export const INITIAL_PERMISSIONS: Permission[] = [
   { id: 18, key: 'scout.portal.view', category: 'scout', description_en: 'Access the dedicated Scout Space portal', description_ar: 'الدخول إلى عرين الكشاف واستعراض الملف الشخصي' },
   { id: 19, key: 'scout.attendance.view_self', category: 'scout', description_en: 'View personal attendance statistics and records', description_ar: 'الاطلاع على سجل ونسبة الحضور والأوسمة الشخصية' },
   { id: 20, key: 'scout.media.view_team_history', category: 'scout', description_en: 'Access historical team photo folders matching progression', description_ar: 'استعراض ألبومات وصور الفرق الكشفية التي انتمى إليها الكشاف' },
+  { id: 21, key: 'scoutipedia.upload', category: 'media', description_en: 'Upload educational materials, videos, PDFs, and guides to Scoutipedia', description_ar: 'رفع المواد التعليمية والفيديوهات وملفات PDF والأدلة إلى الموسوعة الكشفية' },
 ];
 
 export const INITIAL_ROLE_PERMISSIONS: { roleId: number; permissionId: number }[] = [
-  // 1. Admin gets ALL permissions 1..20
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((pId) => ({ roleId: 1, permissionId: pId })),
+  // 1. Admin gets ALL permissions 1..21
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map((pId) => ({ roleId: 1, permissionId: pId })),
 
   // 2. Group Leader: View-only & analytics (1, 7, 8, 9, 14, 16, 17)
   ...[1, 7, 8, 9, 14, 16, 17].map((pId) => ({ roleId: 2, permissionId: pId })),
@@ -175,10 +220,43 @@ export const INITIAL_ROLE_PERMISSIONS: { roleId: number; permissionId: number }[
 ];
 
 // Live user roles are persisted in Microsoft SQL Server (dbo.user_roles)
-export const INITIAL_USER_ROLES: UserRole[] = [];
+export const INITIAL_USER_ROLES: UserRole[] = [
+  {
+    id: 1,
+    user_id: 'eddc77ff-69dc-452b-a5e1-0359ef7a8007',
+    role_id: 1,
+    unit_id: null,
+  },
+  {
+    id: 2,
+    user_id: 'user-leader-1',
+    role_id: 4, // section_leader (Scoped unit leader)
+    unit_id: 5, // Scouts Boy A (فتيان أ)
+  },
+  {
+    id: 3,
+    user_id: 'user-uploader-1',
+    role_id: 5, // assistant_leader
+    unit_id: 5,
+  },
+  {
+    id: 4,
+    user_id: 'user-motakadem-l1',
+    role_id: 4, // section_leader (Scoped unit leader of Motakadem)
+    unit_id: 9, // Motakadem (متقدم)
+  },
+];
 
 // Live overrides are persisted in Microsoft SQL Server (dbo.user_permission_overrides)
-export const INITIAL_USER_OVERRIDES: UserPermissionOverride[] = [];
+export const INITIAL_USER_OVERRIDES: UserPermissionOverride[] = [
+  {
+    id: 1,
+    user_id: 'user-uploader-1',
+    permission_id: 21, // scoutipedia.upload
+    unit_id: null,
+    is_granted: true,
+  },
+];
 
 export const INITIAL_EQUIPMENT_CATEGORIES: EquipmentCategory[] = [
   { id: 1, name: 'Tents & Shelter (خيام وإيواء)' },
@@ -222,3 +300,24 @@ export interface ScoutSessionRecord {
 
 // Live scout session records are persisted in Microsoft SQL Server (dbo.attendance_sessions, dbo.attendance_records)
 export const INITIAL_SCOUT_SESSION_RECORDS: ScoutSessionRecord[] = [];
+
+export interface InitialScoutipediaCategory {
+  id: string;
+  name_ar: string;
+  name_en: string;
+  icon: string;
+  description_ar: string;
+  description_en: string;
+  sort_order: number;
+}
+
+export const INITIAL_SCOUTIPEDIA_CATEGORIES: InitialScoutipediaCategory[] = [
+  { id: 'fire', name_ar: 'إشعال النار', name_en: 'Fire Starting', icon: '🔥', description_ar: 'طرق مختلفة لإشعال النار في البرية', description_en: 'Different methods for starting fires in the wilderness', sort_order: 1 },
+  { id: 'knots', name_ar: 'العقد والأربطة', name_en: 'Knots and Lashings', icon: '🪢', description_ar: 'تعلم أنواع العقد المختلفة واستخداماتها', description_en: 'Learn different types of knots and their uses', sort_order: 2 },
+  { id: 'navigation', name_ar: 'الملاحة والتوجيه', name_en: 'Navigation and Orientation', icon: '🧭', description_ar: 'قراءة الخرائط واستخدام البوصلة', description_en: 'Map reading and compass usage', sort_order: 3 },
+  { id: 'firstaid', name_ar: 'الإسعافات الأولية', name_en: 'First Aid', icon: '🏥', description_ar: 'مهارات الإسعافات الأولية الأساسية', description_en: 'Essential first aid skills', sort_order: 4 },
+  { id: 'camping', name_ar: 'المعسكرات', name_en: 'Camping', icon: '⛺', description_ar: 'نصب الخيام وتجهيز المعسكر', description_en: 'Tent pitching and campsite preparation', sort_order: 5 },
+  { id: 'signals', name_ar: 'الإشارات والأعلام', name_en: 'Signals and Flags', icon: '🏴', description_ar: 'لغة الإشارات الكشفية وأنظمة الأعلام', description_en: 'Scout signaling and flag systems', sort_order: 6 },
+  { id: 'cooking', name_ar: 'الطهي في الخلاء', name_en: 'Outdoor Cooking', icon: '🍳', description_ar: 'وصفات وطرق الطهي في البرية', description_en: 'Recipes and cooking methods in the wilderness', sort_order: 7 },
+  { id: 'sea', name_ar: 'المهارات البحرية', name_en: 'Maritime Skills', icon: '⚓', description_ar: 'مهارات خاصة بالكشافة البحرية', description_en: 'Skills specific to sea scouts', sort_order: 8 },
+];

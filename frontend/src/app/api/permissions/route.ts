@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query, checkLeaderPermission, sql } from '@/lib/db';
+import {
+  INITIAL_PERMISSIONS,
+  INITIAL_ROLES,
+  INITIAL_ROLE_PERMISSIONS,
+  INITIAL_USERS,
+  INITIAL_USER_ROLES,
+  INITIAL_USER_OVERRIDES,
+  INITIAL_UNITS,
+} from '@/lib/data';
 
 export async function GET() {
   try {
@@ -67,11 +76,37 @@ export async function GET() {
       units,
     });
   } catch (error: any) {
-    console.error('Error fetching permissions from ScoutsDB:', error);
-    return NextResponse.json(
-      { success: false, error: error.message || 'Database query error' },
-      { status: 500 }
-    );
+    console.warn('[API /api/permissions GET] Database unavailable, returning initial fallback data:', error?.code || error?.message);
+    // Return fallback data so the frontend never gets stuck in infinite loading
+    return NextResponse.json({
+      success: true,
+      db_offline: true,
+      permissions: INITIAL_PERMISSIONS.map((p) => ({
+        id: Number(p.id),
+        key: p.key,
+        category: p.category,
+        description_en: p.description_en,
+        description_ar: p.description_ar,
+      })),
+      roles: INITIAL_ROLES.map((r) => ({
+        id: Number(r.id),
+        name: r.name,
+        description: r.description,
+      })),
+      rolePermissions: INITIAL_ROLE_PERMISSIONS.map((rp) => ({
+        roleId: Number(rp.roleId),
+        permissionId: Number(rp.permissionId),
+      })),
+      overrides: INITIAL_USER_OVERRIDES || [],
+      userRoles: INITIAL_USER_ROLES.map((ur: any) => ({
+        id: ur.id,
+        user_id: ur.user_id,
+        role_id: Number(ur.role_id),
+        unit_id: ur.unit_id !== null && ur.unit_id !== undefined ? Number(ur.unit_id) : null,
+      })),
+      users: INITIAL_USERS || [],
+      units: INITIAL_UNITS || [],
+    });
   }
 }
 
