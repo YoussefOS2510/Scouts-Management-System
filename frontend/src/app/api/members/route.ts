@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query, sql } from '@/lib/db';
+import { query, checkLeaderPermission, sql } from '@/lib/db';
 
 const MEMBER_RETURNING_COLUMNS = `
   id,
@@ -194,6 +194,17 @@ export async function POST(req: NextRequest) {
         { success: false, error: 'Missing required member fields (full_name_ar, unit_id)' },
         { status: 400 }
       );
+    }
+
+    const createActorId = body.actorUserId || req.headers.get('x-user-id') || null;
+    if (createActorId) {
+      const canCreate = await checkLeaderPermission(String(createActorId), 'members.create_edit', cleanUnitId);
+      if (!canCreate) {
+        return NextResponse.json(
+          { success: false, error: 'Forbidden: Missing members.create_edit permission for this unit' },
+          { status: 403 }
+        );
+      }
     }
 
     const cleanNameEn = toNullIfBlank(full_name_en);
@@ -524,25 +535,17 @@ export async function PUT(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Missing memberId' }, { status: 400 });
       }
 
-      if (body.actorUserId) {
-        const actorRes = await query(
-          `
-          SELECT u.email, r.name AS role_name
-          FROM users u
-          LEFT JOIN user_roles ur ON ur.user_id = u.id
-          LEFT JOIN roles r ON r.id = ur.role_id
-          WHERE u.id = @actorId
-          `,
-          { actorId: { type: sql.UniqueIdentifier, value: String(body.actorUserId) } }
+      const updateActorId = body.actorUserId || req.headers.get('x-user-id') || null;
+      if (updateActorId) {
+        const existingMember = await query<{ unit_id: number }>(
+          `SELECT unit_id FROM members WHERE id = @memberId LIMIT 1`,
+          { memberId: { type: sql.UniqueIdentifier, value: memberId } }
         );
-        const isActorAdmin = actorRes.some(
-          (row: any) =>
-            String(row.email || '').toLowerCase() === 'admin@scouts.org' ||
-            row.role_name === 'admin'
-        );
-        if (!isActorAdmin) {
+        const targetUnitId = body.unit_id ? Number(body.unit_id) : (existingMember[0]?.unit_id ?? null);
+        const canEdit = await checkLeaderPermission(String(updateActorId), 'members.create_edit', targetUnitId);
+        if (!canEdit) {
           return NextResponse.json(
-            { success: false, error: 'Only admins can edit scout details' },
+            { success: false, error: 'Forbidden: Missing members.create_edit permission for this unit' },
             { status: 403 }
           );
         }
@@ -703,10 +706,12 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   try {
     let memberId: string | null = null;
+    let actorUserId: string | null = null;
 
     // Support both URL search param (?id=...) and JSON body ({ memberId: ... })
     const { searchParams } = new URL(req.url);
     const paramId = searchParams.get('id') || searchParams.get('memberId');
+    actorUserId = searchParams.get('actorUserId') || req.headers.get('x-user-id') || null;
 
     if (paramId) {
       memberId = paramId;
@@ -714,6 +719,7 @@ export async function DELETE(req: NextRequest) {
       try {
         const body = await req.json();
         memberId = body.memberId || body.id;
+        if (!actorUserId && body.actorUserId) actorUserId = body.actorUserId;
       } catch {}
     }
 
@@ -724,7 +730,7 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
-    // 1. Fetch member details first for audit logging
+    // 1. Fetch member details first for permission & audit logging
     const existing = await query(
       `SELECT id, member_code, full_name_ar, unit_id FROM members WHERE id = @memberId`,
       { memberId: { type: sql.UniqueIdentifier, value: memberId } }
@@ -738,6 +744,16 @@ export async function DELETE(req: NextRequest) {
     }
 
     const member = existing[0];
+
+    if (actorUserId) {
+      const canDelete = await checkLeaderPermission(String(actorUserId), 'members.delete', Number(member.unit_id));
+      if (!canDelete) {
+        return NextResponse.json(
+          { success: false, error: 'Forbidden: Missing members.delete permission for this unit' },
+          { status: 403 }
+        );
+      }
+    }
 
     // 2. Cascading deletion of related records
     // Remove attendance records

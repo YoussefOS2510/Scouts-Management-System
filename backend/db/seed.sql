@@ -59,103 +59,109 @@ CROSS JOIN (VALUES
 WHERE u.code = 'guides_a'
 ON CONFLICT DO NOTHING;
 
--- 3. Seed Base Roles
-INSERT INTO roles (name, description) VALUES
-    ('admin', 'System Administrator (أدمن النظام) - Full unrestricted global CRUD access, executive statistics, audit logs, and permission overrides'),
-    ('group_leader', 'Group Leader (قائد الفوج) - Global view-only access across the entire group, team attendance analytics, executive analytics, and audit logs'),
-    ('quartermaster', 'Quartermaster (أمين العهدة) - Manages equipment, approves bookings, logs item condition'),
-    ('section_leader', 'Section Leader (قائد وحدة / مرحلة) - Scoped to unit, attendance, members, promotions'),
-    ('assistant_leader', 'Assistant Leader (مساعد قائد) - Scoped to unit, attendance marking, contacts viewing'),
-    ('media_officer', 'Media Officer (مسؤول الإعلام) - Global media uploads and Drive archive management'),
-    ('scout', 'Scout / Kid (كشاف / شبل / عضو) - Youth portal access scoped to personal attendance stats and historical team media')
-ON CONFLICT (name) DO NOTHING;
+-- 3. Seed Base Roles (11 Canonical Role Presets)
+INSERT INTO roles (id, name, description) VALUES
+    (1, 'system_admin', 'System Administrator (مدير النظام) - Full global access including technical system logs'),
+    (2, 'general_leader', 'General Leader (القائد العام) - Full global operational access and leader management'),
+    (3, 'inventory_leader', 'Inventory Leader (قائد العهدة) - Equipment requests, warehouse stock, or global approvals (Patterns A/B/C)'),
+    (4, 'general_group_leader', 'General Group Leader (قائد مرحلة عام) - Full operational access for a single-gender age group'),
+    (5, 'group_leader', 'Group Leader (قائد فرقة) - Scoped team roster view and gear/handicrafts booking requests'),
+    (6, 'media_leader', 'Media Leader (قائد الإعلام) - Global, team, event, or hybrid media access'),
+    (7, 'scout', 'Scout (كشاف) - Youth portal access scoped to personal attendance stats and historical team media'),
+    (8, 'sector_leader', 'Sector Leader (قائد قطاع) - Full operational control across Boys or Girls sector'),
+    (9, 'handicrafts_leader', 'Handicrafts Leader (قائد الأشغال اليدوية) - Handicrafts requests, stock, or global approvals (Patterns A/B/C)'),
+    (10, 'secretary_leader', 'Secretary Leader (قائد السكرتارية) - Global member CRUD, attendance, analytics, and leader management'),
+    (11, 'secretary', 'Secretary (سكرتير فرقة) - Team-scoped member create/edit and attendance (no delete)')
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description;
 
--- 4. Seed Granular Permissions Catalog
-INSERT INTO permissions (key, category, description_en, description_ar) VALUES
-    ('members.view', 'members', 'View member roster and basic contacts', 'عرض كشف الأعضاء وبيانات الاتصال الأساسية'),
-    ('members.create_edit', 'members', 'Add/edit member profiles and church details', 'إضافة وتعديل بيانات الأعضاء وبيانات الكنيسة'),
-    ('members.view_confidential', 'members', 'View father of confession, spiritual notes, and medical alerts', 'الاطلاع على أب الاعتراف والملاحظات الروحية والطبية السرية'),
-    ('members.promote', 'members', 'Execute annual stage promotions', 'تنفيذ حركة التصعيد السنوي للمراحل'),
-    ('attendance.take', 'attendance', 'Mark and submit active attendance sessions', 'تسجيل وحفظ جلسات الحضور والغياب النشطة'),
-    ('attendance.edit_history', 'attendance', 'Modify past attendance sessions', 'تعديل سجلات وجلسات الحضور السابقة'),
-    ('attendance.export', 'attendance', 'Export attendance rosters to CSV/Excel', 'تصدير كشوف الحضور إلى ملفات إكسيل'),
-    ('attendance.analytics', 'attendance', 'View attendance analytics and performance metrics for the team', 'استعراض تحليلات الحضور ومؤشرات الأداء للفرق الكشفية'),
-    ('inventory.view', 'inventory', 'View inventory catalog and real-time availability', 'استعراض كتالوج العهدة والأرصدة المتاحة للطلب'),
-    ('inventory.book', 'inventory', 'Submit equipment checkout requests', 'تقديم طلبات حجز واستعارة مهمات العهدة'),
-    ('inventory.manage', 'inventory', 'Add/delete inventory items and adjust counts', 'إدارة المهمات وتعديل الكميات الإجمالية وحالتها'),
-    ('inventory.approve', 'inventory', 'Approve or reject checkout requests', 'الموافقة على أو رفض طلبات حجز واستعارة العهدة'),
-    ('media.upload', 'media', 'Upload event photos/videos to the staging queue', 'رفع صور وفيديوهات الفعاليات إلى طابور المعالجة'),
-    ('media.view_all', 'media', 'Access organizational Drive archives', 'الوصول إلى كامل أرشيف الوسائط السحابي للفوج'),
-    ('users.manage_roles', 'admin', 'Adjust roles, scopes, and custom toggle overrides', 'إدارة أدوار القادة ونطاقات الفرق وتعديل الصلاحيات المخصصة'),
-    ('admin.analytics', 'admin', 'Access executive analytics and performance metrics', 'الوصول إلى التحليلات التنفيذية الشاملة للفوج'),
-    ('admin.audit_logs', 'admin', 'View and track all actions executed by leaders', 'سجل التدقيق الشامل ومتابعة كافة عمليات القادة بالمنظومة'),
-    ('scout.portal.view', 'scout', 'Access the dedicated Scout Space portal', 'الدخول إلى عرين الكشاف واستعراض الملف الشخصي'),
-    ('scout.attendance.view_self', 'scout', 'View personal attendance statistics and records', 'الاطلاع على سجل ونسبة الحضور والأوسمة الشخصية'),
-    ('scout.media.view_team_history', 'scout', 'Access historical team photo folders matching progression', 'استعراض ألبومات وصور الفرق الكشفية التي انتمى إليها الكشاف عبر السنين')
-ON CONFLICT (key) DO NOTHING;
+SELECT setval(pg_get_serial_sequence('roles', 'id'), (SELECT MAX(id) FROM roles));
+
+-- 4. Seed Granular Permissions Catalog (IDs 1-27)
+INSERT INTO permissions (id, key, category, description_en, description_ar) VALUES
+    (1, 'members.view', 'members', 'View member roster and basic contact info for assigned scope', 'عرض كشف الأعضاء وبيانات الاتصال الأساسية'),
+    (2, 'members.create_edit', 'members', 'Add and edit member profiles and church details (no delete)', 'إضافة وتعديل بيانات الأعضاء وبيانات الكنيسة (بدون حذف)'),
+    (3, 'members.view_confidential', 'members', 'View father of confession, spiritual notes, and medical alerts', 'الاطلاع على أب الاعتراف والملاحظات الروحية والطبية السرية'),
+    (4, 'members.promote', 'members', 'Execute annual stage promotions', 'تنفيذ حركة التصعيد السنوي للمراحل'),
+    (5, 'attendance.take', 'attendance', 'Mark and submit active attendance sessions', 'تسجيل وحفظ جلسات الحضور والغياب النشطة'),
+    (6, 'attendance.edit_history', 'attendance', 'Modify past attendance sessions', 'تعديل سجلات وجلسات الحضور السابقة'),
+    (7, 'attendance.export', 'attendance', 'Export attendance rosters to CSV/Excel', 'تصدير كشوف الحضور إلى ملفات إكسيل'),
+    (8, 'attendance.analytics', 'attendance', 'View attendance analytics and performance metrics for assigned scope', 'استعراض تحليلات الحضور ومؤشرات الأداء للفرق الكشفية'),
+    (9, 'inventory.view', 'inventory', 'View inventory catalog and availability', 'استعراض كتالوج العهدة والأرصدة المتاحة للطلب'),
+    (10, 'inventory.book', 'inventory', 'Submit equipment checkout requests on behalf of assigned team(s)', 'تقديم طلبات حجز واستعارة مهمات العهدة'),
+    (11, 'inventory.manage', 'inventory', 'Add, edit, and delete inventory items and stock counts', 'إدارة المهمات وتعديل الكميات الإجمالية وحالتها'),
+    (12, 'inventory.approve', 'inventory', 'Approve or reject checkout requests across all teams', 'الموافقة على أو رفض طلبات حجز واستعارة العهدة'),
+    (13, 'media.upload', 'media', 'Upload photos/videos to queues matching assigned team(s) and/or event(s)', 'رفع صور وفيديوهات الفعاليات إلى طابور المعالجة'),
+    (14, 'media.view_all', 'media', 'Access media folders matching assigned scope', 'الوصول إلى أرشيف الوسائط السحابي حسب النطاق'),
+    (15, 'users.manage_roles', 'admin', 'Assign roles, edit team assignments, and toggle permissions for subordinate leaders within own scope', 'إدارة أدوار القادة ونطاقات الفرق وتعديل الصلاحيات المخصصة'),
+    (16, 'admin.analytics', 'admin', 'Access executive analytics and performance metrics within assigned scope', 'الوصول إلى التحليلات التنفيذية الشاملة'),
+    (17, 'admin.audit_logs', 'admin', 'View operational audit logs', 'سجل التدقيق الشامل ومتابعة عمليات القادة بالمنظومة'),
+    (18, 'scout.portal.view', 'scout', 'Access the dedicated Scout Space portal', 'الدخول إلى عرين الكشاف واستعراض الملف الشخصي'),
+    (19, 'scout.attendance.view_self', 'scout', 'View personal attendance statistics and badges', 'الاطلاع على سجل ونسبة الحضور والأوسمة الشخصية'),
+    (20, 'scout.media.view_team_history', 'scout', 'Access historical team photo folders matching progression', 'استعراض ألبومات وصور الفرق الكشفية التي انتمى إليها الكشاف'),
+    (21, 'handicrafts.view', 'handicrafts', 'View handicrafts catalog and availability', 'استعراض كتالوج الأشغال اليدوية والكميات المتاحة'),
+    (22, 'handicrafts.book', 'handicrafts', 'Submit handicrafts booking requests on behalf of assigned team(s)', 'تقديم طلبات حجز واستعارة خامات الأشغال اليدوية'),
+    (23, 'handicrafts.manage', 'handicrafts', 'Add, edit, and delete handicrafts items and stock counts', 'إضافة وتعديل وحذف خامات الأشغال اليدوية والكميات'),
+    (24, 'handicrafts.approve', 'handicrafts', 'Approve or reject handicrafts requests across all teams', 'الموافقة على أو رفض طلبات حجز الأشغال اليدوية'),
+    (25, 'members.delete', 'members', 'Permanently delete scout members from rosters', 'حذف الأعضاء نهائياً من كشوف الفرق'),
+    (26, 'media.manage_events', 'media', 'Grant/assign event-specific media access and manage media folders', 'إدارة مجلدات الفعاليات ومنح صلاحيات إعلام الفعاليات'),
+    (27, 'admin.system_logs', 'admin', 'View technical system diagnostics, API error logs, auth logs, and background worker health', 'عرض سجلات النظام التقنية وأخطاء الخادم وحالة المعالجة')
+ON CONFLICT (id) DO UPDATE SET key = EXCLUDED.key, category = EXCLUDED.category, description_en = EXCLUDED.description_en, description_ar = EXCLUDED.description_ar;
+
+SELECT setval(pg_get_serial_sequence('permissions', 'id'), (SELECT MAX(id) FROM permissions));
 
 -- 5. Seed Canonical Role-Permission Mappings
--- Admin: All permissions
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'admin'
-ON CONFLICT DO NOTHING;
+DELETE FROM role_permissions;
 
--- Group Leader: View-only & analytics
+-- 1. system_admin: All permissions 1..27
 INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'group_leader'
-  AND p.key IN ('members.view', 'attendance.export', 'attendance.analytics', 'inventory.view', 'media.view_all', 'admin.analytics', 'admin.audit_logs')
-ON CONFLICT DO NOTHING;
+SELECT 1, id FROM permissions ON CONFLICT DO NOTHING;
 
--- Quartermaster: Inventory full control
+-- 2. general_leader: Operational 1..26 (excluding admin.system_logs #27 and youth-only 18..20)
 INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'quartermaster'
-  AND p.key IN ('inventory.view', 'inventory.book', 'inventory.manage', 'inventory.approve')
-ON CONFLICT DO NOTHING;
+SELECT 2, id FROM permissions WHERE id BETWEEN 1 AND 26 AND id NOT IN (18, 19, 20) ON CONFLICT DO NOTHING;
 
--- Section Leader: Scoped unit management
+-- 8. sector_leader
 INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'section_leader'
-  AND p.key IN ('members.view', 'members.create_edit', 'members.view_confidential', 'members.promote', 'attendance.take', 'attendance.edit_history', 'attendance.export', 'attendance.analytics', 'inventory.view', 'inventory.book', 'media.upload')
-ON CONFLICT DO NOTHING;
+SELECT 8, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,15,16,17,21,22,25,26) ON CONFLICT DO NOTHING;
 
--- Assistant Leader: Scoped attendance taking & contacts
+-- 4. general_group_leader
 INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'assistant_leader'
-  AND p.key IN ('members.view', 'attendance.take', 'attendance.analytics', 'inventory.view', 'inventory.book', 'media.upload')
-ON CONFLICT DO NOTHING;
+SELECT 4, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,15,16,21,22,25) ON CONFLICT DO NOTHING;
 
--- Media Officer: Media pipelines & Drive
+-- 5. group_leader
 INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'media_officer'
-  AND p.key IN ('media.upload', 'media.view_all')
-ON CONFLICT DO NOTHING;
+SELECT 5, id FROM permissions WHERE id IN (1,9,10,21,22) ON CONFLICT DO NOTHING;
 
--- Scout: Youth portal & personal memories
+-- 6. media_leader
 INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'scout'
-  AND p.key IN ('scout.portal.view', 'scout.attendance.view_self', 'scout.media.view_team_history')
-ON CONFLICT DO NOTHING;
+SELECT 6, id FROM permissions WHERE id IN (13,14) ON CONFLICT DO NOTHING;
+
+-- 3. inventory_leader (Base Pattern A; Pattern B/C handled via user_scopes.role_pattern)
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT 3, id FROM permissions WHERE id IN (1,9,10) ON CONFLICT DO NOTHING;
+
+-- 9. handicrafts_leader (Base Pattern A; Pattern B/C handled via user_scopes.role_pattern)
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT 9, id FROM permissions WHERE id IN (1,21,22) ON CONFLICT DO NOTHING;
+
+-- 10. secretary_leader
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT 10, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,15,16,17,21,22,25) ON CONFLICT DO NOTHING;
+
+-- 11. secretary (strictly NO delete #25)
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT 11, id FROM permissions WHERE id IN (1,2,4,5,6,7,8,9,10,15,21,22) ON CONFLICT DO NOTHING;
+
+-- 7. scout
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT 7, id FROM permissions WHERE id IN (18,19,20) ON CONFLICT DO NOTHING;
+
+-- Seed default media_events
+INSERT INTO media_events (id, name) VALUES
+    ('camp', 'Camp'),
+    ('sports_day', 'Sports Day'),
+    ('nady_kashfy', 'Nady Kashfy')
+ON CONFLICT (id) DO NOTHING;
 
 -- 6. Seed Standard Equipment Categories
 INSERT INTO equipment_categories (name) VALUES
@@ -182,5 +188,9 @@ ON CONFLICT (email) DO NOTHING;
 INSERT INTO user_roles (user_id, role_id, unit_id)
 SELECT u.id, r.id, NULL
 FROM users u, roles r
-WHERE u.email = 'admin@scouts.org' AND r.name = 'admin'
+WHERE u.email = 'admin@scouts.org' AND r.name = 'system_admin'
 ON CONFLICT DO NOTHING;
+
+INSERT INTO user_scopes (user_id, scope_type)
+SELECT id, 'global' FROM users WHERE email = 'admin@scouts.org'
+ON CONFLICT (user_id) DO NOTHING;

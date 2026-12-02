@@ -3,7 +3,7 @@ import { checkLeaderPermission } from '@/lib/db';
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId, permissionKey, unitId } = await req.json();
+    const { userId, permissionKey, unitId, eventId } = await req.json();
 
     if (!userId || !permissionKey) {
       return NextResponse.json(
@@ -15,7 +15,8 @@ export async function POST(req: NextRequest) {
     const isGranted = await checkLeaderPermission(
       userId,
       permissionKey,
-      unitId !== null && unitId !== undefined ? Number(unitId) : null
+      unitId !== null && unitId !== undefined ? Number(unitId) : null,
+      eventId ? String(eventId) : null
     );
 
     return NextResponse.json({
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest) {
       userId,
       permissionKey,
       unitId: unitId ?? null,
+      eventId: eventId ?? null,
       is_granted: isGranted,
     });
   } catch (error: any) {

@@ -32,6 +32,8 @@ import {
 interface DriveFolderItem {
   id: string;
   name: string;
+  unit_id?: number | null;
+  event_id?: string;
 }
 
 // Robust matcher between Google Drive folders and SMSR Teams
@@ -67,7 +69,7 @@ function matchesUnit(folderName: string, unit: { id: number; name_en: string; na
 
 export default function MediaPortalPage() {
   const { language, t } = useLanguage();
-  const { isSuperAdmin, can, currentUser, currentRole, currentUnit, accessibleUnits, userRoles, isLoadingPermissions } = useAuth();
+  const { isSuperAdmin, can, currentUser, currentUnit, accessibleUnits, currentUserScope, isLoadingPermissions } = useAuth();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [jobs, setJobs] = useState<MediaUploadJob[]>([]);
@@ -77,32 +79,40 @@ export default function MediaPortalPage() {
   const [selectedFolderId, setSelectedFolderId] = useState<string>('');
   const [isLoadingFolders, setIsLoadingFolders] = useState<boolean>(true);
 
-  // Check if leader has specific assigned teams (e.g., Media Officer or Leader scoped to 1 or more teams)
-  const isTeamScopedLeader = useMemo(() => {
-    if (isSuperAdmin || currentRole?.name === 'admin' || currentRole?.name === 'group_leader') {
-      return false;
-    }
-    const assignedRoles = userRoles.filter(
-      (ur) => ur.user_id === currentUser?.id && ur.unit_id !== null && ur.unit_id !== undefined
-    );
-    if (assignedRoles.length > 0) return true;
-    if (currentUnit !== null && !isSuperAdmin) return true;
-    return false;
-  }, [isSuperAdmin, currentRole, userRoles, currentUser, currentUnit]);
+  const hasGlobalMedia = isSuperAdmin || currentUserScope?.scope_type === 'global';
+  const hasTeamMedia = hasGlobalMedia || accessibleUnits.length > 0;
+  const hasEventMedia = hasGlobalMedia || (currentUserScope?.event_ids?.length ?? 0) > 0;
+  const isTeamScopedLeader = !hasGlobalMedia && hasTeamMedia && !hasEventMedia;
+  const isEventOnlyLeader = !hasGlobalMedia && !hasTeamMedia && hasEventMedia;
+  const canManageEventFolders = isSuperAdmin || can('media.manage_events');
 
   // Restrict available team folders strictly to the assigned team(s)
   const allowedTeamFolders = useMemo<DriveFolderItem[]>(() => {
-    if (!isTeamScopedLeader) {
+    if (hasGlobalMedia) {
       return teamFolders;
     }
+    if (!hasTeamMedia) {
+      return [];
+    }
     const filtered = teamFolders.filter((f: DriveFolderItem) =>
+      (f.unit_id !== undefined && f.unit_id !== null && accessibleUnits.some((u) => u.id === f.unit_id)) ||
       accessibleUnits.some((unit) => matchesUnit(f.name, unit))
     );
     if (filtered.length === 0 && accessibleUnits.length > 0) {
-      return accessibleUnits.map((u) => ({ id: `unit-${u.id}`, name: u.name_en }));
+      return accessibleUnits.map((u) => ({ id: `unit-${u.id}`, name: u.name_en, unit_id: u.id }));
     }
     return filtered;
-  }, [teamFolders, isTeamScopedLeader, accessibleUnits]);
+  }, [teamFolders, hasGlobalMedia, hasTeamMedia, accessibleUnits]);
+
+  const allowedEventFolders = useMemo<DriveFolderItem[]>(() => {
+    if (hasGlobalMedia) return eventFolders;
+    if (!hasEventMedia) return [];
+    const assigned = (currentUserScope?.event_ids || []).map((e) => e.trim().toLowerCase());
+    return eventFolders.filter((f) => {
+      const candidates = [f.event_id, f.id, f.name].filter(Boolean).map((v) => String(v).trim().toLowerCase());
+      return candidates.some((c) => assigned.includes(c));
+    });
+  }, [eventFolders, hasGlobalMedia, hasEventMedia, currentUserScope]);
 
   // Admin Create Event Folder Modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -128,25 +138,28 @@ export default function MediaPortalPage() {
     fetchFolders();
   }, []);
 
-  // Enforce 'team' destination and lock selected folder strictly to assigned teams
+  // Enforce destination locks based on 4 Media Scope variants
   useEffect(() => {
     if (isTeamScopedLeader) {
-      if (destinationType !== 'team') {
-        setDestinationType('team');
+      if (destinationType !== 'team') setDestinationType('team');
+      if (allowedTeamFolders.length > 0 && !allowedTeamFolders.some((f) => f.id === selectedFolderId)) {
+        setSelectedFolderId(allowedTeamFolders[0].id);
       }
-      if (allowedTeamFolders.length > 0) {
-        const isCurrentValid = allowedTeamFolders.some((f: DriveFolderItem) => f.id === selectedFolderId);
-        if (!isCurrentValid) {
-          setSelectedFolderId(allowedTeamFolders[0].id);
-        }
+    } else if (isEventOnlyLeader) {
+      if (destinationType !== 'event') setDestinationType('event');
+      if (allowedEventFolders.length > 0 && !allowedEventFolders.some((f) => f.id === selectedFolderId)) {
+        setSelectedFolderId(allowedEventFolders[0].id);
       }
     }
-  }, [isTeamScopedLeader, destinationType, allowedTeamFolders, selectedFolderId]);
+  }, [isTeamScopedLeader, isEventOnlyLeader, destinationType, allowedTeamFolders, allowedEventFolders, selectedFolderId]);
 
   const fetchFolders = async () => {
     try {
       setIsLoadingFolders(true);
-      const res = await fetch('/api/media/folders');
+      const userIdQuery = currentUser?.id ? `?userId=${encodeURIComponent(currentUser.id)}` : '';
+      const res = await fetch(`/api/media${userIdQuery}`, {
+        headers: currentUser?.id ? { 'x-user-id': currentUser.id } : undefined,
+      });
       const data = await res.json();
 
       if (data.success) {
@@ -155,24 +168,16 @@ export default function MediaPortalPage() {
         setTeamFolders(teams);
         setEventFolders(events);
 
-        // Initial folder selection:
-        if (isTeamScopedLeader) {
+        if (isTeamScopedLeader || (!hasEventMedia && teams.length > 0)) {
           setDestinationType('team');
-          const matched = teams.find((f: DriveFolderItem) =>
-            accessibleUnits.some((u) => matchesUnit(f.name, u))
-          );
-          if (matched) {
-            setSelectedFolderId(matched.id);
-          } else if (teams.length > 0) {
-            setSelectedFolderId(teams[0].id);
-          }
-        } else {
-          if (events.length > 0) {
-            const campFolder = events.find((e: DriveFolderItem) => e.name.toLowerCase() === 'camp');
-            setSelectedFolderId(campFolder ? campFolder.id : events[0].id);
-          } else if (teams.length > 0) {
-            setSelectedFolderId(teams[0].id);
-          }
+          if (teams.length > 0) setSelectedFolderId(teams[0].id);
+        } else if (events.length > 0) {
+          setDestinationType('event');
+          const campFolder = events.find((e: DriveFolderItem) => e.name.toLowerCase() === 'camp');
+          setSelectedFolderId(campFolder ? campFolder.id : events[0].id);
+        } else if (teams.length > 0) {
+          setDestinationType('team');
+          setSelectedFolderId(teams[0].id);
         }
       }
     } catch (err) {
@@ -184,25 +189,21 @@ export default function MediaPortalPage() {
 
   // Sync selected folder ID when switching tabs
   const handleDestinationTypeChange = (type: 'event' | 'team') => {
-    if (isTeamScopedLeader && type === 'event') {
-      return; // Locked strictly to team folders for assigned leaders
-    }
+    if (type === 'event' && !hasEventMedia) return;
+    if (type === 'team' && !hasTeamMedia) return;
     setDestinationType(type);
-    if (type === 'event' && eventFolders.length > 0) {
-      const camp = eventFolders.find((e) => e.name.toLowerCase() === 'camp');
-      setSelectedFolderId(camp ? camp.id : eventFolders[0].id);
-    } else if (type === 'team') {
-      const availableTeams = isTeamScopedLeader ? allowedTeamFolders : teamFolders;
-      if (availableTeams.length > 0) {
-        if (currentUnit) {
-          const matched = availableTeams.find((f: DriveFolderItem) => matchesUnit(f.name, currentUnit));
-          if (matched) {
-            setSelectedFolderId(matched.id);
-            return;
-          }
+    if (type === 'event' && allowedEventFolders.length > 0) {
+      const camp = allowedEventFolders.find((e) => e.name.toLowerCase() === 'camp');
+      setSelectedFolderId(camp ? camp.id : allowedEventFolders[0].id);
+    } else if (type === 'team' && allowedTeamFolders.length > 0) {
+      if (currentUnit) {
+        const matched = allowedTeamFolders.find((f: DriveFolderItem) => matchesUnit(f.name, currentUnit));
+        if (matched) {
+          setSelectedFolderId(matched.id);
+          return;
         }
-        setSelectedFolderId(availableTeams[0].id);
       }
+      setSelectedFolderId(allowedTeamFolders[0].id);
     }
   };
 
@@ -219,8 +220,11 @@ export default function MediaPortalPage() {
 
       const res = await fetch('/api/media/folders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ folderName: cleanName }),
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': currentUser?.id || '',
+        },
+        body: JSON.stringify({ folderName: cleanName, actorUserId: currentUser?.id }),
       });
 
       const data = await res.json();
@@ -261,9 +265,9 @@ export default function MediaPortalPage() {
   const canUpload = isSuperAdmin || can('media.upload');
 
   // Currently selected folder metadata
-  const currentFoldersList: DriveFolderItem[] = destinationType === 'event' && !isTeamScopedLeader ? eventFolders : allowedTeamFolders;
+  const currentFoldersList: DriveFolderItem[] = destinationType === 'event' && hasEventMedia ? allowedEventFolders : allowedTeamFolders;
   const currentSelectedFolder = currentFoldersList.find((f: DriveFolderItem) => f.id === selectedFolderId);
-  const currentFolderName = currentSelectedFolder?.name || (isTeamScopedLeader && allowedTeamFolders[0] ? allowedTeamFolders[0].name : 'General');
+  const currentFolderName = currentSelectedFolder?.name || currentFoldersList[0]?.name || 'General';
 
   // Staging buffer metrics (15 GB total volume)
   const totalBufferBytes = 15 * 1024 * 1024 * 1024; // 15 GB
@@ -325,12 +329,15 @@ export default function MediaPortalPage() {
         formData.append('destinationType', destinationType);
         formData.append('targetFolderId', selectedFolderId);
         formData.append('targetFolderName', currentFolderName);
+        if (currentSelectedFolder?.unit_id) {
+          formData.append('unitId', String(currentSelectedFolder.unit_id));
+        }
+        if (currentSelectedFolder?.event_id) {
+          formData.append('eventId', currentSelectedFolder.event_id);
+        }
         formData.append('year', '2026-2027');
         formData.append('userId', currentUser?.id || '');
         formData.append('userEmail', currentUser?.email || '');
-        if (isTeamScopedLeader) {
-          formData.append('allowedFolderIds', JSON.stringify(allowedTeamFolders.map((f: DriveFolderItem) => f.id)));
-        }
 
         const response = await fetch('/api/media/upload', {
           method: 'POST',
@@ -558,44 +565,40 @@ export default function MediaPortalPage() {
           <div className="flex items-center p-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium self-start sm:self-auto">
             <button
               type="button"
-              disabled={isTeamScopedLeader}
+              disabled={!hasEventMedia}
               onClick={() => handleDestinationTypeChange('event')}
-              title={
-                isTeamScopedLeader
-                  ? language === 'ar'
-                    ? 'غير متاح: مخصص للفرق المعينة فقط'
-                    : 'Restricted: You are scoped to assigned teams only'
-                  : undefined
-              }
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all ${
-                destinationType === 'event' && !isTeamScopedLeader
+                destinationType === 'event' && hasEventMedia
                   ? 'bg-white dark:bg-zinc-800 text-sky-600 dark:text-sky-400 shadow-xs font-semibold'
-                  : isTeamScopedLeader
+                  : !hasEventMedia
                   ? 'text-zinc-400 dark:text-zinc-600 opacity-60 cursor-not-allowed'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer'
               }`}
             >
-              {isTeamScopedLeader ? <Lock className="w-3.5 h-3.5" /> : <Calendar className="w-3.5 h-3.5" />}
+              {!hasEventMedia ? <Lock className="w-3.5 h-3.5" /> : <Calendar className="w-3.5 h-3.5" />}
               <span>{language === 'ar' ? 'أنشطة (Events)' : 'Events Folder'}</span>
-              {!isTeamScopedLeader && (
+              {hasEventMedia && (
                 <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
-                  {eventFolders.length}
+                  {allowedEventFolders.length}
                 </span>
               )}
             </button>
 
             <button
               type="button"
+              disabled={!hasTeamMedia}
               onClick={() => handleDestinationTypeChange('team')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all ${
-                destinationType === 'team' || isTeamScopedLeader
+                destinationType === 'team' && hasTeamMedia
                   ? 'bg-white dark:bg-zinc-800 text-sky-600 dark:text-sky-400 shadow-xs font-semibold'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  : !hasTeamMedia
+                  ? 'text-zinc-400 dark:text-zinc-600 opacity-60 cursor-not-allowed'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer'
               }`}
             >
-              <Users className="w-3.5 h-3.5" />
+              {!hasTeamMedia ? <Lock className="w-3.5 h-3.5" /> : <Users className="w-3.5 h-3.5" />}
               <span>
-                {isTeamScopedLeader
+                {!hasGlobalMedia
                   ? language === 'ar'
                     ? `فرقك المعينة (${allowedTeamFolders.length})`
                     : `Your Teams (${allowedTeamFolders.length})`
@@ -612,7 +615,7 @@ export default function MediaPortalPage() {
 
         {/* Folder Selection Controls & Admin Option */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div className={isSuperAdmin && destinationType === 'event' ? 'md:col-span-8' : 'md:col-span-12'}>
+          <div className={canManageEventFolders && destinationType === 'event' ? 'md:col-span-8' : 'md:col-span-12'}>
             <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
               {destinationType === 'event' && !isTeamScopedLeader
                 ? language === 'ar'
@@ -647,8 +650,8 @@ export default function MediaPortalPage() {
             )}
           </div>
 
-          {/* Admin Only: Create New Folder in Events */}
-          {isSuperAdmin && destinationType === 'event' && (
+          {/* Create New Folder in Events (media.manage_events) */}
+          {canManageEventFolders && destinationType === 'event' && (
             <div className="md:col-span-4">
               <button
                 type="button"

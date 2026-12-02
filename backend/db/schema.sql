@@ -158,6 +158,34 @@ CREATE TABLE IF NOT EXISTS user_permission_overrides (
 CREATE UNIQUE INDEX IF NOT EXISTS uidx_upo_scoped ON user_permission_overrides(user_id, permission_id, unit_id) WHERE unit_id IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uidx_upo_global ON user_permission_overrides(user_id, permission_id) WHERE unit_id IS NULL;
 
+-- 6b. Multi-Dimensional User Scopes (Global, Sector, Age Group, Teams, Events)
+CREATE TABLE IF NOT EXISTS user_scopes (
+    id SERIAL PRIMARY KEY,
+    user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    scope_type VARCHAR(20) NOT NULL DEFAULT 'teams'
+        CHECK (scope_type IN ('global', 'sector', 'age_group', 'teams', 'events')),
+    sector VARCHAR(10) CHECK (sector IN ('boys', 'girls') OR sector IS NULL),
+    include_gawala BOOLEAN NOT NULL DEFAULT FALSE,
+    stage_group VARCHAR(50),
+    age_gender VARCHAR(10) CHECK (age_gender IN ('male', 'female') OR age_gender IS NULL),
+    unit_ids INT[] NOT NULL DEFAULT '{}',
+    event_ids TEXT[] NOT NULL DEFAULT '{}',
+    role_pattern VARCHAR(10) CHECK (role_pattern IN ('A', 'B', 'C') OR role_pattern IS NULL),
+    updated_by UUID REFERENCES users(id) ON DELETE SET NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_scopes_user ON user_scopes(user_id);
+
+-- 6c. Media Events Registry (for Event-Scoped Media Access)
+CREATE TABLE IF NOT EXISTS media_events (
+    id TEXT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL UNIQUE,
+    drive_folder_id VARCHAR(255),
+    created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- 7. Attendance Module (Event-based Attendance)
 CREATE TABLE IF NOT EXISTS attendance_sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -210,9 +238,14 @@ CREATE TABLE IF NOT EXISTS bookings (
     purpose VARCHAR(255) NOT NULL,
     status VARCHAR(30) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'checked_out', 'returned')),
     approved_by UUID REFERENCES users(id),
+    reviewed_by_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    reviewed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_booking_date_range CHECK (end_date >= start_date)
 );
+
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS reviewed_by_user_id UUID REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 
 CREATE INDEX IF NOT EXISTS idx_bookings_dates ON bookings(start_date, end_date);
 

@@ -54,6 +54,7 @@ export default function MembersDirectoryPage() {
   const {
     currentUser,
     currentRole,
+    currentUserScope,
     currentUnit,
     isSuperAdmin,
     can,
@@ -83,7 +84,7 @@ export default function MembersDirectoryPage() {
 
   const [activeDirectoryTab, setActiveDirectoryTab] = useState<'scouts' | 'leaders'>('scouts');
   const [searchTerm, setSearchTerm] = useState('');
-  const canViewAllUnits = isSuperAdmin || currentRole?.name === 'group_leader';
+  const canViewAllUnits = isSuperAdmin || currentUserScope?.scope_type === 'global';
   const defaultUnitFilter = canViewAllUnits ? 'all' : (accessibleUnits.length > 0 ? accessibleUnits[0].id : 'all');
   const [selectedUnitId, setSelectedUnitId] = useState<number | 'all'>(defaultUnitFilter);
   const [showConfidential, setShowConfidential] = useState(true);
@@ -969,6 +970,7 @@ export default function MembersDirectoryPage() {
                   const patrol = patrols.find((p) => p.id === member.patrol_id);
                   const unitPatrols = patrols.filter((p) => p.unit_id === member.unit_id);
                   const canManageScout = isSuperAdmin || can('members.create_edit', member.unit_id);
+                  const canDeleteScout = isSuperAdmin || can('members.delete', member.unit_id);
                   const mTerms = getSubdivisionTerms(member.unit_id);
 
                   return (
@@ -984,7 +986,7 @@ export default function MembersDirectoryPage() {
                           <span className="font-medium text-zinc-900 dark:text-zinc-100 leading-tight">
                             {member.full_name_ar}
                           </span>
-                          {isSuperAdmin && (
+                          {canManageScout && (
                             <button
                               type="button"
                               onClick={(e) => {
@@ -1065,7 +1067,7 @@ export default function MembersDirectoryPage() {
                         </td>
                       )}
                       <td className="px-4 py-3 text-end whitespace-nowrap">
-                        {canManageScout && (
+                        {canDeleteScout && (
                           <button
                             type="button"
                             onClick={(e) => {
@@ -1094,6 +1096,7 @@ export default function MembersDirectoryPage() {
             const patrol = patrols.find((p) => p.id === member.patrol_id);
             const unitPatrols = patrols.filter((p) => p.unit_id === member.unit_id);
             const canManageScout = isSuperAdmin || can('members.create_edit', member.unit_id);
+            const canDeleteScout = isSuperAdmin || can('members.delete', member.unit_id);
 
             return (
               <div
@@ -1110,7 +1113,7 @@ export default function MembersDirectoryPage() {
                       <span className="text-[11px] font-mono px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
                         {language === 'ar' ? unit?.name_ar : unit?.name_en}
                       </span>
-                      {canManageScout && (
+                      {canDeleteScout && (
                         <button
                           type="button"
                           onClick={() => setMemberToDelete(member)}
@@ -1129,7 +1132,7 @@ export default function MembersDirectoryPage() {
                       <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">
                         {member.full_name_ar}
                       </h3>
-                      {isSuperAdmin && (
+                      {canManageScout && (
                         <button
                           type="button"
                           onClick={() => setEditingMember(member)}

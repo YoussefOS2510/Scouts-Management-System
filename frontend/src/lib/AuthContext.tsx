@@ -16,6 +16,9 @@ import {
   ScoutAttendanceStats,
   Permission,
   UserPermissionOverride,
+  UserScope,
+  MediaEventItem,
+  PermissionTargetContext,
 } from './types';
 import {
   INITIAL_USERS,
@@ -34,7 +37,15 @@ import {
   INITIAL_SCOUT_SESSION_RECORDS,
   ScoutSessionRecord,
 } from './data';
-import { checkPermission, PermissionContext, isSameUser, normalizeUserId } from './permissions';
+import {
+  checkPermission,
+  PermissionContext,
+  isSameUser,
+  normalizeUserId,
+  getUserScope,
+  resolveScopeUnitIds,
+  isRootAdminUser,
+} from './permissions';
 
 interface AuthContextType {
   currentUser: User | null;
@@ -58,7 +69,10 @@ interface AuthContextType {
   loginAsScout: (memberCode: string, pin: string) => { success: boolean; error?: string };
   loginAsMember: (memberId: string) => void;
   logout: () => void;
-  can: (permissionKey: string, targetUnitId?: number | null) => boolean;
+  can: (permissionKey: string, target?: number | null | PermissionTargetContext) => boolean;
+  currentUserScope: UserScope | null;
+  userScopes: UserScope[];
+  mediaEvents: MediaEventItem[];
   logAction: (action: {
     action_type: AuditActionType;
     title_ar: string;
@@ -121,6 +135,18 @@ interface AuthContextType {
     unitId: number | null | (number | null)[],
     isGranted: boolean
   ) => Promise<boolean>;
+  setPermissionTogglesBatch: (
+    userId: string,
+    grants: number[],
+    revokes: number[],
+    unitIds?: (number | null)[]
+  ) => Promise<{ success: boolean; error?: string }>;
+  applyRolePresetAndScope: (params: {
+    userId: string;
+    roleId: number;
+    scope: Partial<UserScope>;
+    resetOverrides?: boolean;
+  }) => Promise<{ success: boolean; error?: string }>;
   resetPermissionOverrides: (
     userId: string,
     permissionIds?: number[],
@@ -132,7 +158,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // LocalStorage Cache Keys for Instant Leader Permissions (Zero-flicker loading)
-const CACHE_KEY_RBAC = 'scouts_cached_rbac_v2';
+const CACHE_KEY_RBAC = 'scouts_cached_rbac_v3';
 const CACHE_KEY_MEMBERS = 'scouts_cached_members_v2';
 const CACHE_KEY_PATROLS = 'scouts_cached_patrols_v2';
 const CACHE_KEY_UNIT_ROLES = 'scouts_cached_unit_roles_v1';
@@ -168,6 +194,8 @@ export function getScoutRoleBadgeClass(role?: string | null): string {
 interface CachedRbacState {
   users: User[];
   userRoles: UserRole[];
+  userScopes?: UserScope[];
+  mediaEvents?: MediaEventItem[];
   overrides: UserPermissionOverride[];
   permissions: Permission[];
   roles: Role[];
@@ -218,6 +246,8 @@ function saveRbacCache(data: Partial<CachedRbacState>) {
     const next: CachedRbacState = {
       users: data.users ?? current.users,
       userRoles: data.userRoles ?? current.userRoles,
+      userScopes: data.userScopes ?? current.userScopes ?? [],
+      mediaEvents: data.mediaEvents ?? current.mediaEvents ?? [],
       overrides: data.overrides ?? current.overrides,
       permissions: data.permissions ?? current.permissions,
       roles: data.roles ?? current.roles,
@@ -285,6 +315,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const cached = getRbacCache();
     return cached?.rolePermissions?.length ? cached.rolePermissions : INITIAL_ROLE_PERMISSIONS;
   });
+  const [userScopes, setUserScopes] = useState<UserScope[]>(() => {
+    const cached = getRbacCache();
+    return cached?.userScopes?.length ? cached.userScopes : [];
+  });
+  const [mediaEvents, setMediaEvents] = useState<MediaEventItem[]>(() => {
+    const cached = getRbacCache();
+    return cached?.mediaEvents?.length ? cached.mediaEvents : [
+      { id: 'camp', name: 'Camp' },
+      { id: 'sports_day', name: 'Sports Day' },
+      { id: 'nady_kashfy', name: 'Nady Kashfy' },
+    ];
+  });
 
   const [members, setMembers] = useState<Member[]>(() => {
     if (typeof window === 'undefined') return [];
@@ -340,6 +382,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const nextPermissions = Array.isArray(data.permissions) ? data.permissions : INITIAL_PERMISSIONS;
           const nextRoles = Array.isArray(data.roles) ? data.roles : INITIAL_ROLES;
           const nextRolePermissions = Array.isArray(data.rolePermissions) ? data.rolePermissions : INITIAL_ROLE_PERMISSIONS;
+          const nextUserScopes = Array.isArray(data.userScopes) ? data.userScopes : [];
+          const nextMediaEvents = Array.isArray(data.mediaEvents) ? data.mediaEvents : [];
 
           setUsers(nextUsers);
           setUserRoles(nextUserRoles);
@@ -347,10 +391,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setPermissions(nextPermissions);
           setRoles(nextRoles);
           setRolePermissions(nextRolePermissions);
+          setUserScopes(nextUserScopes);
+          if (nextMediaEvents.length > 0) setMediaEvents(nextMediaEvents);
 
           saveRbacCache({
             users: nextUsers,
             userRoles: nextUserRoles,
+            userScopes: nextUserScopes,
+            mediaEvents: nextMediaEvents.length > 0 ? nextMediaEvents : undefined,
             overrides: nextOverrides,
             permissions: nextPermissions,
             roles: nextRoles,
@@ -460,44 +508,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isSuperAdmin = useMemo(() => {
     if (isScout || !currentUserId) return false;
-    const normId = normalizeUserId(currentUserId);
-    // Christine Nabil is strictly a scoped leader and never Super Admin
-    if (
-      currentUserId === 'u18' ||
-      normId === '11111111-0000-0000-0000-000000000018' ||
-      currentUser?.email?.toLowerCase() === 'christine.nabil@scouts.org'
-    ) {
-      return false;
-    }
     return (
-      currentUserId === 'u0' ||
-      normId === 'eddc77ff-69dc-452b-a5e1-0359ef7a8007' ||
-      normId === '11111111-0000-0000-0000-000000000001' ||
-      currentUser?.email?.toLowerCase() === 'admin@scouts.org' ||
+      isRootAdminUser(currentUserId, currentUser?.email) ||
+      currentRole?.name === 'system_admin' ||
       currentRole?.name === 'admin' ||
       userRoles.some((ur) => isSameUser(ur.user_id, currentUserId) && ur.role_id === 1)
     );
   }, [isScout, currentUserId, currentUser, currentRole, userRoles]);
 
-  // Dynamic Permission Engine Context connected to live database overrides
+  // Dynamic Permission Engine Context connected to live database overrides & scopes
   const permContext = useMemo<PermissionContext>(() => {
     return {
       userId: currentUserId,
+      userEmail: currentUser?.email || null,
       roles: roles.length > 0 ? roles : INITIAL_ROLES,
       userRoles,
+      userScopes,
+      units: INITIAL_UNITS,
       permissions: permissions.length > 0 ? permissions : INITIAL_PERMISSIONS,
       rolePermissions: rolePermissions.length > 0 ? rolePermissions : INITIAL_ROLE_PERMISSIONS,
       overrides,
     };
-  }, [currentUserId, userRoles, overrides, roles, permissions, rolePermissions]);
+  }, [currentUserId, currentUser?.email, userRoles, userScopes, overrides, roles, permissions, rolePermissions]);
 
-  const can = (permissionKey: string, targetUnitId?: number | null): boolean => {
+  const currentUserScope = useMemo<UserScope | null>(() => {
+    if (isScout || !currentUserId) return null;
+    return getUserScope(permContext, currentUserId);
+  }, [isScout, currentUserId, permContext]);
+
+  const can = (permissionKey: string, target?: number | null | PermissionTargetContext): boolean => {
     if (!currentUserId && !isScout) {
       return false;
-    }
-    // Admin has everything unlocked unconditionally
-    if (isSuperAdmin) {
-      return true;
     }
     if (isScout) {
       if (
@@ -509,7 +550,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return false;
     }
-    return checkPermission(permContext, permissionKey, targetUnitId);
+    if (isRootAdminUser(currentUserId, currentUser?.email)) {
+      return true;
+    }
+    return checkPermission(permContext, permissionKey, target);
   };
 
   const loginAs = (userId: string) => {
@@ -716,13 +760,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (isScout && currentMember) {
       return INITIAL_UNITS.filter((u) => u.id === currentMember.unit_id);
     }
-    const myRoleUnits = userRoles.filter((ur) => isSameUser(ur.user_id, currentUserId));
-    if (myRoleUnits.some((ur) => ur.unit_id === null || ur.unit_id === undefined)) {
-      return INITIAL_UNITS;
-    }
-    const unitIds = myRoleUnits.map((ur) => ur.unit_id);
-    return INITIAL_UNITS.filter((u) => unitIds.includes(u.id));
-  }, [isSuperAdmin, isScout, currentMember, userRoles, currentUserId]);
+    if (!currentUserScope) return [];
+    const allowedIds = resolveScopeUnitIds(currentUserScope, INITIAL_UNITS);
+    return INITIAL_UNITS.filter((u) => allowedIds.includes(u.id));
+  }, [isSuperAdmin, isScout, currentMember, currentUserId, currentUserScope]);
 
   // Update Permission Override with live Database persistence (supports single unit or array of units)
   const updatePermissionOverride = async (
@@ -736,9 +777,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const res = await fetch('/api/permissions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': currentUserId || '',
+        },
         body: JSON.stringify({
           action: 'override',
+          actorUserId: currentUserId,
           userId: normId,
           permissionIds,
           unitIds: unitIdsList,
@@ -747,43 +792,106 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }),
       });
       const data = await res.json();
-      if (data.success && data.overrides) {
+      if (!res.ok || !data.success) {
+        return false;
+      }
+      if (data.overrides) {
         setOverrides(data.overrides);
         saveRbacCache({ overrides: data.overrides });
-        return true;
       }
+      if (data.userScopes) {
+        setUserScopes(data.userScopes);
+        saveRbacCache({ userScopes: data.userScopes });
+      }
+      return true;
     } catch (err) {
       console.error('Failed to save override to database:', err);
+      return false;
     }
+  };
 
-    // Local optimistic update
-    setOverrides((prev) => {
-      const cleanPermIds = permissionIds.map(Number);
-      let next = [...prev];
-      for (const targetUId of unitIdsList) {
-        const cleanUnitId = targetUId !== null && targetUId !== undefined ? Number(targetUId) : null;
-        next = next.filter(
-          (ov) =>
-            !(
-              isSameUser(ov.user_id, userId) &&
-              cleanPermIds.includes(Number(ov.permission_id)) &&
-              (cleanUnitId !== null ? Number(ov.unit_id) === cleanUnitId : ov.unit_id === null || ov.unit_id === undefined)
-            )
-        );
-        cleanPermIds.forEach((pId, idx) => {
-          next.push({
-            id: Date.now() + idx + Math.floor(Math.random() * 1000),
-            user_id: normId,
-            permission_id: pId,
-            unit_id: cleanUnitId,
-            is_granted: isGranted,
-          });
-        });
+  // Atomic batch toggle (grants + revokes in a single request)
+  const setPermissionTogglesBatch = async (
+    userId: string,
+    grants: number[],
+    revokes: number[],
+    unitIds: (number | null)[] = [null]
+  ): Promise<{ success: boolean; error?: string }> => {
+    const normId = normalizeUserId(userId);
+    try {
+      const res = await fetch('/api/permissions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': currentUserId || '',
+        },
+        body: JSON.stringify({
+          action: 'set_toggles',
+          actorUserId: currentUserId,
+          userId: normId,
+          grants,
+          revokes,
+          unitIds,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || 'Failed to update permission toggles' };
       }
-      saveRbacCache({ overrides: next });
-      return next;
-    });
-    return true;
+      if (data.overrides) {
+        setOverrides(data.overrides);
+        saveRbacCache({ overrides: data.overrides });
+      }
+      if (data.userScopes) {
+        setUserScopes(data.userScopes);
+        saveRbacCache({ userScopes: data.userScopes });
+      }
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Network error' };
+    }
+  };
+
+  // Apply Role Preset & Multi-Dimensional Scope
+  const applyRolePresetAndScope = async (params: {
+    userId: string;
+    roleId: number;
+    scope: Partial<UserScope>;
+    resetOverrides?: boolean;
+  }): Promise<{ success: boolean; error?: string }> => {
+    const normId = normalizeUserId(params.userId);
+    try {
+      const res = await fetch('/api/permissions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': currentUserId || '',
+        },
+        body: JSON.stringify({
+          action: 'apply_preset',
+          actorUserId: currentUserId,
+          userId: normId,
+          roleId: params.roleId,
+          scope: params.scope,
+          resetOverrides: params.resetOverrides ?? false,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || 'Failed to update role and scope' };
+      }
+      if (data.userRoles) setUserRoles(data.userRoles);
+      if (data.userScopes) setUserScopes(data.userScopes);
+      if (data.overrides) setOverrides(data.overrides);
+      saveRbacCache({
+        userRoles: data.userRoles,
+        userScopes: data.userScopes,
+        overrides: data.overrides,
+      });
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Network error' };
+    }
   };
 
   // Reset Permission Overrides with live Database persistence (supports single unit or array of units)
@@ -797,42 +905,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const res = await fetch('/api/permissions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': currentUserId || '',
+        },
         body: JSON.stringify(
           permissionIds && permissionIds.length > 0
-            ? { action: 'reset_module', userId: normId, permissionIds, unitIds: unitIdsList, unitId: unitIdsList?.[0] ?? null }
-            : { action: 'reset_all', userId: normId }
+            ? { action: 'reset_module', actorUserId: currentUserId, userId: normId, permissionIds, unitIds: unitIdsList, unitId: unitIdsList?.[0] ?? null }
+            : { action: 'reset_all', actorUserId: currentUserId, userId: normId }
         ),
       });
       const data = await res.json();
-      if (data.success && data.overrides) {
+      if (res.ok && data.success && data.overrides) {
         setOverrides(data.overrides);
         saveRbacCache({ overrides: data.overrides });
         return true;
       }
+      return false;
     } catch (err) {
       console.error('Failed to reset overrides in database:', err);
+      return false;
     }
-
-    // Local fallback
-    setOverrides((prev) => {
-      let filtered: UserPermissionOverride[];
-      if (permissionIds && permissionIds.length > 0) {
-        const cleanPermIds = permissionIds.map(Number);
-        const unitsToDelete = unitIdsList || [null];
-        filtered = prev.filter((ov) => {
-          if (!isSameUser(ov.user_id, userId)) return true;
-          if (!cleanPermIds.includes(Number(ov.permission_id))) return true;
-          const ovUnitId = ov.unit_id !== null && ov.unit_id !== undefined ? Number(ov.unit_id) : null;
-          return !unitsToDelete.some((delUId) => (delUId !== null && delUId !== undefined ? Number(delUId) === ovUnitId : ovUnitId === null));
-        });
-      } else {
-        filtered = prev.filter((ov) => !isSameUser(ov.user_id, userId));
-      }
-      saveRbacCache({ overrides: filtered });
-      return filtered;
-    });
-    return true;
   };
 
   // Assign Leader Units & Role with live Database persistence
@@ -849,9 +942,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const normId = normalizeUserId(userId);
     fetch('/api/permissions', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-id': currentUserId || '',
+      },
       body: JSON.stringify({
         action: 'assign_roles',
+        actorUserId: currentUserId,
         userId: normId,
         unitIds,
         roleId: effectiveRoleId,
@@ -861,7 +958,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((data) => {
         if (data.success && data.userRoles) {
           setUserRoles(data.userRoles);
-          saveRbacCache({ userRoles: data.userRoles });
+          if (data.userScopes) setUserScopes(data.userScopes);
+          saveRbacCache({ userRoles: data.userRoles, userScopes: data.userScopes });
         }
       })
       .catch((e) => console.error('Database role assignment error:', e));
@@ -1215,9 +1313,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Save to database
     fetch('/api/permissions', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-id': currentUserId || '',
+      },
       body: JSON.stringify({
         action: 'create_leader',
+        actorUserId: currentUserId,
         full_name: leaderData.full_name,
         email: leaderData.email,
         phone: leaderData.phone,
@@ -1229,10 +1331,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((data) => {
         if (data.success) {
           if (data.users) setUsers(data.users);
-          if (data.userRoles) {
-            setUserRoles(data.userRoles);
-            saveRbacCache({ users: data.users, userRoles: data.userRoles });
-          }
+          if (data.userRoles) setUserRoles(data.userRoles);
+          if (data.userScopes) setUserScopes(data.userScopes);
+          saveRbacCache({ users: data.users, userRoles: data.userRoles, userScopes: data.userScopes });
         }
       })
       .catch((e) => console.error('Database leader creation error:', e));
@@ -1289,10 +1390,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const res = await fetch('/api/members', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ memberId }),
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': currentUserId || '',
+        },
+        body: JSON.stringify({ memberId, actorUserId: currentUserId }),
       });
       const data = await res.json();
+      if (!res.ok || !data.success) {
+        await refreshPermissions();
+        return false;
+      }
 
       logAction({
         action_type: 'member_deleted',
@@ -1409,17 +1517,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const res = await fetch('/api/permissions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'delete_leader', userId }),
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': currentUserId || '',
+        },
+        body: JSON.stringify({ action: 'delete_leader', actorUserId: currentUserId, userId }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         if (data.users) setUsers(data.users);
         if (data.userRoles) setUserRoles(data.userRoles);
+        if (data.userScopes) setUserScopes(data.userScopes);
         if (data.overrides) setOverrides(data.overrides);
         saveRbacCache({
           users: data.users || [],
           userRoles: data.userRoles || [],
+          userScopes: data.userScopes || [],
           overrides: data.overrides || [],
         });
       }
@@ -1642,6 +1755,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginAsMember,
         logout,
         can,
+        currentUserScope,
+        userScopes,
+        mediaEvents,
         logAction,
         allUsers: users,
         accessibleUnits,
@@ -1680,6 +1796,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isPermissionsLoaded,
         isMembersLoaded,
         updatePermissionOverride,
+        setPermissionTogglesBatch,
+        applyRolePresetAndScope,
         resetPermissionOverrides,
         refreshPermissions,
       }}

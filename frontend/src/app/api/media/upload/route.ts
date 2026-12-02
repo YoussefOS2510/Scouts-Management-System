@@ -4,6 +4,9 @@ import path from 'path';
 import os from 'os';
 import { getDriveClient, loadOAuthTokens } from '@/lib/google-auth';
 import { query, sql } from '@/lib/db';
+import { buildActorPermissionContext } from '@/lib/server-permissions';
+import { checkPermission } from '@/lib/permissions';
+import { matchFolderToUnitId, matchesAssignedEvent } from '@/lib/media-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -122,59 +125,59 @@ export async function POST(request: NextRequest) {
     const destinationType = (formData.get('destinationType') as string) || 'event';
     const formTargetFolderId = formData.get('targetFolderId') as string | null;
     const targetFolderName = (formData.get('targetFolderName') as string) || (formData.get('eventName') as string) || 'General';
-    const allowedFolderIdsRaw = formData.get('allowedFolderIds') as string | null;
+    const targetEventId = (formData.get('eventId') as string | null) || formTargetFolderId;
 
-    const userId = (formData.get('userId') as string) || '';
-    const userEmail = ((formData.get('userEmail') as string) || '').toLowerCase();
+    const userId =
+      (formData.get('userId') as string) ||
+      request.headers.get('x-user-id') ||
+      request.headers.get('x-actor-user-id') ||
+      '';
 
-    // Specific security restriction: Christine Nabil is strictly limited to Morshdat A and Morshdat B
-    if (userId === 'u18' || userEmail === 'christine.nabil@scouts.org') {
-      const MORSHDAT_A_ID = '1zUwkjhsG-0y5me48Dgr5Fg1zNKgbr1ll';
-      const MORSHDAT_B_ID = '1rUHQZbcyJlB-z7Joxdb9AbHtXm-PMcj6';
-      const allowedChristineIds = [MORSHDAT_A_ID, MORSHDAT_B_ID];
-
-      const cleanTargetName = targetFolderName.trim().toLowerCase();
-      const isMorshdatFolder = cleanTargetName.includes('morshdat a') ||
-                               cleanTargetName.includes('morshdat b') ||
-                               cleanTargetName.includes('مرشدات a') ||
-                               cleanTargetName.includes('مرشدات b');
-
-      const isAllowedId = formTargetFolderId && (
-        allowedChristineIds.includes(formTargetFolderId) ||
-        formTargetFolderId.includes('Morshdat A') ||
-        formTargetFolderId.includes('Morshdat B') ||
-        formTargetFolderId === 'unit-7' ||
-        formTargetFolderId === 'unit-8'
+    if (!userId) {
+      await fs.promises.unlink(stagingPath).catch(() => {});
+      return NextResponse.json(
+        { error: 'Unauthorized: userId is required for media upload' },
+        { status: 401 }
       );
-
-      if (destinationType !== 'team' || (!isAllowedId && !isMorshdatFolder)) {
-        return NextResponse.json(
-          { error: 'Unauthorized: Christine Nabil is only authorized to upload media to Morshdat A and Morshdat B folders.' },
-          { status: 403 }
-        );
-      }
     }
 
-    // Enforce team-scoped upload restrictions for media leaders assigned to specific teams
-    if (allowedFolderIdsRaw) {
-      try {
-        const allowedIds: string[] = JSON.parse(allowedFolderIdsRaw);
-        if (Array.isArray(allowedIds) && allowedIds.length > 0) {
-          if (destinationType !== 'team') {
-            return NextResponse.json(
-              { error: 'Media leaders assigned to teams can only upload to team folders.' },
-              { status: 403 }
-            );
-          }
-          if (formTargetFolderId && !allowedIds.includes(formTargetFolderId)) {
-            return NextResponse.json(
-              { error: 'Unauthorized: Destination folder is outside your assigned team folders.' },
-              { status: 403 }
-            );
-          }
+    const actorContext = await buildActorPermissionContext(userId);
+    if (!checkPermission(actorContext.ctx, 'media.upload')) {
+      await fs.promises.unlink(stagingPath).catch(() => {});
+      return NextResponse.json(
+        { error: 'Forbidden: Missing media.upload permission' },
+        { status: 403 }
+      );
+    }
+
+    if (actorContext.scope.scope_type !== 'global') {
+      if (destinationType === 'team') {
+        const resolvedTargetUnitId =
+          (unitIdRaw && !isNaN(Number(unitIdRaw)) ? Number(unitIdRaw) : null) ??
+          matchFolderToUnitId(targetFolderName, formTargetFolderId);
+
+        if (!resolvedTargetUnitId || !actorContext.effectiveUnitIds.includes(resolvedTargetUnitId)) {
+          await fs.promises.unlink(stagingPath).catch(() => {});
+          return NextResponse.json(
+            { error: 'Forbidden: Target team folder is outside your assigned unit_ids scope.' },
+            { status: 403 }
+          );
         }
-      } catch (parseErr) {
-        console.warn('[MediaUpload] Failed to parse allowedFolderIds JSON:', parseErr);
+        targetUnitId = resolvedTargetUnitId;
+      } else {
+        const allowedEvents = actorContext.scope.event_ids || [];
+        if (
+          !matchesAssignedEvent(
+            { id: formTargetFolderId, name: targetFolderName, eventId: targetEventId },
+            allowedEvents
+          )
+        ) {
+          await fs.promises.unlink(stagingPath).catch(() => {});
+          return NextResponse.json(
+            { error: 'Forbidden: Target event folder is outside your assigned event_ids scope.' },
+            { status: 403 }
+          );
+        }
       }
     }
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query, sql } from '@/lib/db';
+import { query, checkLeaderPermission, sql } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -522,6 +522,32 @@ export async function DELETE(request: NextRequest) {
     }
 
     const eventData = sess[0];
+
+    const actorUserId =
+      searchParams.get('actorUserId') ||
+      request.headers.get('x-user-id') ||
+      null;
+    if (actorUserId && isUUID(actorUserId)) {
+      const [canEditHist, canDeleteRecords, roleRows] = await Promise.all([
+        checkLeaderPermission(actorUserId, 'attendance.edit_history', Number(eventData.unit_id)),
+        checkLeaderPermission(actorUserId, 'members.delete', Number(eventData.unit_id)),
+        query<{ name: string; email: string }>(
+          `SELECT r.name, u.email FROM users u LEFT JOIN user_roles ur ON ur.user_id = u.id LEFT JOIN roles r ON r.id = ur.role_id WHERE u.id = @uid`,
+          { uid: { type: sql.UniqueIdentifier, value: actorUserId } }
+        ),
+      ]);
+      const isSysOrGen = roleRows.some(
+        (r) =>
+          r.email?.toLowerCase() === 'admin@scouts.org' ||
+          ['system_admin', 'admin', 'general_leader'].includes(r.name)
+      );
+      if (!canEditHist || (!canDeleteRecords && !isSysOrGen)) {
+        return NextResponse.json(
+          { success: false, error: 'Forbidden: Deleting attendance sessions requires attendance.edit_history and members.delete (or admin)' },
+          { status: 403 }
+        );
+      }
+    }
 
     // Delete attendance session (records cascade delete)
     await query(`DELETE FROM attendance_sessions WHERE id = @id`, [

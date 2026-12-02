@@ -122,7 +122,7 @@ export interface Role {
 export interface Permission {
   id: number;
   key: string;
-  category: 'members' | 'attendance' | 'inventory' | 'media' | 'admin' | 'scout';
+  category: 'members' | 'attendance' | 'inventory' | 'handicrafts' | 'media' | 'admin' | 'scout';
   description_en: string;
   description_ar: string;
 }
@@ -140,6 +140,47 @@ export interface UserPermissionOverride {
   permission_id: number;
   unit_id?: number | null;
   is_granted: boolean;
+}
+
+export type ScopeType = 'global' | 'sector' | 'age_group' | 'teams' | 'events';
+export type RolePattern = 'A' | 'B' | 'C' | null;
+export type RoleName =
+  | 'system_admin'
+  | 'general_leader'
+  | 'sector_leader'
+  | 'general_group_leader'
+  | 'group_leader'
+  | 'media_leader'
+  | 'inventory_leader'
+  | 'handicrafts_leader'
+  | 'secretary_leader'
+  | 'secretary'
+  | 'scout';
+
+export interface UserScope {
+  id?: number;
+  user_id: string;
+  scope_type: ScopeType;
+  sector?: 'boys' | 'girls' | null;
+  include_gawala?: boolean;
+  stage_group?: string | null;
+  age_gender?: 'male' | 'female' | null;
+  unit_ids: number[];
+  event_ids: string[];
+  role_pattern?: RolePattern;
+  updated_by?: string | null;
+  updated_at?: string;
+}
+
+export interface MediaEventItem {
+  id: string;
+  name: string;
+  drive_folder_id?: string | null;
+}
+
+export interface PermissionTargetContext {
+  unitId?: number | null;
+  eventId?: string | null;
 }
 
 export type AttendanceStatus = 'present' | 'absent' | 'excused' | 'late';
@@ -198,6 +239,11 @@ export interface Booking {
   purpose: string;
   status: BookingStatus;
   approved_by?: string | null;
+  reviewed_by_user_id?: string | null;
+  reviewed_at?: string | null;
+  reviewer_name?: string | null;
+  approver_name?: string | null;
+  requester_name?: string | null;
   created_at: string;
   items: BookingItem[];
 }
