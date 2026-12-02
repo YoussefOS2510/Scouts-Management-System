@@ -175,7 +175,7 @@ export const INITIAL_ROLE_PERMISSIONS: { roleId: number; permissionId: number }[
   // 8. sector_leader
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 21, 22, 25, 26].map((pId) => ({ roleId: 8, permissionId: pId })),
   // 4. general_group_leader
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 21, 22, 25].map((pId) => ({ roleId: 4, permissionId: pId })),
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 16, 21, 22, 25].map((pId) => ({ roleId: 4, permissionId: pId })),
   // 5. group_leader
   ...[1, 9, 10, 21, 22].map((pId) => ({ roleId: 5, permissionId: pId })),
   // 6. media_leader
@@ -185,9 +185,9 @@ export const INITIAL_ROLE_PERMISSIONS: { roleId: number; permissionId: number }[
   // 9. handicrafts_leader (Pattern A default)
   ...[1, 21, 22].map((pId) => ({ roleId: 9, permissionId: pId })),
   // 10. secretary_leader
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 21, 22, 25].map((pId) => ({ roleId: 10, permissionId: pId })),
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 16, 17, 21, 22, 25].map((pId) => ({ roleId: 10, permissionId: pId })),
   // 11. secretary (strictly NO delete #25)
-  ...[1, 2, 4, 5, 6, 7, 8, 9, 10, 15, 21, 22].map((pId) => ({ roleId: 11, permissionId: pId })),
+  ...[1, 2, 4, 5, 6, 7, 8, 9, 10, 21, 22].map((pId) => ({ roleId: 11, permissionId: pId })),
   // 7. scout
   ...[18, 19, 20].map((pId) => ({ roleId: 7, permissionId: pId })),
 ];

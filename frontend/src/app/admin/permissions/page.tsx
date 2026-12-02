@@ -421,12 +421,10 @@ export default function PermissionsMatrixPage() {
     handiApprove || handiManage ? 'approve_manage' : handiBook ? 'request' : 'none';
 
   const hasMedia = checkPermission(selectedPermContext, 'media.upload') || checkPermission(selectedPermContext, 'media.view_all');
-  const hasDelegation = checkPermission(selectedPermContext, 'users.manage_roles');
-  const t8Mode: 'none' | 'media' | 'delegation' | 'both' =
-    hasMedia && hasDelegation ? 'both' : hasMedia ? 'media' : hasDelegation ? 'delegation' : 'none';
+  const hasManagePermissions = checkPermission(selectedPermContext, 'users.manage_roles');
 
-  // Exactly 8 capability toggle cards (used for rendering & count validation)
-  const EIGHT_TOGGLE_IDS = [
+  // 9 capability toggle cards (used for rendering & count validation)
+  const QUICK_TOGGLE_IDS = [
     'team_roster_view',
     'member_edit_promote',
     'delete_records',
@@ -434,7 +432,8 @@ export default function PermissionsMatrixPage() {
     'attendance_reports',
     'inventory_access',
     'handicrafts_access',
-    'media_and_delegation',
+    'media_access',
+    'manage_permissions',
   ] as const;
 
   const handleCreateLeader = async (e: React.FormEvent) => {
@@ -1003,13 +1002,13 @@ export default function PermissionsMatrixPage() {
         </div>
       </div>
 
-      {/* Section 2: Strictly 8 Simplified Quick-Toggle Capability Modules */}
+      {/* Section 2: 9 Simplified Quick-Toggle Capability Modules */}
       <div className="bg-white dark:bg-[#121214] p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
           <div>
             <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>{language === 'ar' ? 'الصلاحيات المبسطة (٨ مفاتيح تحكم)' : 'Quick-Toggle Capabilities (8 Controls)'}</span>
+              <span>{language === 'ar' ? 'الصلاحيات المبسطة (٩ مفاتيح تحكم)' : 'Quick-Toggle Capabilities (9 Controls)'}</span>
             </h2>
             <p className="text-xs text-zinc-500 mt-0.5">
               {language === 'ar'
@@ -1018,11 +1017,11 @@ export default function PermissionsMatrixPage() {
             </p>
           </div>
           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
-            {EIGHT_TOGGLE_IDS.length} / 8
+            {QUICK_TOGGLE_IDS.length} / 9
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5" data-testid="eight-toggles-grid">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5" data-testid="quick-toggles-grid">
           {/* 1. Team Roster View (members.view) */}
           <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="1">
             <div className="flex items-start gap-3">
@@ -1323,7 +1322,7 @@ export default function PermissionsMatrixPage() {
             </div>
           </div>
 
-          {/* 8. Media & Sub-Leader Delegation */}
+          {/* 8. Media Access */}
           <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="8">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0">
@@ -1331,36 +1330,77 @@ export default function PermissionsMatrixPage() {
               </div>
               <div>
                 <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                  {language === 'ar' ? '٨. الإعلام وتفويض القادة الفرعيين' : '8. Media & Sub-Leader Delegation'}
+                  {language === 'ar' ? '٨. صلاحيات الإعلام (Media Access)' : '8. Media Access'}
                 </h3>
                 <p className="text-xs text-zinc-500 mt-1">
                   {language === 'ar'
-                    ? 'رفع ومشاهدة الوسائط (حسب النطاق) وإدارة صلاحيات القادة التابعين.'
-                    : 'Media upload/view (scope-bounded) and subordinate leader delegation.'}
+                    ? 'رفع ومشاهدة الوسائط والملفات ضمن الفرق أو الفعاليات المخصصة.'
+                    : 'Upload and view media within assigned teams or events.'}
                 </p>
               </div>
             </div>
-            <div className="grid grid-cols-4 gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
-              {[
-                { key: 'none', ar: 'مقفولة', en: 'None', grants: [] as number[], revokes: [13, 14, 15], reqPerm: 'media.upload' },
-                { key: 'media', ar: 'إعلام فقط', en: 'Media', grants: [13, 14], revokes: [15], reqPerm: 'media.upload' },
-                { key: 'delegation', ar: 'تفويض فقط', en: 'Delegate', grants: [15], revokes: [13, 14], reqPerm: 'users.manage_roles' },
-                { key: 'both', ar: 'كلاهما', en: 'Both', grants: [13, 14, 15], revokes: [], reqPerm: 'users.manage_roles' },
-              ].map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  disabled={isSelectedUserSystemAdmin || !canActorTogglePerm(opt.reqPerm)}
-                  onClick={() => applyToggleBatch(opt.grants, opt.revokes, `Media/Delegation: ${opt.en}`, opt.ar)}
-                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                    t8Mode === opt.key
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700'
-                  }`}
-                >
-                  {language === 'ar' ? opt.ar : opt.en}
-                </button>
-              ))}
+            <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <button
+                type="button"
+                disabled={isSelectedUserSystemAdmin || !canActorTogglePerm('media.upload')}
+                onClick={() =>
+                  applyToggleBatch(
+                    hasMedia ? [] : [13, 14],
+                    hasMedia ? [13, 14] : [],
+                    'Media Access',
+                    'صلاحيات الإعلام'
+                  )
+                }
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  hasMedia
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                }`}
+              >
+                {hasMedia ? <Check className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                <span>{hasMedia ? (language === 'ar' ? 'مفتوحة' : 'Enabled') : (language === 'ar' ? 'مقفولة' : 'Disabled')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 9. Manage Permissions (users.manage_roles) */}
+          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="9">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 flex items-center justify-center text-violet-600 dark:text-violet-400 shrink-0">
+                <UserCog className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  {language === 'ar' ? '٩. إدارة الصلاحيات (Manage Permissions)' : '9. Manage Permissions'}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {language === 'ar'
+                    ? 'تعديل الأدوار والفرق وصلاحيات القادة التابعين ضمن نطاقه.'
+                    : 'Assign roles, team scopes, and permissions for subordinate leaders within scope.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <button
+                type="button"
+                disabled={isSelectedUserSystemAdmin || !canActorTogglePerm('users.manage_roles')}
+                onClick={() =>
+                  applyToggleBatch(
+                    hasManagePermissions ? [] : [15],
+                    hasManagePermissions ? [15] : [],
+                    'Manage Permissions',
+                    'إدارة الصلاحيات'
+                  )
+                }
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  hasManagePermissions
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                }`}
+              >
+                {hasManagePermissions ? <Check className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                <span>{hasManagePermissions ? (language === 'ar' ? 'مفتوحة' : 'Enabled') : (language === 'ar' ? 'مقفولة' : 'Disabled')}</span>
+              </button>
             </div>
           </div>
         </div>

@@ -162,7 +162,7 @@ export function getPresetDefaultPermissionIds(
     case 'sector_leader':
       return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 21, 22, 25, 26];
     case 'general_group_leader':
-      return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 21, 22, 25];
+      return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 16, 21, 22, 25];
     case 'group_leader':
       return [1, 9, 10, 21, 22];
     case 'media_leader':
@@ -172,9 +172,9 @@ export function getPresetDefaultPermissionIds(
     case 'handicrafts_leader':
       return [1, 21, 22];
     case 'secretary_leader':
-      return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 21, 22, 25];
+      return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 16, 17, 21, 22, 25];
     case 'secretary':
-      return [1, 2, 4, 5, 6, 7, 8, 9, 10, 15, 21, 22];
+      return [1, 2, 4, 5, 6, 7, 8, 9, 10, 21, 22];
     case 'scout':
       return [18, 19, 20];
     default:
