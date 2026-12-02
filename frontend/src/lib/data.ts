@@ -99,79 +99,97 @@ export const INITIAL_MEMBERS: Member[] = [];
 export const INITIAL_USERS: User[] = [];
 
 export const INITIAL_ROLES: Role[] = [
-  { id: 1, name: 'admin', description: 'System Administrator (أدمن النظام) - Full unrestricted CRUD access, statistics, and system administration' },
-  { id: 2, name: 'group_leader', description: 'Group Leader (قائد الفوج) - Global view-only access, executive and team analytics' },
-  { id: 3, name: 'quartermaster', description: 'Quartermaster (أمين العهدة) - Manages equipment, approves bookings, logs item condition' },
-  { id: 4, name: 'section_leader', description: 'Section Leader (قائد وحدة / مرحلة) - Scoped to unit, attendance, members, promotions' },
-  { id: 5, name: 'assistant_leader', description: 'Assistant Leader (مساعد قائد) - Scoped to unit, attendance marking, contacts viewing' },
-  { id: 6, name: 'media_officer', description: 'Media Officer (مسؤول الإعلام) - Media uploads and Drive archive management' },
+  { id: 1, name: 'system_admin', description: 'System Administrator (مدير النظام) - Full global access including technical system logs' },
+  { id: 2, name: 'general_leader', description: 'General Leader (القائد العام) - Full global operational access and leader management' },
+  { id: 8, name: 'sector_leader', description: 'Sector Leader (قائد قطاع) - Full operational control across Boys or Girls sector' },
+  { id: 4, name: 'general_group_leader', description: 'General Group Leader (قائد مرحلة عام) - Full operational access for a single-gender age group' },
+  { id: 5, name: 'group_leader', description: 'Group Leader (قائد فرقة) - Scoped team roster view and gear/handicrafts booking requests' },
+  { id: 6, name: 'media_leader', description: 'Media Leader (قائد الإعلام) - Global, team, event, or hybrid media access' },
+  { id: 3, name: 'inventory_leader', description: 'Inventory Leader (قائد العهدة) - Equipment requests, warehouse stock, or global approvals (Patterns A/B/C)' },
+  { id: 9, name: 'handicrafts_leader', description: 'Handicrafts Leader (قائد الأشغال اليدوية) - Handicrafts requests, stock, or global approvals (Patterns A/B/C)' },
+  { id: 10, name: 'secretary_leader', description: 'Secretary Leader (قائد السكرتارية) - Global member CRUD, attendance, analytics, and leader management' },
+  { id: 11, name: 'secretary', description: 'Secretary (سكرتير فرقة) - Team-scoped member create/edit and attendance (no delete)' },
+  { id: 7, name: 'scout', description: 'Scout (كشاف) - Youth portal access scoped to personal attendance stats and historical team media' },
+];
+
+export interface RolePresetMeta {
+  id: number;
+  name: string;
+  label_en: string;
+  label_ar: string;
+  defaultScopeType: 'global' | 'sector' | 'age_group' | 'teams' | 'events';
+  rank: number;
+  hasPatterns?: boolean;
+  defaultPattern?: 'A' | 'B' | 'C';
+}
+
+export const ROLE_PRESETS_METADATA: RolePresetMeta[] = [
+  { id: 1, name: 'system_admin', label_en: 'System Administrator', label_ar: 'مدير النظام', defaultScopeType: 'global', rank: 100 },
+  { id: 2, name: 'general_leader', label_en: 'General Leader', label_ar: 'القائد العام', defaultScopeType: 'global', rank: 90 },
+  { id: 10, name: 'secretary_leader', label_en: 'Secretary Leader', label_ar: 'قائد السكرتارية', defaultScopeType: 'global', rank: 80 },
+  { id: 8, name: 'sector_leader', label_en: 'Sector Leader', label_ar: 'قائد قطاع', defaultScopeType: 'sector', rank: 70 },
+  { id: 4, name: 'general_group_leader', label_en: 'General Group Leader', label_ar: 'قائد مرحلة عام', defaultScopeType: 'age_group', rank: 60 },
+  { id: 11, name: 'secretary', label_en: 'Secretary (Team)', label_ar: 'سكرتير فرقة', defaultScopeType: 'teams', rank: 50 },
+  { id: 5, name: 'group_leader', label_en: 'Group Leader', label_ar: 'قائد فرقة', defaultScopeType: 'teams', rank: 40 },
+  { id: 6, name: 'media_leader', label_en: 'Media Leader', label_ar: 'قائد الإعلام', defaultScopeType: 'teams', rank: 40 },
+  { id: 3, name: 'inventory_leader', label_en: 'Inventory Leader', label_ar: 'قائد العهدة', defaultScopeType: 'teams', rank: 40, hasPatterns: true, defaultPattern: 'A' },
+  { id: 9, name: 'handicrafts_leader', label_en: 'Handicrafts Leader', label_ar: 'قائد الأشغال اليدوية', defaultScopeType: 'teams', rank: 40, hasPatterns: true, defaultPattern: 'A' },
+  { id: 7, name: 'scout', label_en: 'Scout (Youth)', label_ar: 'كشاف', defaultScopeType: 'teams', rank: 10 },
 ];
 
 export const INITIAL_PERMISSIONS: Permission[] = [
-  { id: 1, key: 'members.view', category: 'members', description_en: 'View member roster and basic contacts', description_ar: 'عرض كشف الأعضاء وبيانات الاتصال الأساسية' },
-  { id: 2, key: 'members.create_edit', category: 'members', description_en: 'Add/edit member profiles and church details', description_ar: 'إضافة وتعديل بيانات الأعضاء وبيانات الكنيسة' },
+  { id: 1, key: 'members.view', category: 'members', description_en: 'View member roster and basic contact info for assigned scope', description_ar: 'عرض كشف الأعضاء وبيانات الاتصال الأساسية' },
+  { id: 2, key: 'members.create_edit', category: 'members', description_en: 'Add and edit member profiles and church details (no delete)', description_ar: 'إضافة وتعديل بيانات الأعضاء وبيانات الكنيسة (بدون حذف)' },
+  { id: 25, key: 'members.delete', category: 'members', description_en: 'Permanently delete scout members from rosters', description_ar: 'حذف الأعضاء نهائياً من كشوف الفرق' },
   { id: 3, key: 'members.view_confidential', category: 'members', description_en: 'View father of confession, spiritual notes, and medical alerts', description_ar: 'الاطلاع على أب الاعتراف والملاحظات الروحية والطبية السرية' },
   { id: 4, key: 'members.promote', category: 'members', description_en: 'Execute annual stage promotions', description_ar: 'تنفيذ حركة التصعيد السنوي للمراحل' },
   { id: 5, key: 'attendance.take', category: 'attendance', description_en: 'Mark and submit active attendance sessions', description_ar: 'تسجيل وحفظ جلسات الحضور والغياب النشطة' },
   { id: 6, key: 'attendance.edit_history', category: 'attendance', description_en: 'Modify past attendance sessions', description_ar: 'تعديل سجلات وجلسات الحضور السابقة' },
   { id: 7, key: 'attendance.export', category: 'attendance', description_en: 'Export attendance rosters to CSV/Excel', description_ar: 'تصدير كشوف الحضور إلى ملفات إكسيل' },
-  { id: 8, key: 'attendance.analytics', category: 'attendance', description_en: 'View attendance analytics and performance metrics for the team', description_ar: 'استعراض تحليلات الحضور ومؤشرات الأداء للفرق الكشفية' },
-  { id: 9, key: 'inventory.view', category: 'inventory', description_en: 'View inventory catalog and real-time availability', description_ar: 'استعراض كتالوج العهدة والأرصدة المتاحة للطلب' },
-  { id: 10, key: 'inventory.book', category: 'inventory', description_en: 'Submit equipment checkout requests', description_ar: 'تقديم طلبات حجز واستعارة مهمات العهدة' },
-  { id: 11, key: 'inventory.manage', category: 'inventory', description_en: 'Add/delete inventory items and adjust counts', description_ar: 'إدارة المهمات وتعديل الكميات الإجمالية وحالتها' },
-  { id: 12, key: 'inventory.approve', category: 'inventory', description_en: 'Approve or reject checkout requests', description_ar: 'الموافقة على أو رفض طلبات حجز واستعارة العهدة' },
-  { id: 13, key: 'media.upload', category: 'media', description_en: 'Upload event photos/videos to the staging queue', description_ar: 'رفع صور وفيديوهات الفعاليات إلى طابور المعالجة' },
-  { id: 14, key: 'media.view_all', category: 'media', description_en: 'Access organizational Drive archives', description_ar: 'الوصول إلى كامل أرشيف الوسائط السحابي للفوج' },
-  { id: 15, key: 'users.manage_roles', category: 'admin', description_en: 'Adjust roles, scopes, and custom toggle overrides', description_ar: 'إدارة أدوار القادة ونطاقات الفرق وتعديل الصلاحيات المخصصة' },
-  { id: 16, key: 'admin.analytics', category: 'admin', description_en: 'Access executive analytics and performance metrics', description_ar: 'الوصول إلى التحليلات التنفيذية الشاملة للفوج' },
-  { id: 17, key: 'admin.audit_logs', category: 'admin', description_en: 'View and track all actions executed by leaders', description_ar: 'سجل التدقيق الشامل ومتابعة كافة عمليات القادة بالمنظومة' },
+  { id: 8, key: 'attendance.analytics', category: 'attendance', description_en: 'View attendance analytics and performance metrics for assigned scope', description_ar: 'استعراض تحليلات الحضور ومؤشرات الأداء للفرق الكشفية' },
+  { id: 9, key: 'inventory.view', category: 'inventory', description_en: 'View inventory catalog and availability', description_ar: 'استعراض كتالوج العهدة والأرصدة المتاحة للطلب' },
+  { id: 10, key: 'inventory.book', category: 'inventory', description_en: 'Submit equipment checkout requests on behalf of assigned team(s)', description_ar: 'تقديم طلبات حجز واستعارة مهمات العهدة' },
+  { id: 11, key: 'inventory.manage', category: 'inventory', description_en: 'Add, edit, and delete inventory items and stock counts', description_ar: 'إدارة المهمات وتعديل الكميات الإجمالية وحالتها' },
+  { id: 12, key: 'inventory.approve', category: 'inventory', description_en: 'Approve or reject checkout requests across all teams', description_ar: 'الموافقة على أو رفض طلبات حجز واستعارة العهدة' },
+  { id: 21, key: 'handicrafts.view', category: 'handicrafts', description_en: 'View handicrafts catalog and availability', description_ar: 'استعراض كتالوج الأشغال اليدوية والكميات المتاحة' },
+  { id: 22, key: 'handicrafts.book', category: 'handicrafts', description_en: 'Submit handicrafts booking requests on behalf of assigned team(s)', description_ar: 'تقديم طلبات حجز واستعارة خامات الأشغال اليدوية' },
+  { id: 23, key: 'handicrafts.manage', category: 'handicrafts', description_en: 'Add, edit, and delete handicrafts items and stock counts', description_ar: 'إضافة وتعديل وحذف خامات الأشغال اليدوية والكميات' },
+  { id: 24, key: 'handicrafts.approve', category: 'handicrafts', description_en: 'Approve or reject handicrafts requests across all teams', description_ar: 'الموافقة على أو رفض طلبات حجز الأشغال اليدوية' },
+  { id: 13, key: 'media.upload', category: 'media', description_en: 'Upload photos/videos to queues matching assigned team(s) and/or event(s)', description_ar: 'رفع صور وفيديوهات الفعاليات إلى طابور المعالجة' },
+  { id: 14, key: 'media.view_all', category: 'media', description_en: 'Access media folders matching assigned scope', description_ar: 'الوصول إلى أرشيف الوسائط السحابي حسب النطاق' },
+  { id: 26, key: 'media.manage_events', category: 'media', description_en: 'Grant/assign event-specific media access and manage media folders', description_ar: 'إدارة مجلدات الفعاليات ومنح صلاحيات إعلام الفعاليات' },
+  { id: 15, key: 'users.manage_roles', category: 'admin', description_en: 'Assign roles, edit team assignments, and toggle permissions for subordinate leaders within own scope', description_ar: 'إدارة أدوار القادة ونطاقات الفرق وتعديل الصلاحيات المخصصة' },
+  { id: 16, key: 'admin.analytics', category: 'admin', description_en: 'Access executive analytics and performance metrics within assigned scope', description_ar: 'الوصول إلى التحليلات التنفيذية الشاملة' },
+  { id: 17, key: 'admin.audit_logs', category: 'admin', description_en: 'View operational audit logs', description_ar: 'سجل التدقيق الشامل ومتابعة عمليات القادة بالمنظومة' },
+  { id: 27, key: 'admin.system_logs', category: 'admin', description_en: 'View technical system diagnostics, API error logs, auth logs, and background worker health', description_ar: 'عرض سجلات النظام التقنية وأخطاء الخادم وحالة المعالجة' },
   { id: 18, key: 'scout.portal.view', category: 'scout', description_en: 'Access the dedicated Scout Space portal', description_ar: 'الدخول إلى عرين الكشاف واستعراض الملف الشخصي' },
-  { id: 19, key: 'scout.attendance.view_self', category: 'scout', description_en: 'View personal attendance statistics and records', description_ar: 'الاطلاع على سجل ونسبة الحضور والأوسمة الشخصية' },
+  { id: 19, key: 'scout.attendance.view_self', category: 'scout', description_en: 'View personal attendance statistics and badges', description_ar: 'الاطلاع على سجل ونسبة الحضور والأوسمة الشخصية' },
   { id: 20, key: 'scout.media.view_team_history', category: 'scout', description_en: 'Access historical team photo folders matching progression', description_ar: 'استعراض ألبومات وصور الفرق الكشفية التي انتمى إليها الكشاف' },
 ];
 
 export const INITIAL_ROLE_PERMISSIONS: { roleId: number; permissionId: number }[] = [
-  // 1. Admin gets ALL permissions 1..20
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((pId) => ({ roleId: 1, permissionId: pId })),
-
-  // 2. Group Leader: View-only & analytics (1, 7, 8, 9, 14, 16, 17)
-  ...[1, 7, 8, 9, 14, 16, 17].map((pId) => ({ roleId: 2, permissionId: pId })),
-
-  // 3. Quartermaster: Inventory full control (9, 10, 11, 12)
-  { roleId: 3, permissionId: 9 },
-  { roleId: 3, permissionId: 10 },
-  { roleId: 3, permissionId: 11 },
-  { roleId: 3, permissionId: 12 },
-
-  // 4. Section Leader: Scoped unit management (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13)
-  { roleId: 4, permissionId: 1 },
-  { roleId: 4, permissionId: 2 },
-  { roleId: 4, permissionId: 3 },
-  { roleId: 4, permissionId: 4 },
-  { roleId: 4, permissionId: 5 },
-  { roleId: 4, permissionId: 6 },
-  { roleId: 4, permissionId: 7 },
-  { roleId: 4, permissionId: 8 },
-  { roleId: 4, permissionId: 9 },
-  { roleId: 4, permissionId: 10 },
-  { roleId: 4, permissionId: 13 },
-
-  // 5. Assistant Leader: Scoped attendance taking & contacts (1, 5, 8, 9, 10, 13)
-  { roleId: 5, permissionId: 1 },
-  { roleId: 5, permissionId: 5 },
-  { roleId: 5, permissionId: 8 },
-  { roleId: 5, permissionId: 9 },
-  { roleId: 5, permissionId: 10 },
-  { roleId: 5, permissionId: 13 },
-
-  // 6. Media Officer: Media pipelines & Drive (13, 14)
-  { roleId: 6, permissionId: 13 },
-  { roleId: 6, permissionId: 14 },
-
-  // 7. Scout: Youth portal & personal memories (18, 19, 20)
-  { roleId: 7, permissionId: 18 },
-  { roleId: 7, permissionId: 19 },
-  { roleId: 7, permissionId: 20 },
+  // 1. system_admin: All 1..27
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27].map((pId) => ({ roleId: 1, permissionId: pId })),
+  // 2. general_leader: Operational 1..26 (no #27 admin.system_logs, no youth-only 18..20)
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26].map((pId) => ({ roleId: 2, permissionId: pId })),
+  // 8. sector_leader
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 21, 22, 25, 26].map((pId) => ({ roleId: 8, permissionId: pId })),
+  // 4. general_group_leader
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 21, 22, 25].map((pId) => ({ roleId: 4, permissionId: pId })),
+  // 5. group_leader
+  ...[1, 9, 10, 21, 22].map((pId) => ({ roleId: 5, permissionId: pId })),
+  // 6. media_leader
+  ...[13, 14].map((pId) => ({ roleId: 6, permissionId: pId })),
+  // 3. inventory_leader (Pattern A default)
+  ...[1, 9, 10].map((pId) => ({ roleId: 3, permissionId: pId })),
+  // 9. handicrafts_leader (Pattern A default)
+  ...[1, 21, 22].map((pId) => ({ roleId: 9, permissionId: pId })),
+  // 10. secretary_leader
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 21, 22, 25].map((pId) => ({ roleId: 10, permissionId: pId })),
+  // 11. secretary (strictly NO delete #25)
+  ...[1, 2, 4, 5, 6, 7, 8, 9, 10, 15, 21, 22].map((pId) => ({ roleId: 11, permissionId: pId })),
+  // 7. scout
+  ...[18, 19, 20].map((pId) => ({ roleId: 7, permissionId: pId })),
 ];
 
 // Live user roles are persisted in Microsoft SQL Server (dbo.user_roles)
@@ -186,6 +204,14 @@ export const INITIAL_EQUIPMENT_CATEGORIES: EquipmentCategory[] = [
   { id: 3, name: 'Pioneering & Ropes (حبال ومشاريع ريادية)' },
   { id: 4, name: 'Lighting & Electrical (إنارة وكهرباء)' },
   { id: 5, name: 'Sound & AV (صوتيات وإذاعة)' },
+];
+
+export const INITIAL_HANDICRAFT_CATEGORIES: EquipmentCategory[] = [
+  { id: 1, name: 'Paper & Foam (ورق وكرتون وفوم)' },
+  { id: 2, name: 'Colors & Painting (ألوان وفرش ورسم)' },
+  { id: 3, name: 'Cutting & Adhesives (مقصات وشمع ولاصق)' },
+  { id: 4, name: 'Fabrics, Threads & Beads (أقمشة وخيوط وخرز)' },
+  { id: 5, name: 'Wood, Clay & Crafts (خشب وصلصال وخامات متنوعة)' },
 ];
 
 // Live equipment items are persisted in Microsoft SQL Server (dbo.equipment)

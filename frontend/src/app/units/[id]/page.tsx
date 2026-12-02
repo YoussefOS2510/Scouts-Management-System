@@ -73,7 +73,7 @@ function UnitHubContent() {
 
   const {
     currentUser,
-    currentRole,
+    currentUserScope,
     isSuperAdmin,
     can,
     accessibleUnits,
@@ -93,9 +93,10 @@ function UnitHubContent() {
     getUnitRoles,
   } = useAuth();
 
-  const canViewAllUnits = isSuperAdmin || currentRole?.name === 'group_leader';
+  const canViewAllUnits = isSuperAdmin || currentUserScope?.scope_type === 'global';
   const canManageEvents = isSuperAdmin || can('attendance.take', unitId);
   const canManageMembers = isSuperAdmin || can('members.create_edit', unitId);
+  const canDeleteMembers = isSuperAdmin || can('members.delete', unitId);
   const canTakeAttendance = isSuperAdmin || can('attendance.take', unitId);
 
   // Unit metadata

@@ -9,146 +9,69 @@ import {
   INITIAL_PERMISSIONS,
   INITIAL_ROLE_PERMISSIONS,
   INITIAL_UNITS,
+  ROLE_PRESETS_METADATA,
 } from '../../../lib/data';
-import { checkPermission, getOverrideState, PermissionOverrideState, isSameUser } from '../../../lib/permissions';
+import {
+  checkPermission,
+  getOverrideState,
+  PermissionOverrideState,
+  isSameUser,
+  isRootAdminUser,
+  getUserScope,
+  resolveScopeUnitIds,
+  getRoleRank,
+  validateDelegationAction,
+} from '../../../lib/permissions';
+import { ScopeType, RolePattern, UserScope } from '../../../lib/types';
 import {
   ShieldCheck,
   ShieldAlert,
-  UserCheck,
   Users,
   CheckCircle2,
   XCircle,
   CalendarCheck,
-  Tent,
   Package,
   Camera,
-  BarChart3,
   HeartPulse,
   RotateCcw,
   Sparkles,
   ChevronDown,
   ChevronUp,
   Lock,
-  Unlock,
   Check,
   AlertCircle,
-  HelpCircle,
   Sliders,
   UserPlus,
   X,
   Plus,
   RefreshCw,
   Trash2,
+  Scissors,
+  Eye,
+  UserCog,
+  Globe,
+  Layers,
+  Calendar,
 } from 'lucide-react';
 
-interface CapabilityModule {
-  id: string;
-  icon: any;
-  color: string;
-  badgeBg: string;
-  title_ar: string;
-  title_en: string;
-  desc_ar: string;
-  desc_en: string;
-  primaryKey: string;
-  allKeys: string[];
-}
-
-const CAPABILITY_MODULES: CapabilityModule[] = [
-  {
-    id: 'attendance',
-    icon: CalendarCheck,
-    color: 'text-emerald-500 dark:text-emerald-400',
-    badgeBg: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-    title_ar: 'تسجيل الحضور والغياب',
-    title_en: 'Attendance & Roll Call',
-    desc_ar: 'تسجيل حضور وغياب الكشافة في الاجتماعات الأسبوعية ومتابعة تقارير الحضور.',
-    desc_en: 'Take weekly meeting attendance, mark absences, and view session attendance stats.',
-    primaryKey: 'attendance.take',
-    allKeys: ['attendance.take', 'attendance.edit_history', 'attendance.export', 'attendance.analytics'],
-  },
-  {
-    id: 'members',
-    icon: Users,
-    color: 'text-sky-500 dark:text-sky-400',
-    badgeBg: 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
-    title_ar: 'سجلات وبيانات الكشافة',
-    title_en: 'Scout Members Roster',
-    desc_ar: 'عرض كشوف الكشافة وتحديث بيانات الاتصال وأرقام الهواتف وتوزيع الطلائع.',
-    desc_en: 'View member profiles, update contact information, phone numbers, and manage patrols.',
-    primaryKey: 'members.view',
-    allKeys: ['members.view', 'members.create_edit', 'members.promote'],
-  },
-  {
-    id: 'confidential',
-    icon: HeartPulse,
-    color: 'text-amber-500 dark:text-amber-400',
-    badgeBg: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-    title_ar: 'البيانات السرية والطبية',
-    title_en: 'Spiritual & Medical Alerts',
-    desc_ar: 'بيانات خاصة: الاطلاع على اسم أب الاعتراف والملاحظات الروحية والحالات الطبية الطارئة.',
-    desc_en: 'Sensitive data: Father of confession, spiritual notes, and emergency medical alerts.',
-    primaryKey: 'members.view_confidential',
-    allKeys: ['members.view_confidential'],
-  },
-  {
-    id: 'equipment',
-    icon: Tent,
-    color: 'text-indigo-500 dark:text-indigo-400',
-    badgeBg: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
-    title_ar: 'حجز عهدة ومخيمات',
-    title_en: 'Gear Requests & Camp Equipment',
-    desc_ar: 'يشوف العهدة ويطلب حجز خيام وأدوات للأنشطة والمعسكرات.',
-    desc_en: 'Browse equipment catalog and submit loan requests for tents, tools, and camp gear.',
-    primaryKey: 'inventory.book',
-    allKeys: ['inventory.view', 'inventory.book'],
-  },
-  {
-    id: 'inventory_admin',
-    icon: Package,
-    color: 'text-purple-500 dark:text-purple-400',
-    badgeBg: 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-    title_ar: 'إدارة مخزن ومستودع العهدة',
-    title_en: 'Warehouse & Inventory Control',
-    desc_ar: 'يضيف حاجات للمخزن ويوافق أو يرفض طلبات العهدة.',
-    desc_en: 'Add new items to warehouse inventory and approve/reject gear loan requests.',
-    primaryKey: 'inventory.manage',
-    allKeys: ['inventory.manage', 'inventory.approve'],
-  },
-  {
-    id: 'media',
-    icon: Camera,
-    color: 'text-cyan-500 dark:text-cyan-400',
-    badgeBg: 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800',
-    title_ar: 'رفع الصور وأرشيف Google Drive',
-    title_en: 'Photos & Google Drive Archive',
-    desc_ar: 'يرفع صور وفيديوهات الأنشطة والمعسكرات على مجلدات Google Drive.',
-    desc_en: 'Upload event photos and videos directly to Google Drive folders (Teams, Events).',
-    primaryKey: 'media.upload',
-    allKeys: ['media.upload', 'media.view_all'],
-  },
-  {
-    id: 'admin_analytics',
-    icon: BarChart3,
-    color: 'text-rose-500 dark:text-rose-400',
-    badgeBg: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
-    title_ar: 'التقارير وسجلات العمليات',
-    title_en: 'Troop Reports & Audit Logs',
-    desc_ar: 'يتابع إحصائيات الفوج وسجل شغل القادة.',
-    desc_en: 'View troop analytics, progression statistics, and full audit logs of leader activity.',
-    primaryKey: 'admin.analytics',
-    allKeys: ['admin.analytics', 'admin.audit_logs'],
-  },
+const AGE_STAGES = [
+  { key: 'cubs', boysLabelAr: 'أشبال (Cubs)', girlsLabelAr: 'زهرات (Brownies)', en: 'Cubs / Brownies (Grade 5–6)', boysStage: 'cubs', girlsStage: 'brownies' },
+  { key: 'scouts', boysLabelAr: 'كشافة (Scouts)', girlsLabelAr: 'مرشدات (Guides)', en: 'Scouts / Guides (Prep 1–3)', boysStage: 'scouts', girlsStage: 'guides' },
+  { key: 'advanced', boysLabelAr: 'متقدم (Motakadem)', girlsLabelAr: 'رائدات (Ra2edat)', en: 'Motakadem / Ra2edat (Sec 1–3)', boysStage: 'advanced_scouts', girlsStage: 'senior_guides' },
 ];
 
 export default function PermissionsMatrixPage() {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const {
+    currentUser,
+    currentRole,
+    currentUserScope,
     isSuperAdmin,
     can,
     logAction,
     userRoles,
-    assignLeaderUnits,
+    userScopes,
+    mediaEvents,
     allUsers,
     addLeader,
     deleteLeader,
@@ -156,262 +79,438 @@ export default function PermissionsMatrixPage() {
     permissions,
     roles,
     rolePermissions,
-    isDbConnected,
     updatePermissionOverride,
+    setPermissionTogglesBatch,
+    applyRolePresetAndScope,
     resetPermissionOverrides,
     refreshPermissions,
     isLoadingPermissions,
   } = useAuth();
 
-  const [mounted, setMounted] = useState<boolean>(false);
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
   }, []);
 
   const [selectedUserId, setSelectedUserId] = useState<string>('');
-  const [targetUnitId, setTargetUnitId] = useState<number>(5);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
-  // Add Leader Modal state
+  // Scope & Preset Form State
+  const [roleInput, setRoleInput] = useState<number>(5);
+  const [scopeTypeInput, setScopeTypeInput] = useState<ScopeType>('teams');
+  const [sectorInput, setSectorInput] = useState<'boys' | 'girls'>('boys');
+  const [includeGawalaInput, setIncludeGawalaInput] = useState<boolean>(false);
+  const [ageGenderInput, setAgeGenderInput] = useState<'male' | 'female'>('male');
+  const [ageStageKeyInput, setAgeStageKeyInput] = useState<string>('scouts');
+  const [unitIdsInput, setUnitIdsInput] = useState<number[]>([]);
+  const [eventIdsInput, setEventIdsInput] = useState<string[]>([]);
+  const [rolePatternInput, setRolePatternInput] = useState<RolePattern>(null);
+  const [isSavingScope, setIsSavingScope] = useState<boolean>(false);
+
+  // Add Leader Modal
   const [isAddLeaderModalOpen, setIsAddLeaderModalOpen] = useState(false);
   const [newLeaderName, setNewLeaderName] = useState('');
   const [newLeaderEmail, setNewLeaderEmail] = useState('');
   const [newLeaderPhone, setNewLeaderPhone] = useState('');
-  const [newLeaderRoleId, setNewLeaderRoleId] = useState<number>(4); // Section Leader
+  const [newLeaderRoleId, setNewLeaderRoleId] = useState<number>(5);
   const [newLeaderUnitIds, setNewLeaderUnitIds] = useState<number[]>([]);
-  const [newLeaderIsGlobal, setNewLeaderIsGlobal] = useState<boolean>(true);
-  const [addLeaderSuccessMsg, setAddLeaderSuccessMsg] = useState<string | null>(null);
 
-  // Delete Leader Modal state
+  // Delete Leader Modal
   const [isDeleteLeaderModalOpen, setIsDeleteLeaderModalOpen] = useState(false);
   const [isDeletingLeader, setIsDeletingLeader] = useState(false);
 
-  // Live SQL Server Permission check state
+  // Advanced Technical Drawer
+  const [showAdvancedMatrix, setShowAdvancedMatrix] = useState(false);
   const [testingPermKey, setTestingPermKey] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<{ permKey: string; isGranted: boolean } | null>(null);
 
-  // Multiple team assignment state for selected leader
-  const [assignedUnitIdsInput, setAssignedUnitIdsInput] = useState<number[]>([]);
-  const [isGlobalScopeInput, setIsGlobalScopeInput] = useState<boolean>(true);
-  const [assignedRoleInput, setAssignedRoleInput] = useState<number>(3);
-  const [assignSuccessMsg, setAssignSuccessMsg] = useState<string | null>(null);
-  const [resetSuccessMsg, setResetSuccessMsg] = useState<string | null>(null);
+  const effectiveRoles = roles.length > 0 ? roles : INITIAL_ROLES;
+  const effectivePermissions = permissions.length > 0 ? permissions : INITIAL_PERMISSIONS;
+  const effectiveRolePermissions = rolePermissions.length > 0 ? rolePermissions : INITIAL_ROLE_PERMISSIONS;
 
-  // Advanced technical view accordion toggle
-  const [showAdvancedMatrix, setShowAdvancedMatrix] = useState<boolean>(false);
+  const actorCtx = useMemo(
+    () => ({
+      userId: currentUser?.id || '',
+      userEmail: currentUser?.email || null,
+      roles: effectiveRoles,
+      userRoles,
+      userScopes,
+      units: INITIAL_UNITS,
+      permissions: effectivePermissions,
+      rolePermissions: effectiveRolePermissions,
+      overrides,
+    }),
+    [currentUser?.id, currentUser?.email, effectiveRoles, userRoles, userScopes, effectivePermissions, effectiveRolePermissions, overrides]
+  );
+
+  const actorRank = useMemo(() => {
+    if (isRootAdminUser(currentUser?.id, currentUser?.email)) return 100;
+    return getRoleRank(currentRole?.name);
+  }, [currentUser?.id, currentUser?.email, currentRole?.name]);
+
+  const actorEffectiveUnits = useMemo(() => {
+    if (!currentUserScope) return [];
+    return resolveScopeUnitIds(currentUserScope, INITIAL_UNITS);
+  }, [currentUserScope]);
+
+  // Filter manageable leaders for delegating leaders
+  const manageableUsers = useMemo(() => {
+    if (isSuperAdmin || currentRole?.name === 'general_leader') {
+      return allUsers;
+    }
+    return allUsers.filter((u) => {
+      if (isSameUser(u.id, currentUser?.id)) return false;
+      const check = validateDelegationAction({
+        actorCtx,
+        targetUserId: u.id,
+        targetEmail: u.email,
+        action: 'override',
+      });
+      return check.allowed;
+    });
+  }, [allUsers, isSuperAdmin, currentRole?.name, currentUser?.id, actorCtx]);
 
   const selectedUser = useMemo(() => {
+    const pool = manageableUsers.length > 0 ? manageableUsers : allUsers;
     return (
-      allUsers.find((u) => isSameUser(u.id, selectedUserId) || u.email === selectedUserId) ||
-      allUsers[0] ||
+      pool.find((u) => isSameUser(u.id, selectedUserId) || u.email === selectedUserId) ||
+      pool[0] ||
       ({ id: '', full_name: '', email: '', is_active: true } as any)
     );
-  }, [selectedUserId, allUsers]);
+  }, [selectedUserId, manageableUsers, allUsers]);
 
-  const selectedUserRoleAssignments = useMemo(() => {
-    return userRoles.filter(
-      (ur) => isSameUser(ur.user_id, selectedUser.id)
-    );
+  const selectedUserRoleAssignment = useMemo(() => {
+    return userRoles.find((ur) => isSameUser(ur.user_id, selectedUser.id)) || null;
   }, [selectedUser.id, userRoles]);
 
-  // Sync inputs when selected user changes
-  useEffect(() => {
-    const specificUnitIds = Array.from(
-      new Set(
-        selectedUserRoleAssignments
-          .filter((ur) => ur.unit_id !== null && ur.unit_id !== undefined)
-          .map((ur) => ur.unit_id as number)
-      )
-    );
-
-    if (specificUnitIds.length > 0) {
-      setAssignedUnitIdsInput(specificUnitIds);
-      setIsGlobalScopeInput(false);
-      setTargetUnitId(specificUnitIds[0]);
-    } else {
-      setAssignedUnitIdsInput([]);
-      setIsGlobalScopeInput(true);
-    }
-
-    if (selectedUserRoleAssignments[0]) {
-      setAssignedRoleInput(selectedUserRoleAssignments[0].role_id);
-    }
-  }, [selectedUser.id, selectedUserRoleAssignments]);
-
   const selectedRole = useMemo(() => {
-    if (selectedUserRoleAssignments.length === 0) return null;
-    return (
-      roles.find((r) => r.id === selectedUserRoleAssignments[0].role_id) ||
-      INITIAL_ROLES.find((r) => r.id === selectedUserRoleAssignments[0].role_id) ||
-      null
-    );
-  }, [selectedUserRoleAssignments, roles]);
+    if (!selectedUserRoleAssignment) return null;
+    return effectiveRoles.find((r) => Number(r.id) === Number(selectedUserRoleAssignment.role_id)) || null;
+  }, [selectedUserRoleAssignment, effectiveRoles]);
 
-  const assignedUnits = useMemo(() => {
-    const unitIds = Array.from(
-      new Set(
-        selectedUserRoleAssignments
-          .filter((ur) => ur.unit_id !== null && ur.unit_id !== undefined)
-          .map((ur) => ur.unit_id as number)
-      )
-    );
-    return INITIAL_UNITS.filter((u) => unitIds.includes(u.id));
-  }, [selectedUserRoleAssignments]);
+  const selectedUserScope = useMemo<UserScope>(() => {
+    return getUserScope(actorCtx, selectedUser.id);
+  }, [actorCtx, selectedUser.id]);
 
-  // Context for permission engine
-  const permContext = useMemo(() => {
-    return {
+  // Sync form state whenever selectedUser or their scope/role changes
+  useEffect(() => {
+    if (!selectedUser.id) return;
+    setRoleInput(selectedUserRoleAssignment?.role_id ?? 5);
+    setScopeTypeInput(selectedUserScope.scope_type || 'teams');
+    setSectorInput(selectedUserScope.sector === 'girls' ? 'girls' : 'boys');
+    setIncludeGawalaInput(Boolean(selectedUserScope.include_gawala));
+    setAgeGenderInput(selectedUserScope.age_gender === 'female' ? 'female' : 'male');
+    const sg = selectedUserScope.stage_group || 'scouts';
+    if (sg === 'cubs' || sg === 'brownies') setAgeStageKeyInput('cubs');
+    else if (sg === 'advanced_scouts' || sg === 'senior_guides') setAgeStageKeyInput('advanced');
+    else setAgeStageKeyInput('scouts');
+    setUnitIdsInput(selectedUserScope.unit_ids || []);
+    setEventIdsInput(selectedUserScope.event_ids || []);
+    setRolePatternInput(selectedUserScope.role_pattern ?? null);
+  }, [selectedUser.id, selectedUserRoleAssignment?.role_id, selectedUserScope]);
+
+  const selectedPermContext = useMemo(
+    () => ({
       userId: selectedUser.id,
-      roles: roles.length > 0 ? roles : INITIAL_ROLES,
+      userEmail: selectedUser.email,
+      roles: effectiveRoles,
       userRoles,
-      permissions: permissions.length > 0 ? permissions : INITIAL_PERMISSIONS,
-      rolePermissions: rolePermissions.length > 0 ? rolePermissions : INITIAL_ROLE_PERMISSIONS,
+      userScopes,
+      units: INITIAL_UNITS,
+      permissions: effectivePermissions,
+      rolePermissions: effectiveRolePermissions,
       overrides,
-    };
-  }, [selectedUser.id, overrides, userRoles, roles, permissions, rolePermissions]);
+    }),
+    [selectedUser.id, selectedUser.email, effectiveRoles, userRoles, userScopes, effectivePermissions, effectiveRolePermissions, overrides]
+  );
 
-  const handleSaveTeamAssignment = () => {
-    const finalUnitIds = isGlobalScopeInput ? [] : assignedUnitIdsInput;
-    const success = assignLeaderUnits(selectedUser.id, finalUnitIds, assignedRoleInput);
-    if (success) {
-      setAssignSuccessMsg(
-        language === 'ar'
-          ? `دور وفرق (${selectedUser.full_name}) اتحفظوا تمام!`
-          : `Role & Teams updated for (${selectedUser.full_name}) in database successfully!`
-      );
-      setTimeout(() => setAssignSuccessMsg(null), 3500);
+  const selectedEffectiveUnitIds = useMemo(
+    () => resolveScopeUnitIds(selectedUserScope, INITIAL_UNITS),
+    [selectedUserScope]
+  );
+
+  const isSelectedUserRootAdmin = isRootAdminUser(selectedUser.id, selectedUser.email);
+  const isSelectedUserSystemAdmin =
+    isSelectedUserRootAdmin || selectedRole?.name === 'system_admin' || selectedRole?.name === 'admin';
+  const isTargetSecretary = selectedRole?.name === 'secretary';
+
+  // Allowed role options for dropdown
+  const assignableRoles = useMemo(() => {
+    const isRoot = isRootAdminUser(currentUser?.id, currentUser?.email);
+    return ROLE_PRESETS_METADATA.filter((meta) => {
+      if (isRoot || currentRole?.name === 'system_admin') return true;
+      return meta.rank < actorRank && meta.name !== 'system_admin';
+    });
+  }, [currentUser?.id, currentUser?.email, currentRole?.name, actorRank]);
+
+  const showSuccess = (msg: string) => {
+    setErrorBanner(null);
+    setSuccessBanner(msg);
+    setTimeout(() => setSuccessBanner(null), 4000);
+  };
+
+  const showError = (msg: string) => {
+    setSuccessBanner(null);
+    setErrorBanner(msg);
+    setTimeout(() => setErrorBanner(null), 5000);
+  };
+
+  // Build scope payload from current form state
+  const buildCurrentScopePayload = (
+    overrideScopeType?: ScopeType,
+    overridePattern?: RolePattern,
+    overrideUnitIds?: number[]
+  ): Partial<UserScope> => {
+    const st = overrideScopeType ?? scopeTypeInput;
+    const stageObj = AGE_STAGES.find((s) => s.key === ageStageKeyInput) || AGE_STAGES[1];
+    const resolvedStageGroup =
+      ageGenderInput === 'male' ? stageObj.boysStage : stageObj.girlsStage;
+
+    return {
+      scope_type: st,
+      sector: st === 'sector' ? sectorInput : null,
+      include_gawala: st === 'sector' ? includeGawalaInput : false,
+      stage_group: st === 'age_group' ? resolvedStageGroup : null,
+      age_gender: st === 'age_group' ? ageGenderInput : null,
+      unit_ids: overrideUnitIds ?? (st === 'teams' || st === 'events' ? unitIdsInput : []),
+      event_ids: eventIdsInput,
+      role_pattern: overridePattern !== undefined ? overridePattern : rolePatternInput,
+    };
+  };
+
+  // Selecting a role preset auto-populates scope defaults & applies preset
+  const handleRolePresetChange = async (newRoleId: number) => {
+    setRoleInput(newRoleId);
+    const meta = ROLE_PRESETS_METADATA.find((m) => m.id === newRoleId);
+    if (!meta) return;
+
+    let nextScopeType: ScopeType = meta.defaultScopeType;
+    if (!isSuperAdmin && currentUserScope?.scope_type !== 'global' && nextScopeType === 'global') {
+      nextScopeType = 'teams';
+    }
+    setScopeTypeInput(nextScopeType);
+
+    const nextPattern: RolePattern = meta.hasPatterns ? (meta.defaultPattern || 'A') : null;
+    setRolePatternInput(nextPattern);
+
+    let nextUnitIds = unitIdsInput;
+    if (nextPattern === 'C') {
+      nextUnitIds = [];
+      setUnitIdsInput([]);
+    }
+
+    setIsSavingScope(true);
+    try {
+      const res = await applyRolePresetAndScope({
+        userId: selectedUser.id,
+        roleId: newRoleId,
+        scope: buildCurrentScopePayload(nextScopeType, nextPattern, nextUnitIds),
+        resetOverrides: true,
+      });
+      if (!res.success) {
+        showError(res.error || 'Failed to apply role preset');
+      } else {
+        showSuccess(
+          language === 'ar'
+            ? `تم تطبيق دور (${meta.label_ar}) بنجاح`
+            : `Applied ${meta.label_en} preset`
+        );
+      }
+    } finally {
+      setIsSavingScope(false);
     }
   };
 
-  const handleCreateLeader = (e: React.FormEvent) => {
+  const handlePatternChange = async (pattern: 'A' | 'B' | 'C') => {
+    setRolePatternInput(pattern);
+    let nextUnits = unitIdsInput;
+    let nextScopeType = scopeTypeInput;
+    if (pattern === 'C') {
+      nextUnits = [];
+      setUnitIdsInput([]);
+      nextScopeType = 'teams';
+      setScopeTypeInput('teams');
+    } else if (nextUnits.length === 0 && actorEffectiveUnits.length > 0 && scopeTypeInput === 'teams') {
+      nextUnits = [actorEffectiveUnits[0]];
+      setUnitIdsInput(nextUnits);
+    }
+    setIsSavingScope(true);
+    try {
+      const res = await applyRolePresetAndScope({
+        userId: selectedUser.id,
+        roleId: roleInput,
+        scope: buildCurrentScopePayload(nextScopeType, pattern, nextUnits),
+        resetOverrides: true,
+      });
+      if (!res.success) showError(res.error || 'Failed to apply pattern');
+      else showSuccess(language === 'ar' ? `تم تطبيق النمط (${pattern})` : `Applied Pattern ${pattern}`);
+    } finally {
+      setIsSavingScope(false);
+    }
+  };
+
+  const handleSaveScopeAndRole = async () => {
+    setIsSavingScope(true);
+    try {
+      const res = await applyRolePresetAndScope({
+        userId: selectedUser.id,
+        roleId: roleInput,
+        scope: buildCurrentScopePayload(),
+        resetOverrides: false,
+      });
+      if (!res.success) {
+        showError(res.error || 'Forbidden: Could not save scope');
+      } else {
+        showSuccess(
+          language === 'ar'
+            ? `تم حفظ النطاق والفرق لـ (${selectedUser.full_name})`
+            : `Saved scope & assignments for ${selectedUser.full_name}`
+        );
+      }
+    } finally {
+      setIsSavingScope(false);
+    }
+  };
+
+  // Helper to apply atomic grants + revokes for any of the 8 toggles
+  const applyToggleBatch = async (
+    grants: number[],
+    revokes: number[],
+    labelEn: string,
+    labelAr: string
+  ) => {
+    const res = await setPermissionTogglesBatch(selectedUser.id, grants, revokes, [null]);
+    if (!res.success) {
+      showError(res.error || 'Forbidden: Permission change blocked');
+      return;
+    }
+    logAction({
+      action_type: 'permission_overridden',
+      title_ar: `تعديل صلاحية: ${labelAr}`,
+      title_en: `Updated: ${labelEn}`,
+      description_ar: `تم تحديث (${labelAr}) للقائد ${selectedUser.full_name}`,
+      description_en: `Updated ${labelEn} for ${selectedUser.full_name}`,
+      unit_id: selectedEffectiveUnitIds[0] || null,
+    });
+    showSuccess(language === 'ar' ? `تم تحديث: ${labelAr}` : `Updated: ${labelEn}`);
+  };
+
+  const canActorTogglePerm = (permKey: string): boolean => {
+    if (isSuperAdmin) return true;
+    return checkPermission(actorCtx, permKey);
+  };
+
+  // Compute current states of the 8 simplified toggles
+  const t1RosterView = checkPermission(selectedPermContext, 'members.view');
+  const t2MemberEdit = checkPermission(selectedPermContext, 'members.create_edit');
+  const t3DeleteRecords = checkPermission(selectedPermContext, 'members.delete');
+  const t4Confidential = checkPermission(selectedPermContext, 'members.view_confidential');
+  const t5Attendance = checkPermission(selectedPermContext, 'attendance.take');
+
+  const invApprove = checkPermission(selectedPermContext, 'inventory.approve');
+  const invManage = checkPermission(selectedPermContext, 'inventory.manage');
+  const invBook = checkPermission(selectedPermContext, 'inventory.book');
+  const t6InventoryMode: 'none' | 'request' | 'approve_manage' =
+    invApprove || invManage ? 'approve_manage' : invBook ? 'request' : 'none';
+
+  const handiApprove = checkPermission(selectedPermContext, 'handicrafts.approve');
+  const handiManage = checkPermission(selectedPermContext, 'handicrafts.manage');
+  const handiBook = checkPermission(selectedPermContext, 'handicrafts.book');
+  const t7HandicraftsMode: 'none' | 'request' | 'approve_manage' =
+    handiApprove || handiManage ? 'approve_manage' : handiBook ? 'request' : 'none';
+
+  const hasMedia = checkPermission(selectedPermContext, 'media.upload') || checkPermission(selectedPermContext, 'media.view_all');
+  const hasDelegation = checkPermission(selectedPermContext, 'users.manage_roles');
+  const t8Mode: 'none' | 'media' | 'delegation' | 'both' =
+    hasMedia && hasDelegation ? 'both' : hasMedia ? 'media' : hasDelegation ? 'delegation' : 'none';
+
+  // Exactly 8 capability toggle cards (used for rendering & count validation)
+  const EIGHT_TOGGLE_IDS = [
+    'team_roster_view',
+    'member_edit_promote',
+    'delete_records',
+    'confidential_medical',
+    'attendance_reports',
+    'inventory_access',
+    'handicrafts_access',
+    'media_and_delegation',
+  ] as const;
+
+  const handleCreateLeader = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newLeaderName.trim() || !newLeaderEmail.trim()) return;
-
+    const defaultUnits =
+      newLeaderUnitIds.length > 0
+        ? newLeaderUnitIds
+        : actorEffectiveUnits.length > 0 && !isSuperAdmin
+        ? [actorEffectiveUnits[0]]
+        : [];
     const created = addLeader({
       full_name: newLeaderName.trim(),
       email: newLeaderEmail.trim(),
       phone: newLeaderPhone.trim(),
       role_id: newLeaderRoleId,
-      unit_ids: newLeaderIsGlobal ? [] : newLeaderUnitIds,
+      unit_ids: defaultUnits,
     });
-
     setSelectedUserId(created.id);
     setIsAddLeaderModalOpen(false);
     setNewLeaderName('');
     setNewLeaderEmail('');
     setNewLeaderPhone('');
     setNewLeaderUnitIds([]);
-    setNewLeaderIsGlobal(true);
-    setAddLeaderSuccessMsg(
+    showSuccess(
       language === 'ar'
-        ? `القائد (${created.full_name}) اتضاف تمام!`
-        : `Leader (${created.full_name}) saved to database and selected successfully!`
+        ? `تم إضافة القائد (${created.full_name})`
+        : `Leader (${created.full_name}) added`
     );
-    setTimeout(() => setAddLeaderSuccessMsg(null), 3500);
   };
 
   const handleConfirmDeleteCurrentLeader = async () => {
-    if (!selectedUser || isSelectedUserAdmin) return;
+    if (!selectedUser || isSelectedUserRootAdmin) return;
     setIsDeletingLeader(true);
     try {
       const ok = await deleteLeader(selectedUser.id);
       if (ok) {
         setIsDeleteLeaderModalOpen(false);
-        const nextUser = allUsers.find((u) => u.id !== selectedUser.id) || allUsers[0];
+        const nextUser = manageableUsers.find((u) => u.id !== selectedUser.id) || allUsers[0];
         if (nextUser) setSelectedUserId(nextUser.id);
-        setAddLeaderSuccessMsg(
+        showSuccess(
           language === 'ar'
-            ? `حساب القائد (${selectedUser.full_name}) اتمسح!`
-            : `Leader account (${selectedUser.full_name}) was permanently deleted!`
+            ? `تم حذف حساب (${selectedUser.full_name})`
+            : `Deleted leader (${selectedUser.full_name})`
         );
-        setTimeout(() => setAddLeaderSuccessMsg(null), 3500);
+      } else {
+        showError(language === 'ar' ? 'غير مسموح بحذف هذا القائد' : 'Forbidden: Cannot delete this leader');
       }
     } finally {
       setIsDeletingLeader(false);
     }
   };
 
-  // Reset ALL overrides for this user back to Role Defaults in database
   const handleResetAllToRoleDefault = async () => {
-    await resetPermissionOverrides(selectedUser.id);
-    setResetSuccessMsg(
-      language === 'ar'
-        ? `رجّعنا صلاحيات الدور الأساسية (${selectedRole?.description.split(' - ')[0] || ''}) تمام.`
-        : `All permissions reset to role defaults (${selectedRole?.description.split(' - ')[0] || ''}) in database.`
-    );
-    setTimeout(() => setResetSuccessMsg(null), 3500);
-
-    logAction({
-      action_type: 'permission_overridden',
-      title_ar: 'استعادة الصلاحيات الافتراضية للقائد',
-      title_en: 'Reset Permissions to Role Defaults',
-      description_ar: `قام المسؤول بإلغاء التخصيصات واستعادة الدور الافتراضي للقائد ${selectedUser.full_name}`,
-      description_en: `Admin restored default role permissions for leader ${selectedUser.full_name}`,
-      unit_id: targetUnitId,
-    });
-  };
-
-  // Toggle a high-level capability module ON or OFF in database
-  const handleToggleModule = async (module: CapabilityModule, currentlyAllowed: boolean) => {
-    const shouldEnable = !currentlyAllowed;
-    const targetPermIds = permissions
-      .filter((p) => module.allKeys.includes(p.key))
-      .map((p) => Number(p.id));
-
-    const isGlobalModule = ['equipment', 'inventory_admin', 'media', 'admin_analytics'].includes(module.id);
-    const leaderUnitIds = selectedUserRoleAssignments
-      .filter((ur) => ur.unit_id !== null && ur.unit_id !== undefined)
-      .map((ur) => Number(ur.unit_id));
-
-    // When toggling a capability module for a leader, apply to global scope AND all assigned units
-    // to guarantee complete, consistent revocation/grant across all units and navigation checks
-    const targetUnitsList: (number | null)[] =
-      isGlobalModule || isGlobalScopeInput || leaderUnitIds.length === 0
-        ? [null]
-        : [null, ...leaderUnitIds];
-
-    await updatePermissionOverride(selectedUser.id, targetPermIds, targetUnitsList, shouldEnable);
-
-    logAction({
-      action_type: 'permission_overridden',
-      title_ar: shouldEnable ? `تفعيل ميزة (${module.title_ar})` : `تعطيل ميزة (${module.title_ar})`,
-      title_en: shouldEnable ? `Enabled (${module.title_en})` : `Disabled (${module.title_en})`,
-      description_ar: `تم ضبط إتاحة ${module.title_ar} للقائد ${selectedUser.full_name} إلى: ${shouldEnable ? 'مفعلة' : 'معطلة'} وحفظها في قاعدة البيانات`,
-      description_en: `Set ${module.title_en} for ${selectedUser.full_name} to: ${shouldEnable ? 'Allowed' : 'Disabled'} and saved in database`,
-      unit_id: isGlobalScopeInput ? null : targetUnitId,
-    });
-  };
-
-  // Reset a specific module to its role default in database
-  const handleResetModule = async (module: CapabilityModule) => {
-    const targetPermIds = permissions
-      .filter((p) => module.allKeys.includes(p.key))
-      .map((p) => Number(p.id));
-    const isGlobalModule = ['equipment', 'inventory_admin', 'media', 'admin_analytics'].includes(module.id);
-    const leaderUnitIds = selectedUserRoleAssignments
-      .filter((ur) => ur.unit_id !== null && ur.unit_id !== undefined)
-      .map((ur) => Number(ur.unit_id));
-    const targetUnitsList: (number | null)[] =
-      isGlobalModule || isGlobalScopeInput || leaderUnitIds.length === 0
-        ? [null]
-        : [null, ...leaderUnitIds];
-    await resetPermissionOverrides(selectedUser.id, targetPermIds, targetUnitsList);
-  };
-
-  // Granular override handler for the advanced view in database
-  const handleSetGranularOverride = async (permissionId: number, state: PermissionOverrideState) => {
-    const cleanPermId = Number(permissionId);
-    const permObj = permissions.find((p) => Number(p.id) === cleanPermId);
-    const isGlobalPerm = permObj ? ['inventory', 'media', 'admin', 'scout'].includes(permObj.category) : false;
-    const effectiveUnitId = isGlobalPerm || isGlobalScopeInput ? null : targetUnitId;
-
-    if (state === 'inherited') {
-      await resetPermissionOverrides(selectedUser.id, [cleanPermId], effectiveUnitId);
+    const ok = await resetPermissionOverrides(selectedUser.id);
+    if (ok) {
+      showSuccess(
+        language === 'ar'
+          ? 'تمت استعادة الإعدادات الافتراضية للدور'
+          : 'Reset all toggles to role preset defaults'
+      );
     } else {
-      await updatePermissionOverride(selectedUser.id, [cleanPermId], effectiveUnitId, state === 'granted');
+      showError('Forbidden: Could not reset overrides');
     }
   };
 
-  // Live test against SQL Server stored function dbo.fn_check_leader_permission
+  const handleSetGranularOverride = async (permissionId: number, state: PermissionOverrideState) => {
+    if (state === 'inherited') {
+      const ok = await resetPermissionOverrides(selectedUser.id, [permissionId], [null]);
+      if (!ok) showError('Forbidden: Cannot reset this permission');
+    } else {
+      const ok = await updatePermissionOverride(selectedUser.id, [permissionId], [null], state === 'granted');
+      if (!ok) showError('Forbidden: Cannot modify this permission (anti-escalation)');
+    }
+  };
+
   const handleTestDatabasePermission = async (permKey: string) => {
     setTestingPermKey(permKey);
     try {
@@ -421,30 +520,28 @@ export default function PermissionsMatrixPage() {
         body: JSON.stringify({
           userId: selectedUser.id,
           permissionKey: permKey,
-          unitId: targetUnitId,
+          unitId: selectedEffectiveUnitIds[0] ?? null,
+          eventId: selectedUserScope.event_ids?.[0] ?? null,
         }),
       });
       const data = await res.json();
       if (data.success) {
         setTestResult({ permKey, isGranted: Boolean(data.is_granted) });
-        setTimeout(() => setTestResult(null), 6000);
+        setTimeout(() => setTestResult(null), 5000);
       }
-    } catch (e) {
-      console.error('Failed to test DB permission:', e);
     } finally {
       setTestingPermKey(null);
     }
   };
 
-  // Permission Guard
   if (isLoadingPermissions) {
     return (
-      <div className="max-w-md mx-auto py-24 text-center space-y-4 animate-fadeIn">
-        <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 mx-auto flex items-center justify-center border border-neutral-200 dark:border-neutral-700 shadow-xs">
+      <div className="max-w-md mx-auto py-24 text-center space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 mx-auto flex items-center justify-center border border-neutral-200 dark:border-neutral-700">
           <RefreshCw className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
         </div>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-medium">
-          {language === 'ar' ? 'بنتأكد من الصلاحيات...' : 'Verifying leader permissions...'}
+          {language === 'ar' ? 'جاري التحقق من الصلاحيات...' : 'Verifying leader permissions...'}
         </p>
       </div>
     );
@@ -453,353 +550,990 @@ export default function PermissionsMatrixPage() {
   if (!isSuperAdmin && !can('users.manage_roles')) {
     return (
       <div className="max-w-xl mx-auto py-12 px-4 text-center space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 mx-auto flex items-center justify-center border border-rose-200 dark:border-rose-800/60 shadow-xs">
+        <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 mx-auto flex items-center justify-center border border-rose-200 dark:border-rose-800/60">
           <ShieldAlert className="w-7 h-7" strokeWidth={1.5} />
         </div>
         <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-          {language === 'ar' ? 'مش مسموحلك تفتح الصلاحيات' : 'Restricted Access: Leader Permissions'}
+          {language === 'ar' ? 'صلاحية غير متاحة' : 'Restricted Access: Leader Permissions'}
         </h2>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {language === 'ar'
-            ? 'تعديل الصلاحيات وتعيين أدوار القادة متاح فقط لحساب مدير النظام (System Admin).'
-            : 'Leader permission assignments are restricted to the System Administrator.'}
+            ? 'تعديل الصلاحيات متاح فقط للقادة الذين لديهم صلاحية إدارة القادة ضمن نطاقهم.'
+            : 'Permission management requires users.manage_roles within your assigned scope.'}
         </p>
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <Link
-            href="/login"
-            className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>{language === 'ar' ? 'تسجيل الدخول كمدير' : 'Sign In as Admin'}</span>
-          </Link>
-          <Link
-            href="/"
-            className="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-semibold text-xs transition-colors"
-          >
-            {language === 'ar' ? 'لوحة التحكم' : 'Dashboard'}
-          </Link>
-        </div>
+        <Link
+          href="/"
+          className="inline-flex px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-semibold text-xs"
+        >
+          {language === 'ar' ? 'العودة للرئيسية' : 'Dashboard'}
+        </Link>
       </div>
     );
   }
 
-  // Hydration safety guard
   if (!mounted) {
     return (
       <div className="space-y-6 animate-pulse p-4 sm:p-6 max-w-7xl mx-auto">
         <div className="h-20 bg-zinc-100 dark:bg-zinc-800/60 rounded-xl" />
-        <div className="h-28 bg-zinc-100 dark:bg-zinc-800/60 rounded-xl" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="h-44 bg-zinc-100 dark:bg-zinc-800/60 rounded-xl" />
-          <div className="h-44 bg-zinc-100 dark:bg-zinc-800/60 rounded-xl" />
-        </div>
+        <div className="h-44 bg-zinc-100 dark:bg-zinc-800/60 rounded-xl" />
       </div>
     );
   }
 
-  // Count active custom tweaks for this leader
-  const userOverridesCount = overrides.filter((ov: any) => isSameUser(ov.user_id, selectedUser.id)).length;
-  const isSelectedUserAdmin = isSameUser(selectedUser.id, '11111111-0000-0000-0000-000000000001') || selectedUser.email === 'admin@scouts.org';
+  const userOverridesCount = overrides.filter((ov) => isSameUser(ov.user_id, selectedUser.id)).length;
+  const selectableUnits = isSuperAdmin || currentUserScope?.scope_type === 'global'
+    ? INITIAL_UNITS
+    : INITIAL_UNITS.filter((u) => actorEffectiveUnits.includes(u.id));
 
   return (
-    <div className="space-y-6">
-      {/* Friendly Header */}
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Header & Leader Selector */}
       <div className="bg-white dark:bg-[#121214] p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-600 dark:text-purple-400">
-              <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-zinc-900 dark:text-zinc-50">
-                {language === 'ar' ? 'صلاحيات وأدوار القادة' : 'Leader Permissions & Roles'}
-              </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                {language === 'ar'
-                  ? 'حدد مهام كل قائد والفرق بتاعته وصلاحياته بكل سهولة.'
-                  : 'Easily manage leadership roles, assign scout teams, and set feature access in plain language.'}
-              </p>
-            </div>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-600 dark:text-purple-400">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-xl font-black text-zinc-900 dark:text-zinc-50">
+              {language === 'ar' ? 'إدارة الصلاحيات والنطاقات' : 'Permissions & Scope Control'}
+            </h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              {language === 'ar'
+                ? 'أدوار مرنة غير خطية • نطاقات متعددة الأبعاد • ٨ مفاتيح تحكم مبسطة'
+                : 'Non-linear role presets • Multi-dimensional scoping • 8 simplified capability toggles'}
+            </p>
           </div>
         </div>
 
-        {/* Leader Selector Dropdown & Add Leader Button */}
-        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto bg-zinc-50 dark:bg-zinc-900 p-2 rounded-xl border border-zinc-200 dark:border-zinc-800">
-          <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 shrink-0">
-            {language === 'ar' ? 'اختار القائد:' : 'Select Leader:'}
-          </label>
+        <div className="flex flex-wrap items-center gap-2 bg-zinc-50 dark:bg-zinc-900 p-2 rounded-xl border border-zinc-200 dark:border-zinc-800">
           <select
             value={selectedUser.id}
             onChange={(e) => setSelectedUserId(e.target.value)}
-            className="w-full sm:w-auto bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
+            className="bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer"
           >
-            {allUsers.map((u) => {
+            {(manageableUsers.length > 0 ? manageableUsers : allUsers).map((u) => {
               const uRole = userRoles.find((ur) => isSameUser(ur.user_id, u.id));
-              const roleObj = roles.find((r) => r.id === uRole?.role_id) || INITIAL_ROLES.find((r) => r.id === uRole?.role_id);
-              const roleTitle = roleObj ? roleObj.description.split(' - ')[0] : 'Leader';
+              const meta = ROLE_PRESETS_METADATA.find((m) => m.id === uRole?.role_id);
               return (
                 <option key={u.id} value={u.id}>
-                  {u.full_name} ({roleTitle})
+                  {u.full_name} ({meta ? (language === 'ar' ? meta.label_ar : meta.label_en) : 'Leader'})
                 </option>
               );
             })}
           </select>
 
-          {/* Add Leader Button */}
-          {(isSuperAdmin || can('users.manage_roles')) && (
+          {actorRank >= 60 && (
             <button
               type="button"
               onClick={() => setIsAddLeaderModalOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
+              className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              <span>{language === 'ar' ? '＋ إضافة قائد جديد' : '+ Add Leader'}</span>
+              <span>{language === 'ar' ? 'إضافة قائد' : 'Add Leader'}</span>
             </button>
           )}
 
-          {/* Delete Leader Button */}
-          {(isSuperAdmin || can('users.manage_roles')) && !isSelectedUserAdmin && (
+          {!isSelectedUserRootAdmin && actorRank > getRoleRank(selectedRole?.name) && (
             <button
               type="button"
               onClick={() => setIsDeleteLeaderModalOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/40 dark:hover:bg-red-900/50 dark:text-red-400 border border-red-200 dark:border-red-800/60 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
-              title={language === 'ar' ? 'حذف القائد المحدد' : 'Delete Selected Leader'}
+              className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/40 dark:text-red-400 border border-red-200 dark:border-red-800/60 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>{language === 'ar' ? 'حذف القائد' : 'Delete Leader'}</span>
+              <span>{language === 'ar' ? 'حذف' : 'Delete'}</span>
             </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => refreshPermissions()}
+            className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+            title={language === 'ar' ? 'تحديث' : 'Refresh'}
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Alerts */}
+      {errorBanner && (
+        <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl flex items-center gap-2 text-xs text-rose-700 dark:text-rose-300 font-semibold">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorBanner}</span>
+        </div>
+      )}
+      {successBanner && (
+        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{successBanner}</span>
+        </div>
+      )}
+
+      {/* Selected Leader Summary + Scope & Assignment Header */}
+      <div className="bg-white dark:bg-[#121214] p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-purple-600 text-white font-black text-sm flex items-center justify-center shrink-0">
+              {selectedUser.full_name?.split(' ').map((n: string) => n[0]).slice(0, 2).join('') || 'L'}
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-base font-bold text-zinc-900 dark:text-zinc-50">{selectedUser.full_name}</span>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                  {selectedRole?.name || 'group_leader'}
+                </span>
+                <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  {selectedUserScope.scope_type}
+                  {selectedUserScope.role_pattern ? ` • Pattern ${selectedUserScope.role_pattern}` : ''}
+                </span>
+              </div>
+              <p className="text-xs text-zinc-500 mt-0.5">{selectedUser.email}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {userOverridesCount > 0 && !isSelectedUserRootAdmin && (
+              <button
+                type="button"
+                onClick={handleResetAllToRoleDefault}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-semibold cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{language === 'ar' ? `استعادة الافتراضي (${userOverridesCount})` : `Reset Overrides (${userOverridesCount})`}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Role Preset Dropdown + Pattern Selector */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
+              {language === 'ar' ? '١. الدور القيادي (Preset — قابل للتعديل الحر)' : '1. Role Preset (Starting Defaults — Freely Editable)'}
+            </label>
+            <select
+              disabled={isSelectedUserRootAdmin || isSavingScope}
+              value={roleInput}
+              onChange={(e) => handleRolePresetChange(Number(e.target.value))}
+              className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100 disabled:opacity-60"
+            >
+              {assignableRoles.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {language === 'ar' ? `${m.label_ar} (${m.name})` : `${m.label_en} (${m.name})`}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Pattern Selector for Inventory / Handicrafts Leaders */}
+          {(roleInput === 3 || roleInput === 9) && (
+            <div>
+              <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                {language === 'ar' ? 'نمط الصلاحيات (Pattern A / B / C)' : 'Operational Pattern (A / B / C)'}
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {(['A', 'B', 'C'] as const).map((pat) => {
+                  const active = (rolePatternInput || 'A') === pat;
+                  const desc =
+                    pat === 'A'
+                      ? language === 'ar' ? 'A: طلب فقط' : 'A: Team Requester'
+                      : pat === 'B'
+                      ? language === 'ar' ? 'B: طلب + اعتماد' : 'B: Team + Approver'
+                      : language === 'ar' ? 'C: مخزن + اعتماد' : 'C: Warehouse Only';
+                  return (
+                    <button
+                      key={pat}
+                      type="button"
+                      disabled={isSavingScope}
+                      onClick={() => handlePatternChange(pat)}
+                      className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-purple-600 text-white border-purple-600'
+                          : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
+                      }`}
+                    >
+                      {desc}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Scope Mode Selector */}
+        <div className="space-y-3 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+              {language === 'ar' ? '٢. نوع النطاق الجغرافي والتنظيمي (Scope Mode)' : '2. Scope Mode & Assignments'}
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: 'global', ar: 'عام (Global)', en: 'Global', icon: Globe },
+                  { id: 'sector', ar: 'قطاع (Sector)', en: 'Sector', icon: Layers },
+                  { id: 'age_group', ar: 'مرحلة (Age Group)', en: 'Age Group', icon: Users },
+                  { id: 'teams', ar: 'فرق وفعاليات مخصصة', en: 'Custom Teams & Events', icon: Calendar },
+                ] as const
+              ).map((mode) => {
+                const Icon = mode.icon;
+                const disabled =
+                  isSelectedUserRootAdmin ||
+                  (!isSuperAdmin && currentUserScope?.scope_type !== 'global' && mode.id === 'global') ||
+                  (currentRole?.name === 'secretary' && mode.id !== 'teams');
+                const active = scopeTypeInput === mode.id || (mode.id === 'teams' && scopeTypeInput === 'events');
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => setScopeTypeInput(mode.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                      active
+                        ? 'bg-purple-600 text-white border-purple-600'
+                        : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{language === 'ar' ? mode.ar : mode.en}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Scope Mode Details */}
+          {scopeTypeInput === 'global' && (
+            <div className="p-3 rounded-xl bg-purple-50/70 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-800 dark:text-purple-200">
+              {language === 'ar'
+                ? 'النطاق العام يمنح الوصول على مستوى الـ ١٢ فرقة وكافة الفعاليات.'
+                : 'Global scope applies across all 12 scout units and all events.'}
+            </div>
+          )}
+
+          {scopeTypeInput === 'sector' && (
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-4">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSectorInput('boys')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                    sectorInput === 'boys'
+                      ? 'bg-sky-600 text-white border-sky-600'
+                      : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
+                  }`}
+                >
+                  {language === 'ar' ? 'قطاع البنين (Boys)' : 'Boys Sector'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSectorInput('girls')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                    sectorInput === 'girls'
+                      ? 'bg-pink-600 text-white border-pink-600'
+                      : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
+                  }`}
+                >
+                  {language === 'ar' ? 'قطاع البنات (Girls)' : 'Girls Sector'}
+                </button>
+              </div>
+              <label className="flex items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={includeGawalaInput}
+                  onChange={(e) => setIncludeGawalaInput(e.target.checked)}
+                  className="rounded border-zinc-300 text-purple-600 focus:ring-purple-500"
+                />
+                <span>{language === 'ar' ? 'شامل فرقة الجوالة (Include Gawala)' : 'Include Gawala (Rovers)'}</span>
+              </label>
+            </div>
+          )}
+
+          {scopeTypeInput === 'age_group' && (
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
+                  {language === 'ar' ? 'النوع (بنين أو بنات فقط):' : 'Gender (Male OR Female strictly):'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAgeGenderInput('male')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                    ageGenderInput === 'male'
+                      ? 'bg-sky-600 text-white border-sky-600'
+                      : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
+                  }`}
+                >
+                  {language === 'ar' ? 'بنين (Male)' : 'Male'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAgeGenderInput('female')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                    ageGenderInput === 'female'
+                      ? 'bg-pink-600 text-white border-pink-600'
+                      : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
+                  }`}
+                >
+                  {language === 'ar' ? 'بنات (Female)' : 'Female'}
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {AGE_STAGES.map((st) => (
+                  <button
+                    key={st.key}
+                    type="button"
+                    onClick={() => setAgeStageKeyInput(st.key)}
+                    className={`p-2.5 rounded-lg text-xs font-bold border text-start cursor-pointer ${
+                      ageStageKeyInput === st.key
+                        ? 'bg-purple-600 text-white border-purple-600'
+                        : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
+                    }`}
+                  >
+                    {language === 'ar'
+                      ? ageGenderInput === 'male'
+                        ? st.boysLabelAr
+                        : st.girlsLabelAr
+                      : st.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(scopeTypeInput === 'teams' || scopeTypeInput === 'events') && (
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                    {language === 'ar' ? 'الفرق المخصصة (اضغط لإضافة أو إزالة أي فرقة):' : 'Assigned Teams (Add/remove any combination):'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setUnitIdsInput([])}
+                    className="text-[11px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline cursor-pointer"
+                  >
+                    {language === 'ar' ? 'مسح الكل (بدون فرق)' : 'Clear (0 Teams)'}
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectableUnits.map((u) => {
+                    const active = unitIdsInput.includes(u.id);
+                    return (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() =>
+                          setUnitIdsInput((prev) =>
+                            prev.includes(u.id) ? prev.filter((id) => id !== u.id) : [...prev, u.id]
+                          )
+                        }
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-purple-600 text-white border-purple-600'
+                            : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3 stroke-[3]" />}
+                        <span>{language === 'ar' ? u.name_ar : u.name_en}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                    {language === 'ar' ? 'الفعاليات المخصصة للإعلام (Event Scopes):' : 'Assigned Events (for Event / Hybrid Media):'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setEventIdsInput([])}
+                    className="text-[11px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline cursor-pointer"
+                  >
+                    {language === 'ar' ? 'مسح الفعاليات' : 'Clear Events'}
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {mediaEvents.map((ev) => {
+                    const active = eventIdsInput.some(
+                      (id) => id.toLowerCase() === ev.id.toLowerCase() || id.toLowerCase() === ev.name.toLowerCase()
+                    );
+                    return (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={() =>
+                          setEventIdsInput((prev) =>
+                            active
+                              ? prev.filter((id) => id.toLowerCase() !== ev.id.toLowerCase() && id.toLowerCase() !== ev.name.toLowerCase())
+                              : [...prev, ev.id]
+                          )
+                        }
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-cyan-600 text-white border-cyan-600'
+                            : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3 stroke-[3]" />}
+                        <span>{ev.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!isSelectedUserRootAdmin && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                disabled={isSavingScope}
+                onClick={handleSaveScopeAndRole}
+                className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+              >
+                <Check className="w-4 h-4" />
+                <span>{language === 'ar' ? 'حفظ النطاق والفرق' : 'Save Scope & Assignments'}</span>
+              </button>
+            </div>
           )}
         </div>
       </div>
 
-      {/* Warning banner when System Admin is selected */}
-      {isSelectedUserAdmin && (
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/80 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
-          <div className="flex items-start md:items-center gap-2.5">
-            <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 md:mt-0" />
-            <div>
-              <p className="font-bold text-xs">
-                {language === 'ar'
-                  ? 'أنت فاتح حساب مدير النظام (System Admin).'
-                  : 'You are currently viewing the System Administrator (Root Admin).'}
-              </p>
-              <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">
-                {language === 'ar'
-                  ? 'مدير النظام عنده كل الصلاحيات ومينفعش تتقفل. عشان تعدل صلاحيات قائد تاني، اختاره من القائمة أو اضغط تحت:'
-                  : 'The System Admin has full unrestricted access across all modules by system design. To configure or restrict permissions for testing, select a leader below:'}
-              </p>
-            </div>
+      {/* Section 2: Strictly 8 Simplified Quick-Toggle Capability Modules */}
+      <div className="bg-white dark:bg-[#121214] p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+          <div>
+            <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-amber-500" />
+              <span>{language === 'ar' ? 'الصلاحيات المبسطة (٨ مفاتيح تحكم)' : 'Quick-Toggle Capabilities (8 Controls)'}</span>
+            </h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              {language === 'ar'
+                ? 'أي تعديل يتحفظ فوراً ويدعم التعديل المستقل عن الدور الأساسي.'
+                : 'Every toggle is freely editable and persists immediately to the database.'}
+            </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                const andrew = allUsers.find((u) => u.email === 'andrew.nabil@scouts.org');
-                if (andrew) setSelectedUserId(andrew.id);
-              }}
-              className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-colors cursor-pointer shadow-xs"
-            >
-              {language === 'ar' ? 'اختيار أندرو نبيل' : 'Select Andrew Nabil'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const christine = allUsers.find((u) => u.email === 'christine.nabil@scouts.org');
-                if (christine) setSelectedUserId(christine.id);
-              }}
-              className="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold text-xs transition-colors cursor-pointer"
-            >
-              {language === 'ar' ? 'اختيار كريستين نبيل' : 'Select Christine Nabil'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Live Database Sync Badge */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60 text-xs">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-          <span className="font-bold text-zinc-800 dark:text-zinc-200">
-            {language === 'ar'
-              ? 'متصل بقاعدة البيانات - أي تعديل بيتحفظ علطول'
-              : 'Connected to Microsoft SQL Server 2025 (ScoutsDB) - Changes persist directly to database'}
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+            {EIGHT_TOGGLE_IDS.length} / 8
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => refreshPermissions()}
-          className="text-[11px] font-semibold text-purple-700 dark:text-purple-300 hover:underline flex items-center gap-1 cursor-pointer self-start sm:self-auto"
-        >
-          <RotateCcw className="w-3 h-3" />
-          <span>{language === 'ar' ? 'تحديث البيانات دلوقتي' : 'Sync & Refresh Now'}</span>
-        </button>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5" data-testid="eight-toggles-grid">
+          {/* 1. Team Roster View (members.view) */}
+          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="1">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+                <Eye className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                    {language === 'ar' ? '١. عرض كشف الفريق (Team Roster View)' : '1. Team Roster View'}
+                  </h3>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                    {t1RosterView
+                      ? language === 'ar' ? 'مع رؤية الفريق' : 'With Team View'
+                      : language === 'ar' ? 'بدون كشف (Only Mode)' : 'Only Mode'}
+                  </span>
+                </div>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {language === 'ar'
+                    ? 'الاطلاع على كشوف أعضاء الفرق المخصصة وأرقام التواصل.'
+                    : 'View member roster and basic contact info for assigned team(s).'}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <button
+                type="button"
+                disabled={isSelectedUserSystemAdmin || !canActorTogglePerm('members.view')}
+                onClick={() =>
+                  applyToggleBatch(
+                    t1RosterView ? [] : [1],
+                    t1RosterView ? [1] : [],
+                    'Team Roster View',
+                    'عرض كشف الفريق'
+                  )
+                }
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  t1RosterView
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                }`}
+              >
+                {t1RosterView ? <Check className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                <span>{t1RosterView ? (language === 'ar' ? 'مفتوحة' : 'Enabled') : (language === 'ar' ? 'مقفولة' : 'Disabled')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 2. Member Edit & Promotions */}
+          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="2">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+                <Users className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  {language === 'ar' ? '٢. إضافة وتعديل الأعضاء والتصعيد' : '2. Member Edit & Promotions'}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {language === 'ar'
+                    ? 'إضافة وتعديل بيانات الكشافة وتنفيذ التصعيد السنوي (بدون حذف).'
+                    : 'Add/edit member profiles and run stage promotions (no delete).'}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <button
+                type="button"
+                disabled={isSelectedUserSystemAdmin || !canActorTogglePerm('members.create_edit')}
+                onClick={() =>
+                  applyToggleBatch(
+                    t2MemberEdit ? [] : [2, 4],
+                    t2MemberEdit ? [2, 4] : [],
+                    'Member Edit & Promotions',
+                    'إضافة وتعديل الأعضاء'
+                  )
+                }
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  t2MemberEdit
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                }`}
+              >
+                {t2MemberEdit ? <Check className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                <span>{t2MemberEdit ? (language === 'ar' ? 'مفتوحة' : 'Enabled') : (language === 'ar' ? 'مقفولة' : 'Disabled')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 3. Delete Records (members.delete) */}
+          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+                <Trash2 className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                    {language === 'ar' ? '٣. حذف السجلات والأعضاء' : '3. Delete Records'}
+                  </h3>
+                  {isTargetSecretary && (
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 flex items-center gap-1">
+                      <Lock className="w-2.5 h-2.5" />
+                      <span>{language === 'ar' ? 'مقفل للسكرتير' : 'Locked for Secretary'}</span>
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {language === 'ar'
+                    ? 'حذف الأعضاء نهائياً من كشوف الفرق.'
+                    : 'Permanently delete members or records.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <button
+                type="button"
+                disabled={isSelectedUserSystemAdmin || isTargetSecretary || !canActorTogglePerm('members.delete')}
+                onClick={() =>
+                  applyToggleBatch(
+                    t3DeleteRecords ? [] : [25],
+                    t3DeleteRecords ? [25] : [],
+                    'Delete Records',
+                    'حذف السجلات'
+                  )
+                }
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  t3DeleteRecords
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                }`}
+              >
+                {t3DeleteRecords ? <Check className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                <span>{t3DeleteRecords ? (language === 'ar' ? 'مفتوحة' : 'Enabled') : (language === 'ar' ? 'مقفولة' : 'Disabled')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 4. Confidential & Medical Data */}
+          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="4">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                <HeartPulse className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  {language === 'ar' ? '٤. البيانات السرية والطبية' : '4. Confidential & Medical Data'}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {language === 'ar'
+                    ? 'الاطلاع على أب الاعتراف والملاحظات الروحية والحالات الطبية.'
+                    : 'View father of confession, spiritual notes, and medical alerts.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <button
+                type="button"
+                disabled={isSelectedUserSystemAdmin || !canActorTogglePerm('members.view_confidential')}
+                onClick={() =>
+                  applyToggleBatch(
+                    t4Confidential ? [] : [3],
+                    t4Confidential ? [3] : [],
+                    'Confidential & Medical Data',
+                    'البيانات السرية والطبية'
+                  )
+                }
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  t4Confidential
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                }`}
+              >
+                {t4Confidential ? <Check className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                <span>{t4Confidential ? (language === 'ar' ? 'مفتوحة' : 'Enabled') : (language === 'ar' ? 'مقفولة' : 'Disabled')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 5. Attendance & Reports */}
+          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="5">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                <CalendarCheck className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  {language === 'ar' ? '٥. الحضور والتقارير' : '5. Attendance & Reports'}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {language === 'ar'
+                    ? 'تسجيل الحضور، تعديل الجلسات السابقة، التصدير، وتحليلات الحضور.'
+                    : 'Take attendance, edit past sessions, export sheets, and view analytics.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <button
+                type="button"
+                disabled={isSelectedUserSystemAdmin || !canActorTogglePerm('attendance.take')}
+                onClick={() =>
+                  applyToggleBatch(
+                    t5Attendance ? [] : [5, 6, 7, 8],
+                    t5Attendance ? [5, 6, 7, 8] : [],
+                    'Attendance & Reports',
+                    'الحضور والتقارير'
+                  )
+                }
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  t5Attendance
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                }`}
+              >
+                {t5Attendance ? <Check className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                <span>{t5Attendance ? (language === 'ar' ? 'مفتوحة' : 'Enabled') : (language === 'ar' ? 'مقفولة' : 'Disabled')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 6. Inventory Access (None / Request / Approve & Manage) */}
+          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="6">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
+                <Package className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  {language === 'ar' ? '٦. صلاحيات العهدة (Inventory Access)' : '6. Inventory Access'}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {language === 'ar'
+                    ? 'بدون وصول / تقديم طلبات عهدة / إدارة المخزن والموافقة على الطلبات.'
+                    : 'None / Request gear for assigned teams / Approve & Manage warehouse.'}
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              {[
+                { key: 'none', ar: 'مقفولة', en: 'None', grants: [] as number[], revokes: [9, 10, 11, 12], reqPerm: 'inventory.view' },
+                { key: 'request', ar: 'طلب عهدة', en: 'Request', grants: [9, 10], revokes: [11, 12], reqPerm: 'inventory.book' },
+                { key: 'approve_manage', ar: 'إدارة واعتماد', en: 'Approve & Manage', grants: [9, 10, 11, 12], revokes: [], reqPerm: 'inventory.approve' },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  disabled={isSelectedUserSystemAdmin || !canActorTogglePerm(opt.reqPerm)}
+                  onClick={() => applyToggleBatch(opt.grants, opt.revokes, `Inventory: ${opt.en}`, `العهدة: ${opt.ar}`)}
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    t6InventoryMode === opt.key
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700'
+                  }`}
+                >
+                  {language === 'ar' ? opt.ar : opt.en}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 7. Handicrafts Access (None / Request / Approve & Manage) */}
+          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="7">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-pink-50 dark:bg-pink-950/40 border border-pink-200 dark:border-pink-800 flex items-center justify-center text-pink-600 dark:text-pink-400 shrink-0">
+                <Scissors className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  {language === 'ar' ? '٧. صلاحيات الأشغال اليدوية (Handicrafts)' : '7. Handicrafts Access'}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {language === 'ar'
+                    ? 'بدون وصول / طلب خامات / إدارة المخزن والموافقة على الطلبات.'
+                    : 'None / Request craft supplies / Approve & Manage stock.'}
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              {[
+                { key: 'none', ar: 'مقفولة', en: 'None', grants: [] as number[], revokes: [21, 22, 23, 24], reqPerm: 'handicrafts.view' },
+                { key: 'request', ar: 'طلب خامات', en: 'Request', grants: [21, 22], revokes: [23, 24], reqPerm: 'handicrafts.book' },
+                { key: 'approve_manage', ar: 'إدارة واعتماد', en: 'Approve & Manage', grants: [21, 22, 23, 24], revokes: [], reqPerm: 'handicrafts.approve' },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  disabled={isSelectedUserSystemAdmin || !canActorTogglePerm(opt.reqPerm)}
+                  onClick={() => applyToggleBatch(opt.grants, opt.revokes, `Handicrafts: ${opt.en}`, `الأشغال اليدوية: ${opt.ar}`)}
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    t7HandicraftsMode === opt.key
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700'
+                  }`}
+                >
+                  {language === 'ar' ? opt.ar : opt.en}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 8. Media & Sub-Leader Delegation */}
+          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="8">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0">
+                <Camera className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  {language === 'ar' ? '٨. الإعلام وتفويض القادة الفرعيين' : '8. Media & Sub-Leader Delegation'}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {language === 'ar'
+                    ? 'رفع ومشاهدة الوسائط (حسب النطاق) وإدارة صلاحيات القادة التابعين.'
+                    : 'Media upload/view (scope-bounded) and subordinate leader delegation.'}
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              {[
+                { key: 'none', ar: 'مقفولة', en: 'None', grants: [] as number[], revokes: [13, 14, 15], reqPerm: 'media.upload' },
+                { key: 'media', ar: 'إعلام فقط', en: 'Media', grants: [13, 14], revokes: [15], reqPerm: 'media.upload' },
+                { key: 'delegation', ar: 'تفويض فقط', en: 'Delegate', grants: [15], revokes: [13, 14], reqPerm: 'users.manage_roles' },
+                { key: 'both', ar: 'كلاهما', en: 'Both', grants: [13, 14, 15], revokes: [], reqPerm: 'users.manage_roles' },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  disabled={isSelectedUserSystemAdmin || !canActorTogglePerm(opt.reqPerm)}
+                  onClick={() => applyToggleBatch(opt.grants, opt.revokes, `Media/Delegation: ${opt.en}`, opt.ar)}
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    t8Mode === opt.key
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700'
+                  }`}
+                >
+                  {language === 'ar' ? opt.ar : opt.en}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Add Leader Success Message */}
-      {addLeaderSuccessMsg && (
-        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-lg flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300">
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-          <span>{addLeaderSuccessMsg}</span>
-        </div>
-      )}
+      {/* Collapsible Advanced Keys Drawer */}
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-[#121214]">
+        <button
+          type="button"
+          onClick={() => setShowAdvancedMatrix(!showAdvancedMatrix)}
+          className="w-full px-5 py-3.5 flex items-center justify-between text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 cursor-pointer"
+        >
+          <div className="flex items-center gap-2">
+            <Sliders className="w-4 h-4" />
+            <span>
+              {language === 'ar'
+                ? 'عرض المفاتيح المتقدمة (1–27)'
+                : 'Advanced Keys Drawer (Individual Keys 1–27)'}
+            </span>
+          </div>
+          {showAdvancedMatrix ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </button>
+
+        {showAdvancedMatrix && (
+          <div className="p-5 border-t border-zinc-200 dark:border-zinc-800 divide-y divide-zinc-100 dark:divide-zinc-800">
+            {effectivePermissions.map((perm) => {
+              const overrideState = getOverrideState(selectedPermContext, Number(perm.id), null);
+              const isEffectiveAllowed = checkPermission(selectedPermContext, perm.key);
+              const canEditKey =
+                !isSelectedUserSystemAdmin &&
+                canActorTogglePerm(perm.key) &&
+                !(isTargetSecretary && perm.key === 'members.delete') &&
+                !(perm.key === 'admin.system_logs' && !isSuperAdmin);
+
+              return (
+                <div key={perm.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                        #{perm.id} {perm.key}
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                          isEffectiveAllowed
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                            : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
+                        }`}
+                      >
+                        {isEffectiveAllowed ? 'TRUE' : 'FALSE'}
+                      </span>
+                      {testResult?.permKey === perm.key && (
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-100 text-purple-800">
+                          SQL: {testResult.isGranted ? '1' : '0'}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-zinc-500 mt-0.5">
+                      {language === 'ar' ? perm.description_ar : perm.description_en}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleTestDatabasePermission(perm.key)}
+                      disabled={testingPermKey === perm.key}
+                      className="px-2 py-1 rounded bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[11px] font-semibold cursor-pointer"
+                    >
+                      {testingPermKey === perm.key ? '...' : 'SQL'}
+                    </button>
+                    {(['inherited', 'granted', 'revoked'] as const).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        disabled={!canEditKey}
+                        onClick={() => handleSetGranularOverride(Number(perm.id), st)}
+                        className={`px-2 py-1 rounded text-[11px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                          overrideState === st
+                            ? st === 'granted'
+                              ? 'bg-emerald-600 text-white'
+                              : st === 'revoked'
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-zinc-700 text-white'
+                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Add Leader Modal */}
       {isAddLeaderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4">
-          <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-600 dark:text-purple-400">
-                  <UserPlus className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
-                    {language === 'ar' ? 'إضافة قائد جديد للمنظومة' : 'Add New Leader to System'}
-                  </h3>
-                  <p className="text-[11px] text-zinc-500">
-                    {language === 'ar' ? 'تسجيل قائد جديد وتعيين دوره والفريق المخصص له' : 'Register a leader and set their role and team'}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsAddLeaderModalOpen(false)}
-                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-1"
-              >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl max-w-md w-full p-5 space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+              <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
+                <UserCog className="w-4 h-4 text-purple-600" />
+                <span>{language === 'ar' ? 'إضافة قائد جديد' : 'Add Subordinate Leader'}</span>
+              </h3>
+              <button type="button" onClick={() => setIsAddLeaderModalOpen(false)} className="text-zinc-400 hover:text-zinc-600">
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            <form onSubmit={handleCreateLeader} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  {language === 'ar' ? 'اسم القائد بالكامل' : 'Leader Full Name'} *
-                </label>
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  value={newLeaderName}
-                  onChange={(e) => setNewLeaderName(e.target.value)}
-                  placeholder="e.g. Mena Maher, Peter Shoukry..."
-                  className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  {language === 'ar' ? 'الإيميل (حساب الدخول)' : 'Email Address (Login Account)'} *
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={newLeaderEmail}
-                  onChange={(e) => setNewLeaderEmail(e.target.value)}
-                  placeholder="e.g. mena.maher@scouts.org"
-                  className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  {language === 'ar' ? 'رقم الهاتف' : 'Phone Number'}
-                </label>
-                <input
-                  type="tel"
-                  value={newLeaderPhone}
-                  onChange={(e) => setNewLeaderPhone(e.target.value)}
-                  placeholder="e.g. +201012345678"
-                  className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    {language === 'ar' ? 'الدور القيادي الأساسي' : 'Primary Role'} *
-                  </label>
-                  <select
-                    value={newLeaderRoleId}
-                    onChange={(e) => setNewLeaderRoleId(Number(e.target.value))}
-                    className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  >
-                    {INITIAL_ROLES.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.description.split(' - ')[0]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="col-span-2 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                      {language === 'ar' ? 'الفرق والمراحل المخصصة' : 'Assigned Scout Teams'} *
-                    </label>
-                    <span className="text-[10px] text-zinc-500 font-mono">
-                      {newLeaderIsGlobal
-                        ? (language === 'ar' ? 'نطاق عام (كامل الفوج)' : 'All Teams')
-                        : `${newLeaderUnitIds.length} ${language === 'ar' ? 'فرق محددة' : 'teams selected'}`}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 max-h-36 overflow-y-auto">
+            <form onSubmit={handleCreateLeader} className="space-y-3 text-xs">
+              <input
+                type="text"
+                required
+                value={newLeaderName}
+                onChange={(e) => setNewLeaderName(e.target.value)}
+                placeholder={language === 'ar' ? 'الاسم بالكامل *' : 'Full Name *'}
+                className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
+              />
+              <input
+                type="email"
+                required
+                value={newLeaderEmail}
+                onChange={(e) => setNewLeaderEmail(e.target.value)}
+                placeholder={language === 'ar' ? 'الإيميل *' : 'Email *'}
+                className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
+              />
+              <input
+                type="tel"
+                value={newLeaderPhone}
+                onChange={(e) => setNewLeaderPhone(e.target.value)}
+                placeholder={language === 'ar' ? 'رقم الهاتف' : 'Phone'}
+                className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
+              />
+              <select
+                value={newLeaderRoleId}
+                onChange={(e) => setNewLeaderRoleId(Number(e.target.value))}
+                className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
+              >
+                {assignableRoles.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {language === 'ar' ? m.label_ar : m.label_en}
+                  </option>
+                ))}
+              </select>
+              <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700">
+                {selectableUnits.map((u) => {
+                  const active = newLeaderUnitIds.includes(u.id);
+                  return (
                     <button
+                      key={u.id}
                       type="button"
-                      onClick={() => {
-                        setNewLeaderIsGlobal(true);
-                        setNewLeaderUnitIds([]);
-                      }}
-                      className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
-                        newLeaderIsGlobal
-                          ? 'bg-purple-600 text-white font-bold'
-                          : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700'
+                      onClick={() =>
+                        setNewLeaderUnitIds((prev) =>
+                          prev.includes(u.id) ? prev.filter((id) => id !== u.id) : [...prev, u.id]
+                        )
+                      }
+                      className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
+                        active ? 'bg-purple-600 text-white' : 'bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700'
                       }`}
                     >
-                      {language === 'ar' ? '🌐 كامل الفوج' : '🌐 All Teams'}
+                      {language === 'ar' ? u.name_ar : u.name_en}
                     </button>
-                    {INITIAL_UNITS.map((u) => {
-                      const isSelected = !newLeaderIsGlobal && newLeaderUnitIds.includes(u.id);
-                      return (
-                        <button
-                          key={u.id}
-                          type="button"
-                          onClick={() => {
-                            setNewLeaderIsGlobal(false);
-                            setNewLeaderUnitIds((prev) =>
-                              prev.includes(u.id) ? prev.filter((id) => id !== u.id) : [...prev, u.id]
-                            );
-                          }}
-                          className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1 ${
-                            isSelected
-                              ? 'bg-purple-600 text-white font-bold'
-                              : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700'
-                          }`}
-                        >
-                          {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                          <span>{language === 'ar' ? u.name_ar : u.name_en}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                  );
+                })}
               </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setIsAddLeaderModalOpen(false)}
-                  className="px-3 py-2 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                >
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsAddLeaderModalOpen(false)} className="px-3 py-2 rounded-lg text-zinc-500">
                   {language === 'ar' ? 'إلغاء' : 'Cancel'}
                 </button>
-                <button
-                  type="submit"
-                  disabled={!newLeaderName.trim() || !newLeaderEmail.trim()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
-                >
+                <button type="submit" className="px-4 py-2 rounded-lg bg-purple-600 text-white font-bold flex items-center gap-1 cursor-pointer">
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{language === 'ar' ? 'حفظ وإضافة القائد' : 'Save & Register Leader'}</span>
+                  <span>{language === 'ar' ? 'حفظ' : 'Save'}</span>
                 </button>
               </div>
             </form>
@@ -809,560 +1543,36 @@ export default function PermissionsMatrixPage() {
 
       {/* Delete Leader Confirmation Modal */}
       {isDeleteLeaderModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-[#121214] rounded-2xl border border-red-200 dark:border-red-900/60 p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-950/50 flex items-center justify-center text-red-600 dark:text-red-400">
-              <Trash2 className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                {language === 'ar' ? 'تأكيد حذف حساب القائد' : 'Confirm Leader Deletion'}
-              </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
-                {language === 'ar'
-                  ? `متأكد إنك عايز تمسح حساب (${selectedUser.full_name}) [${selectedUser.email}]؟ كل صلاحياته هتتشال نهائي.`
-                  : `Are you sure you want to delete leader account (${selectedUser.full_name}) [${selectedUser.email}]? Their roles, permissions, and account will be permanently deleted.`}
-              </p>
-            </div>
-
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+              {language === 'ar' ? 'تأكيد حذف حساب القائد' : 'Confirm Leader Deletion'}
+            </h3>
+            <p className="text-xs text-zinc-500">
+              {language === 'ar'
+                ? `متأكد من حذف حساب (${selectedUser.full_name})؟`
+                : `Permanently delete (${selectedUser.full_name})?`}
+            </p>
+            <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setIsDeleteLeaderModalOpen(false)}
-                disabled={isDeletingLeader}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600"
               >
                 {language === 'ar' ? 'إلغاء' : 'Cancel'}
               </button>
               <button
                 type="button"
-                onClick={handleConfirmDeleteCurrentLeader}
                 disabled={isDeletingLeader}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                onClick={handleConfirmDeleteCurrentLeader}
+                className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold cursor-pointer"
               >
-                {isDeletingLeader && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                <span>{language === 'ar' ? 'نعم، حذف نهائي' : 'Yes, Delete Permanently'}</span>
+                {language === 'ar' ? 'حذف نهائي' : 'Delete'}
               </button>
             </div>
           </div>
         </div>
       )}
-
-      {/* Selected Leader Summary Card */}
-      <div className="p-5 rounded-xl bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          {/* Avatar with Initials */}
-          <div className="w-12 h-12 rounded-xl bg-purple-600 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-xs">
-            {selectedUser.full_name
-              .split(' ')
-              .map((n) => n[0])
-              .slice(0, 2)
-              .join('')}
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-base font-bold text-zinc-900 dark:text-zinc-50">{selectedUser.full_name}</span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                {selectedRole ? selectedRole.description.split(' - ')[0] : 'No Role'}
-              </span>
-              {assignedUnits.length > 0 ? (
-                assignedUnits.map((u) => (
-                  <span
-                    key={u.id}
-                    className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
-                  >
-                    {language === 'ar' ? u.name_ar : u.name_en}
-                  </span>
-                ))
-              ) : (
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
-                  {language === 'ar' ? 'نطاق عام (كامل الفوج)' : 'Global Troop Scope'}
-                </span>
-              )}
-            </div>
-            <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 flex flex-wrap gap-3">
-              <span>{selectedUser.email}</span>
-              <span>&bull;</span>
-              <span className="font-mono">{selectedUser.phone}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Reset Action if Customized */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
-          {userOverridesCount > 0 ? (
-            <button
-              type="button"
-              onClick={handleResetAllToRoleDefault}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{language === 'ar' ? 'رجوع لصلاحيات الدور الأساسية' : 'Reset to Role Defaults'}</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-200 font-bold">
-                {userOverridesCount}
-              </span>
-            </button>
-          ) : (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400 text-xs font-medium border border-zinc-200 dark:border-zinc-700">
-              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>{language === 'ar' ? 'شغال بصلاحيات الدور الأساسية' : 'Standard Role Permissions'}</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {resetSuccessMsg && (
-        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-lg flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300">
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-          <span>{resetSuccessMsg}</span>
-        </div>
-      )}
-
-      {/* Section 1: Role & Team Assignment (Core Settings) */}
-      <div className="bg-white dark:bg-[#121214] p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-100 dark:border-zinc-800">
-          <div>
-            <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <Users className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              <span>{language === 'ar' ? 'الدور والفرق بتاعة القائد' : 'Leadership Role & Assigned Teams'}</span>
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {language === 'ar'
-                ? 'اختار دور القائد والفرق اللي بيشرف عليها (تقدر تختار أكتر من فريق).'
-                : 'Choose the leader’s role and assigned scout teams (you can assign multiple teams to the same leader).'}
-            </p>
-          </div>
-
-          {assignSuccessMsg && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-              <Check className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{assignSuccessMsg}</span>
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {/* Primary Role Dropdown */}
-          <div className="max-w-md">
-            <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-              {language === 'ar' ? 'الدور القيادي الأساسي' : 'Primary Leadership Role'}
-            </label>
-            <select
-              value={assignedRoleInput}
-              onChange={(e) => setAssignedRoleInput(Number(e.target.value))}
-              className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-purple-500 focus:outline-none"
-            >
-              {INITIAL_ROLES.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.description.split(' - ')[0]}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Multi-Team Selector Grid */}
-          <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-              <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 flex items-center gap-2">
-                <span>{language === 'ar' ? 'الفرق والمراحل المخصصة لهذا القائد:' : 'Assigned Scout Teams for this Leader:'}</span>
-                <span className="text-[11px] font-normal px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono">
-                  {isGlobalScopeInput
-                    ? (language === 'ar' ? 'كامل الفوج (All Teams)' : 'All Teams Scope')
-                    : `${assignedUnitIdsInput.length} ${language === 'ar' ? 'فرق محددة' : 'teams assigned'}`}
-                </span>
-              </label>
-
-              {/* Quick scope action buttons */}
-              <div className="flex items-center gap-1.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsGlobalScopeInput(true);
-                    setAssignedUnitIdsInput([]);
-                  }}
-                  className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
-                    isGlobalScopeInput
-                      ? 'bg-purple-600 text-white font-bold'
-                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-                  }`}
-                >
-                  {language === 'ar' ? '🌐 كامل الفوج' : '🌐 All Teams'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsGlobalScopeInput(false);
-                    setAssignedUnitIdsInput(INITIAL_UNITS.map((u) => u.id));
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-medium transition-colors cursor-pointer"
-                >
-                  {language === 'ar' ? 'تحديد الكل' : 'Select All'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsGlobalScopeInput(false);
-                    setAssignedUnitIdsInput([]);
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-medium transition-colors cursor-pointer"
-                >
-                  {language === 'ar' ? 'مسح التحديد' : 'Clear'}
-                </button>
-              </div>
-            </div>
-
-            {/* Interactive Grid of Team Cards with Checkboxes */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 pt-1">
-              {INITIAL_UNITS.map((u) => {
-                const isSelected = !isGlobalScopeInput && assignedUnitIdsInput.includes(u.id);
-                return (
-                  <button
-                    key={u.id}
-                    type="button"
-                    onClick={() => {
-                      setIsGlobalScopeInput(false);
-                      setAssignedUnitIdsInput((prev) =>
-                        prev.includes(u.id) ? prev.filter((id) => id !== u.id) : [...prev, u.id]
-                      );
-                    }}
-                    className={`p-3 rounded-xl border text-start transition-all cursor-pointer flex items-center justify-between gap-2.5 select-none ${
-                      isSelected
-                        ? 'bg-purple-50 dark:bg-purple-950/20 border-purple-500 dark:border-purple-400 text-purple-900 dark:text-purple-100 shadow-xs ring-1 ring-purple-500/30'
-                        : isGlobalScopeInput
-                        ? 'bg-zinc-50/50 dark:bg-zinc-900/40 border-zinc-200/60 dark:border-zinc-800 text-zinc-400 dark:text-zinc-500'
-                        : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:border-zinc-300 dark:hover:border-zinc-600'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold truncate">
-                        {language === 'ar' ? u.name_ar : u.name_en}
-                      </div>
-                      <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono mt-0.5">
-                        {u.code} &bull; {u.gender === 'boys' ? (language === 'ar' ? 'بنين' : 'Boys') : u.gender === 'girls' ? (language === 'ar' ? 'بنات' : 'Girls') : (language === 'ar' ? 'مختلط' : 'Mixed')}
-                      </div>
-                    </div>
-
-                    <div
-                      className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
-                        isSelected
-                          ? 'bg-purple-600 border-purple-600 text-white'
-                          : isGlobalScopeInput
-                          ? 'border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800'
-                          : 'border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900'
-                      }`}
-                    >
-                      {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                      {isGlobalScopeInput && <span className="text-[10px]">🌐</span>}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Save Action Bar */}
-          <div className="pt-2 flex justify-end">
-            <button
-              type="button"
-              onClick={handleSaveTeamAssignment}
-              className="py-2.5 px-6 rounded-xl bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Check className="w-4 h-4" />
-              <span>{language === 'ar' ? 'حفظ الدور والفرق المحددة' : 'Save Role & Assigned Teams'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Section 2: Simple & Intuitive Feature Capability Cards */}
-      <div className="bg-white dark:bg-[#121214] p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-100 dark:border-zinc-800">
-          <div>
-            <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>{language === 'ar' ? 'الصلاحيات المتاحة للقائد ده' : 'Feature Permissions for this Leader'}</span>
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {language === 'ar'
-                ? 'اضغط على أي ميزة عشان تفتحها أو تقفلها. الأخضر يعني مفتوحة للقائد.'
-                : 'Click any feature to toggle it ON or OFF. Green indicates active access for this leader.'}
-            </p>
-          </div>
-        </div>
-
-        {/* Grid of Capability Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {CAPABILITY_MODULES.map((module) => {
-            const Icon = module.icon;
-            const isGlobalModule = ['equipment', 'inventory_admin', 'media', 'admin_analytics'].includes(module.id);
-            const leaderUnitIds = selectedUserRoleAssignments
-              .filter((ur) => ur.unit_id !== null && ur.unit_id !== undefined)
-              .map((ur) => Number(ur.unit_id));
-            const effectiveUnitId = isGlobalModule || isGlobalScopeInput || leaderUnitIds.length > 0 ? null : targetUnitId;
-            const isAllowed = checkPermission(permContext, module.primaryKey, effectiveUnitId);
-
-            // Check if this module is customized for this leader
-            const modulePermIds = permissions.filter((p) => module.allKeys.includes(p.key)).map((p) => Number(p.id));
-            const isCustomized = overrides.some(
-              (ov: any) => isSameUser(ov.user_id, selectedUser.id) && modulePermIds.includes(Number(ov.permission_id))
-            );
-
-            const isCurrentlyTested = testingPermKey === module.primaryKey;
-            const thisTestResult = testResult?.permKey === module.primaryKey ? testResult : null;
-
-            return (
-              <div
-                key={module.id}
-                className={`p-4 rounded-xl border transition-all flex flex-col justify-between gap-3 ${
-                  isAllowed
-                    ? 'bg-zinc-50/70 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
-                    : 'bg-zinc-50/30 dark:bg-zinc-900/20 border-dashed border-zinc-200 dark:border-zinc-800/80 opacity-75'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${module.badgeBg}`}>
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                          {language === 'ar' ? module.title_ar : module.title_en}
-                        </h3>
-                        {isCustomized ? (
-                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
-                            {language === 'ar' ? 'متعدلة للقائد ده' : 'Customized (DB)'}
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-medium px-1.5 py-0.2 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-                            {language === 'ar' ? 'من الدور الأساسي' : 'Role Default'}
-                          </span>
-                        )}
-                        {thisTestResult && (
-                          <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 ${
-                              thisTestResult.isGranted
-                                ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
-                                : 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
-                            }`}
-                          >
-                            <ShieldCheck className="w-3 h-3" />
-                            <span>
-                              SQL Server:{' '}
-                              {thisTestResult.isGranted
-                                ? language === 'ar'
-                                  ? 'مسموح (1)'
-                                  : 'Granted (1)'
-                                : language === 'ar'
-                                ? 'محظور (0)'
-                                : 'Denied (0)'}
-                            </span>
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
-                        {language === 'ar' ? module.desc_ar : module.desc_en}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Action Bar */}
-                <div className="flex items-center justify-between pt-2 border-t border-zinc-100 dark:border-zinc-800/60 text-xs gap-2 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    {isCustomized && (
-                      <button
-                        type="button"
-                        onClick={() => handleResetModule(module)}
-                        className="text-[11px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline cursor-pointer flex items-center gap-1"
-                      >
-                        <RotateCcw className="w-3 h-3" />
-                        <span>{language === 'ar' ? 'استعادة إعداد الدور' : 'Revert to Role'}</span>
-                      </button>
-                    )}
-                    {/* Live SQL Server Verification Button */}
-                    <button
-                      type="button"
-                      onClick={() => handleTestDatabasePermission(module.primaryKey)}
-                      disabled={isCurrentlyTested}
-                      className="text-[11px] text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-semibold px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 flex items-center gap-1 cursor-pointer transition-colors"
-                      title="Test live result directly from SQL Server dbo.fn_check_leader_permission"
-                    >
-                      <ShieldCheck className="w-3 h-3" />
-                      <span>
-                        {isCurrentlyTested
-                          ? language === 'ar'
-                            ? 'بنفحص...'
-                            : 'Checking...'
-                          : language === 'ar'
-                          ? 'فحص SQL Server'
-                          : 'Test SQL DB'}
-                      </span>
-                    </button>
-                  </div>
-
-                  {/* Big Friendly Toggle Button */}
-                  <button
-                    type="button"
-                    disabled={isSelectedUserAdmin}
-                    onClick={() => handleToggleModule(module, isAllowed)}
-                    title={
-                      isSelectedUserAdmin
-                        ? (language === 'ar'
-                            ? 'مدير النظام عنده كل الصلاحيات ومينفعش تتقفل. اختار قائد تاني من فوق.'
-                            : 'System Admin has permanent root access and cannot be restricted. Select another leader above.')
-                        : undefined
-                    }
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-xs ${
-                      isSelectedUserAdmin
-                        ? 'bg-emerald-600/60 text-white cursor-not-allowed opacity-80'
-                        : isAllowed
-                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
-                        : 'bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 cursor-pointer'
-                    }`}
-                  >
-                    {isAllowed ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                        <span>{language === 'ar' ? 'مفتوحة (مسموح)' : 'Active (Allowed)'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="w-3.5 h-3.5" />
-                        <span>{language === 'ar' ? 'مقفولة (ممنوع)' : 'Disabled'}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Section 3: Optional Collapsible Advanced Technical View (Closed by default) */}
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-[#121214]">
-        <button
-          type="button"
-          onClick={() => setShowAdvancedMatrix(!showAdvancedMatrix)}
-          className="w-full px-5 py-3.5 flex items-center justify-between text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-zinc-500" />
-            <span>
-              {language === 'ar'
-                ? 'إعدادات الصلاحيات المتقدمة (للأدمن)'
-                : 'Show Advanced Technical Permission Keys (For Specialists & Admins)'}
-            </span>
-          </div>
-          {showAdvancedMatrix ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-        </button>
-
-        {showAdvancedMatrix && (
-          <div className="p-5 border-t border-zinc-200 dark:border-zinc-800 space-y-4 animate-in fade-in duration-150">
-            <div className="p-3 bg-zinc-50 dark:bg-zinc-900 rounded-lg text-xs text-zinc-500 leading-relaxed">
-              {language === 'ar'
-                ? 'هنا تقدر تتحكم في كل صلاحية لوحدها، وأي تغيير بيتحفظ علطول.'
-                : 'Fine-grained key control: Inspect or override individual system permission keys directly.'}
-            </div>
-
-            <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              {INITIAL_PERMISSIONS.map((perm) => {
-                const isGlobalPerm = ['inventory', 'media', 'admin', 'scout'].includes(perm.category);
-                const effectiveUnitId = isGlobalPerm || isGlobalScopeInput ? null : targetUnitId;
-                const overrideState = getOverrideState(permContext, Number(perm.id), effectiveUnitId);
-                const isEffectiveAllowed = checkPermission(permContext, perm.key, effectiveUnitId);
-                const isOverridden = overrideState !== 'inherited';
-
-                return (
-                  <div
-                    key={perm.id}
-                    className="py-3 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
-                          {perm.key}
-                        </span>
-                        <span className="font-bold text-zinc-900 dark:text-zinc-100">
-                          {language === 'ar' ? perm.description_ar : perm.description_en}
-                        </span>
-                        {isOverridden && (
-                          <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold border ${
-                            overrideState === 'granted'
-                              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
-                              : 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800'
-                          }`}>
-                            {overrideState === 'granted' ? 'Override (Granted)' : 'Override (Revoked)'}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <div className="inline-flex rounded-lg p-0.5 bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold">
-                        <button
-                          type="button"
-                          disabled={isSelectedUserAdmin}
-                          onClick={() => handleSetGranularOverride(Number(perm.id), 'inherited')}
-                          className={`px-2 py-1 rounded transition-colors ${
-                            isSelectedUserAdmin
-                              ? 'text-zinc-400 cursor-not-allowed'
-                              : overrideState === 'inherited'
-                              ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs font-bold cursor-pointer'
-                              : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer'
-                          }`}
-                        >
-                          Role Default
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isSelectedUserAdmin}
-                          onClick={() => handleSetGranularOverride(Number(perm.id), 'granted')}
-                          className={`px-2 py-1 rounded transition-colors ${
-                            isSelectedUserAdmin
-                              ? 'text-zinc-400 cursor-not-allowed'
-                              : overrideState === 'granted'
-                              ? 'bg-emerald-600 text-white font-bold cursor-pointer'
-                              : 'text-zinc-500 hover:text-emerald-600 cursor-pointer'
-                          }`}
-                        >
-                          Grant (+)
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isSelectedUserAdmin}
-                          onClick={() => handleSetGranularOverride(Number(perm.id), 'revoked')}
-                          className={`px-2 py-1 rounded transition-colors ${
-                            isSelectedUserAdmin
-                              ? 'text-zinc-400 cursor-not-allowed'
-                              : overrideState === 'revoked'
-                              ? 'bg-rose-600 text-white font-bold cursor-pointer'
-                              : 'text-zinc-500 hover:text-rose-600 cursor-pointer'
-                          }`}
-                        >
-                          Revoke (-)
-                        </button>
-                      </div>
-
-                      <span
-                        className={`w-18 justify-center py-1 px-2 rounded-full font-bold text-[11px] flex items-center gap-1 border ${
-                          isEffectiveAllowed
-                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
-                            : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800'
-                        }`}
-                      >
-                        {isEffectiveAllowed ? 'Allowed' : 'Denied'}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 }
-

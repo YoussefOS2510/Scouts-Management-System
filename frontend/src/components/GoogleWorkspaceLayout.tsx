@@ -35,6 +35,8 @@ import {
   Sparkles,
   UserCheck,
   KeyRound,
+  Scissors,
+  Terminal,
 } from 'lucide-react';
 import { EditLeaderProfileModal } from './EditLeaderProfileModal';
 import { ChangePasswordModal } from './ChangePasswordModal';
@@ -142,13 +144,15 @@ export function GoogleWorkspaceLayout({
   const canAccessAnalytics = !isScout && (isSuperAdmin || can('admin.analytics') || can('attendance.analytics'));
   const canAccessMembers = !isScout && (isSuperAdmin || can('members.view') || can('members.create_edit'));
   const canAccessInventory = !isScout && (isSuperAdmin || can('inventory.view') || can('inventory.book') || can('inventory.manage') || can('inventory.approve'));
+  const canAccessHandicrafts = !isScout && (isSuperAdmin || can('handicrafts.view') || can('handicrafts.book') || can('handicrafts.manage') || can('handicrafts.approve'));
   const canAccessMedia = !isScout && (isSuperAdmin || can('media.upload') || can('media.view_all'));
 
   const canNewAttendance = !isScout && (isSuperAdmin || can('attendance.take'));
   const canNewMemberOrLeader = !isScout && (isSuperAdmin || can('members.create_edit') || can('users.manage_roles'));
   const canNewGear = !isScout && (isSuperAdmin || can('inventory.book'));
+  const canNewHandicrafts = !isScout && (isSuperAdmin || can('handicrafts.book'));
   const canNewMedia = !isScout && (isSuperAdmin || can('media.upload'));
-  const hasAnyNewAction = canNewAttendance || canNewMemberOrLeader || canNewGear || canNewMedia;
+  const hasAnyNewAction = canNewAttendance || canNewMemberOrLeader || canNewGear || canNewHandicrafts || canNewMedia;
 
   // Clean scoped navigation items: leader console never includes 'Youth' portal in primary nav
   const navItems = isScout
@@ -205,6 +209,16 @@ export function GoogleWorkspaceLayout({
               },
             ]
           : []),
+        ...(canAccessHandicrafts
+          ? [
+              {
+                href: '/handicrafts',
+                label: language === 'ar' ? 'أشغال يدوية' : 'Handicrafts',
+                icon: Scissors,
+                colorClass: 'text-pink-600 dark:text-pink-400',
+              },
+            ]
+          : []),
         ...(canAccessMedia
           ? [
               {
@@ -223,6 +237,24 @@ export function GoogleWorkspaceLayout({
       label: language === 'ar' ? 'الصلاحيات' : 'Permissions',
       icon: ShieldCheck,
       colorClass: 'text-rose-600 dark:text-rose-400',
+    });
+  }
+
+  if (!isScout && (isSuperAdmin || can('admin.audit_logs'))) {
+    navItems.push({
+      href: '/admin/audit-logs',
+      label: language === 'ar' ? 'سجل العمليات' : 'Audit Logs',
+      icon: History,
+      colorClass: 'text-amber-600 dark:text-amber-400',
+    });
+  }
+
+  if (!isScout && (isSuperAdmin || can('admin.system_logs'))) {
+    navItems.push({
+      href: '/admin/system-logs',
+      label: language === 'ar' ? 'سجلات النظام' : 'System Logs',
+      icon: Terminal,
+      colorClass: 'text-zinc-600 dark:text-zinc-400',
     });
   }
 
@@ -767,6 +799,16 @@ export function GoogleWorkspaceLayout({
                       <span>{language === 'ar' ? 'حجز عهدة' : 'New Gear Reservation'}</span>
                     </Link>
                   )}
+                  {canNewHandicrafts && (
+                    <Link
+                      href="/handicrafts"
+                      onClick={() => setIsNewMenuOpen(false)}
+                      className="flex items-center gap-3 px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#1E293B] transition-colors"
+                    >
+                      <Scissors className="w-4 h-4 text-pink-500" />
+                      <span>{language === 'ar' ? 'حجز أشغال يدوية' : 'Handicrafts Request'}</span>
+                    </Link>
+                  )}
                   {canNewMedia && (
                     <>
                       {(canNewAttendance || canNewMemberOrLeader || canNewGear) && (
@@ -935,6 +977,19 @@ export function GoogleWorkspaceLayout({
                         >
                           <Package className="w-3.5 h-3.5 text-amber-500" />
                           <span>{language === 'ar' ? 'حجز عهدة' : 'New Gear Reservation'}</span>
+                        </Link>
+                      )}
+                      {canNewHandicrafts && (
+                        <Link
+                          href="/handicrafts"
+                          onClick={() => {
+                            setIsMobileNewMenuOpen(false);
+                            setIsMobileSidebarOpen(false);
+                          }}
+                          className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-[#1E293B] rounded-lg transition-colors"
+                        >
+                          <Scissors className="w-3.5 h-3.5 text-pink-500" />
+                          <span>{language === 'ar' ? 'حجز أشغال يدوية' : 'Handicrafts Request'}</span>
                         </Link>
                       )}
                       {canNewMedia && (

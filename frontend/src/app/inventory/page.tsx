@@ -36,7 +36,7 @@ import {
 
 export default function InventoryPage() {
   const { language, t } = useLanguage();
-  const { currentUser, currentUnit, isSuperAdmin, can, logAction, accessibleUnits, currentRole } = useAuth();
+  const { currentUser, currentUnit, isSuperAdmin, can, accessibleUnits, currentUserScope } = useAuth();
 
   // Primary Tab: 'catalog' vs 'requests'
   const [activeTab, setActiveTab] = useState<'catalog' | 'requests'>('catalog');
@@ -60,17 +60,8 @@ export default function InventoryPage() {
     can('inventory.manage') ||
     can('inventory.approve');
 
-  const canManageInventory =
-    isSuperAdmin ||
-    can('inventory.manage') ||
-    currentRole?.name === 'quartermaster' ||
-    currentRole?.name === 'group_leader';
-
-  const canApprove =
-    isSuperAdmin ||
-    can('inventory.approve') ||
-    currentRole?.name === 'quartermaster' ||
-    currentRole?.name === 'group_leader';
+  const canManageInventory = isSuperAdmin || can('inventory.manage');
+  const canApprove = isSuperAdmin || can('inventory.approve');
 
   const canBook = isSuperAdmin || can('inventory.book', selectedUnitId);
 
@@ -275,6 +266,7 @@ export default function InventoryPage() {
       body: JSON.stringify({
         bookingId,
         status,
+        actorUserId: currentUser?.id,
         approverId: currentUser?.id,
       }),
     })
@@ -966,12 +958,31 @@ export default function InventoryPage() {
                         )}
                       </div>
 
-                      {b.approver_name && (
-                        <div className="text-[11px] text-zinc-500 flex items-center gap-1.5 pt-1">
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>{language === 'ar' ? `تم الاعتماد بواسطة: ${b.approver_name}` : `Approved by: ${b.approver_name}`}</span>
-                        </div>
-                      )}
+                      {(b.reviewer_name || b.approver_name) &&
+                        (b.user_id === currentUser?.id ||
+                          canApprove ||
+                          isSuperAdmin ||
+                          currentUserScope?.scope_type === 'global' ||
+                          can('admin.audit_logs') ||
+                          can('users.manage_roles')) && (
+                          <div className="text-[11px] text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5 pt-1 flex-wrap">
+                            <ShieldCheck className={`w-3.5 h-3.5 ${b.status === 'rejected' ? 'text-rose-600' : 'text-emerald-600'}`} />
+                            <span>
+                              {b.status === 'rejected'
+                                ? language === 'ar'
+                                  ? `تم الرفض بواسطة: ${b.reviewer_name || b.approver_name}`
+                                  : `Rejected by: ${b.reviewer_name || b.approver_name}`
+                                : language === 'ar'
+                                ? `تم الاعتماد بواسطة: ${b.reviewer_name || b.approver_name}`
+                                : `Approved by: ${b.reviewer_name || b.approver_name}`}
+                            </span>
+                            {b.reviewed_at && (
+                              <span className="font-mono text-[10px] text-zinc-400">
+                                ({new Date(b.reviewed_at).toLocaleDateString(language === 'ar' ? 'ar-EG' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })})
+                              </span>
+                            )}
+                          </div>
+                        )}
                     </div>
 
                     {/* Quartermaster Quick Action Buttons */}

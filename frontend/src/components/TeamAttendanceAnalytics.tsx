@@ -35,14 +35,14 @@ type SortOrder = 'asc' | 'desc';
 
 export function TeamAttendanceAnalytics({ initialUnitId, onBackToSession }: TeamAttendanceAnalyticsProps) {
   const { language, t } = useLanguage();
-  const { isSuperAdmin, currentRole, accessibleUnits, currentUnit } = useAuth();
+  const { isSuperAdmin, currentUserScope, accessibleUnits, currentUnit } = useAuth();
 
-  const canSelectTeam = isSuperAdmin || currentRole?.name === 'group_leader' || !currentUnit || accessibleUnits.length > 1;
+  const canSelectTeam = isSuperAdmin || currentUserScope?.scope_type === 'global' || !currentUnit || accessibleUnits.length > 1;
 
   // Selected unit: default to passed prop, or current unit, or first accessible
   const [selectedUnitId, setSelectedUnitId] = useState<number>(() => {
     if (initialUnitId) return initialUnitId;
-    if (currentUnit && !isSuperAdmin && currentRole?.name !== 'group_leader') return currentUnit.id;
+    if (currentUnit && !isSuperAdmin && currentUserScope?.scope_type !== 'global') return currentUnit.id;
     return accessibleUnits.length > 0 ? accessibleUnits[0].id : 5;
   });
 

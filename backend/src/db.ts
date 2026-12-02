@@ -132,11 +132,12 @@ export async function query<T = any>(
 export async function checkLeaderPermission(
   userId: string,
   permissionKey: string,
-  unitId?: number | null
+  unitId?: number | null,
+  eventId?: string | null
 ): Promise<boolean> {
   const rows = await query<{ is_granted: boolean }>(
-    `SELECT fn_check_leader_permission($1, $2, $3) AS is_granted`,
-    [userId, permissionKey, unitId ?? null]
+    `SELECT fn_check_leader_permission($1, $2, $3, $4) AS is_granted`,
+    [userId, permissionKey, unitId ?? null, eventId ?? null]
   );
 
   return Boolean(rows[0]?.is_granted);
