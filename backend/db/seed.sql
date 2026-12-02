@@ -70,7 +70,7 @@ INSERT INTO roles (id, name, description) VALUES
     (7, 'scout', 'Scout (كشاف) - Youth portal access scoped to personal attendance stats and historical team media'),
     (8, 'sector_leader', 'Sector Leader (قائد قطاع) - Full operational control across Boys or Girls sector'),
     (9, 'handicrafts_leader', 'Handicrafts Leader (قائد الأشغال اليدوية) - Handicrafts requests, stock, or global approvals (Patterns A/B/C)'),
-    (10, 'secretary_leader', 'Secretary Leader (قائد السكرتارية) - Global member CRUD, attendance, analytics, and leader management'),
+    (10, 'secretary_leader', 'Secretary Leader (قائد السكرتارية) - Global member CRUD, attendance, and analytics'),
     (11, 'secretary', 'Secretary (سكرتير فرقة) - Team-scoped member create/edit and attendance (no delete)')
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description;
 
@@ -126,7 +126,7 @@ SELECT 8, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,15,16,17,2
 
 -- 4. general_group_leader
 INSERT INTO role_permissions (role_id, permission_id)
-SELECT 4, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,15,16,21,22,25) ON CONFLICT DO NOTHING;
+SELECT 4, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,16,21,22,25) ON CONFLICT DO NOTHING;
 
 -- 5. group_leader
 INSERT INTO role_permissions (role_id, permission_id)
@@ -146,11 +146,11 @@ SELECT 9, id FROM permissions WHERE id IN (1,21,22) ON CONFLICT DO NOTHING;
 
 -- 10. secretary_leader
 INSERT INTO role_permissions (role_id, permission_id)
-SELECT 10, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,15,16,17,21,22,25) ON CONFLICT DO NOTHING;
+SELECT 10, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,16,17,21,22,25) ON CONFLICT DO NOTHING;
 
 -- 11. secretary (strictly NO delete #25)
 INSERT INTO role_permissions (role_id, permission_id)
-SELECT 11, id FROM permissions WHERE id IN (1,2,4,5,6,7,8,9,10,15,21,22) ON CONFLICT DO NOTHING;
+SELECT 11, id FROM permissions WHERE id IN (1,2,4,5,6,7,8,9,10,21,22) ON CONFLICT DO NOTHING;
 
 -- 7. scout
 INSERT INTO role_permissions (role_id, permission_id)

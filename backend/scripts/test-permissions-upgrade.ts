@@ -445,7 +445,44 @@ async function runTests() {
       assert.equal(delRoot.status, 403);
     });
 
-    await check('Secretary can toggle team permission on same team (200), blocked from members.delete (403) & other team (403)', async () => {
+    await check('Secretary & General Group Leader lack users.manage_roles (#15) by default (403); when delegated, Secretary can toggle same team (200) but blocked from members.delete (403) & other team (403)', async () => {
+      const gglBlocked = await permissionsPost(
+        makeJsonReq('http://localhost/api/permissions', 'POST', {
+          action: 'override',
+          actorUserId: girlsAgeGroupId,
+          userId: groupLeaderGirls3Id,
+          permissionIds: [5],
+          unitIds: [null],
+          isGranted: true,
+        })
+      );
+      assert.equal(gglBlocked.status, 403);
+
+      const secDefaultBlocked = await permissionsPost(
+        makeJsonReq('http://localhost/api/permissions', 'POST', {
+          action: 'override',
+          actorUserId: secretary5Id,
+          userId: groupLeaderBoys5Id,
+          permissionIds: [5],
+          unitIds: [null],
+          isGranted: false,
+        })
+      );
+      assert.equal(secDefaultBlocked.status, 403);
+
+      // Sector Leader (Boys) delegates users.manage_roles (#15) to Secretary on team 5
+      const grantDelegation = await permissionsPost(
+        makeJsonReq('http://localhost/api/permissions', 'POST', {
+          action: 'override',
+          actorUserId: boysSectorNoGawalaId,
+          userId: secretary5Id,
+          permissionIds: [15],
+          unitIds: [null],
+          isGranted: true,
+        })
+      );
+      assert.equal(grantDelegation.status, 200);
+
       const okTeam = await permissionsPost(
         makeJsonReq('http://localhost/api/permissions', 'POST', {
           action: 'override',

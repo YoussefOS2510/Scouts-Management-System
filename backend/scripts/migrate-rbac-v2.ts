@@ -109,13 +109,13 @@ async function migrateRbacV2() {
   await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 1, id FROM permissions ON CONFLICT DO NOTHING;`);
   await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 2, id FROM permissions WHERE id BETWEEN 1 AND 26 AND id NOT IN (18, 19, 20) ON CONFLICT DO NOTHING;`);
   await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 8, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,15,16,17,21,22,25,26) ON CONFLICT DO NOTHING;`);
-  await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 4, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,15,16,21,22,25) ON CONFLICT DO NOTHING;`);
+  await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 4, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,16,21,22,25) ON CONFLICT DO NOTHING;`);
   await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 5, id FROM permissions WHERE id IN (1,9,10,21,22) ON CONFLICT DO NOTHING;`);
   await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 6, id FROM permissions WHERE id IN (13,14) ON CONFLICT DO NOTHING;`);
   await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 3, id FROM permissions WHERE id IN (1,9,10) ON CONFLICT DO NOTHING;`);
   await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 9, id FROM permissions WHERE id IN (1,21,22) ON CONFLICT DO NOTHING;`);
-  await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 10, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,15,16,17,21,22,25) ON CONFLICT DO NOTHING;`);
-  await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 11, id FROM permissions WHERE id IN (1,2,4,5,6,7,8,9,10,15,21,22) ON CONFLICT DO NOTHING;`);
+  await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 10, id FROM permissions WHERE id IN (1,2,3,4,5,6,7,8,9,10,13,14,16,17,21,22,25) ON CONFLICT DO NOTHING;`);
+  await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 11, id FROM permissions WHERE id IN (1,2,4,5,6,7,8,9,10,21,22) ON CONFLICT DO NOTHING;`);
   await query(`INSERT INTO role_permissions (role_id, permission_id) SELECT 7, id FROM permissions WHERE id IN (18,19,20) ON CONFLICT DO NOTHING;`);
 
   // 6. Migrate existing users into user_scopes idempotently (preserving all existing assignments)
