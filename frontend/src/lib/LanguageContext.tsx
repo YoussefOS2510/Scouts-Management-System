@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 import { DICTIONARY, Language } from './i18n';
 
 interface LanguageContextValue {
@@ -21,58 +21,42 @@ function writeLanguageCookie(lang: Language) {
 
 export function LanguageProvider({
   children,
-  initialLanguage = 'en',
+  initialLanguage = 'ar',
 }: {
   children: React.ReactNode;
   initialLanguage?: Language;
 }) {
-  const [language, setLanguageState] = useState<Language>(initialLanguage);
+  // Strictly locked to Arabic ('ar', 'rtl') for now
+  void initialLanguage;
+  const language: Language = 'ar';
+  const direction: 'rtl' | 'ltr' = 'rtl';
 
-  // One-time migration from localStorage if cookie is not yet set
   useEffect(() => {
+    document.documentElement.lang = 'ar';
+    document.documentElement.dir = 'rtl';
+    writeLanguageCookie('ar');
     try {
-      const hasCookie = document.cookie.split('; ').some((c) => c.startsWith('scouts_language='));
-      if (!hasCookie) {
-        const savedLang = localStorage.getItem('scouts_language') as Language;
-        if (savedLang === 'ar' || savedLang === 'en') {
-          setLanguageState(savedLang);
-          writeLanguageCookie(savedLang);
-        }
-      }
+      localStorage.setItem('scouts_language', 'ar');
     } catch {
       // ignore
     }
   }, []);
 
-  const direction = language === 'ar' ? 'rtl' : 'ltr';
-
-  useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dir = direction;
-  }, [language, direction]);
-
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-    writeLanguageCookie(lang);
-    try {
-      localStorage.setItem('scouts_language', lang);
-    } catch {
-      // ignore
-    }
+  const setLanguage = (_lang: Language) => {
+    // Locked to Arabic
   };
 
   const toggleLanguage = () => {
-    setLanguage(language === 'ar' ? 'en' : 'ar');
+    // Locked to Arabic
   };
 
   const t = (key: keyof typeof DICTIONARY['ar']): string => {
-    const dict = DICTIONARY[language] || DICTIONARY['en'] || DICTIONARY['ar'];
-    return (dict as any)[key] || (DICTIONARY['en'] as any)[key] || (DICTIONARY['ar'] as any)[key] || key;
+    return (DICTIONARY['ar'] as any)[key] || key;
   };
 
   return (
     <LanguageContext.Provider value={{ language, direction, setLanguage, toggleLanguage, t }}>
-      <div dir={direction} className={language === 'ar' ? 'font-arabic' : 'font-sans'}>
+      <div dir={direction} className="font-arabic">
         {children}
       </div>
     </LanguageContext.Provider>

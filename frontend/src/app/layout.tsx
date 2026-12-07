@@ -41,7 +41,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'SMSR | St. Mary Scouts Rehab - كشافة السيدة العذراء بالرحاب',
+  title: 'كشافة السيدة العذراء بالرحاب | SMSR',
   description: 'SMSR (St. Mary Scouts Rehab) - كشافة السيدة العذراء بالرحاب - متابعة الكشافة والحضور والعهدة والصور.',
   icons: {
     icon: '/smsr-logo.jpg',
@@ -57,9 +57,8 @@ export default async function RootLayout({
   const cookieStore = await cookies();
   const savedTheme = cookieStore.get('scouts_theme')?.value;
   const initialTheme: 'light' | 'dark' = savedTheme === 'dark' ? 'dark' : 'light';
-  const savedLang = cookieStore.get('scouts_language')?.value;
-  const initialLang: 'ar' | 'en' = savedLang === 'ar' ? 'ar' : 'en';
-  const initialDir = initialLang === 'ar' ? 'rtl' : 'ltr';
+  const initialLang = 'ar' as const;
+  const initialDir = 'rtl' as const;
 
   return (
     <html

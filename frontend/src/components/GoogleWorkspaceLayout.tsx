@@ -18,7 +18,6 @@ import {
   ShieldCheck,
   History,
   Settings,
-  Globe,
   Sun,
   Moon,
   LogOut,
@@ -48,7 +47,7 @@ export function GoogleWorkspaceLayout({
   children: React.ReactNode;
   initialTheme?: 'light' | 'dark';
 }) {
-  const { language, toggleLanguage, t } = useLanguage();
+  const { language, t } = useLanguage();
   const {
     currentUser,
     currentMember,
@@ -581,16 +580,6 @@ export function GoogleWorkspaceLayout({
                 title={language === 'ar' ? 'بحث' : 'Search'}
               >
                 <Search className="w-4 h-4" />
-              </button>
-
-              {/* Language Switch */}
-              <button
-                onClick={toggleLanguage}
-                className="p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800/70 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer"
-                title={language === 'ar' ? 'Switch to English' : 'التحويل للعربية'}
-              >
-                <Globe className="w-4 h-4" />
-                <span className="hidden sm:inline font-mono text-xs">{language === 'ar' ? 'EN' : 'عربي'}</span>
               </button>
 
               {/* Dark Mode */}
@@ -1180,23 +1169,6 @@ export function GoogleWorkspaceLayout({
                   </div>
                 </div>
                 <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#1E293B] border border-neutral-200/60 dark:border-neutral-700/50 flex items-center justify-between">
-                <div>
-                  <div className="font-semibold text-neutral-900 dark:text-neutral-100">
-                    {language === 'ar' ? 'اللغة' : 'Language'}
-                  </div>
-                  <div className="text-xs text-neutral-500 dark:text-neutral-400">
-                    {language === 'ar' ? 'عربي' : 'English (LTR)'}
-                  </div>
-                </div>
-                <button
-                  onClick={toggleLanguage}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition-colors cursor-pointer"
-                >
-                  {language === 'ar' ? 'Switch to EN' : 'التحويل للعربية'}
-                </button>
               </div>
 
               <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#1E293B] border border-neutral-200/60 dark:border-neutral-700/50 flex items-center justify-between">

@@ -147,6 +147,7 @@ export default function TamamSheet({
                       مدارس<br />احد
                     </th>
                     <th className="border border-black w-20 py-2">الزي</th>
+                    <th className="border border-black w-20 py-2">متأخر</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -186,6 +187,9 @@ export default function TamamSheet({
                         <td className="border border-black"></td>
 
                         {/* 7. Uniform */}
+                        <td className="border border-black"></td>
+
+                        {/* 8. Late */}
                         <td className="border border-black"></td>
                       </tr>
                     );

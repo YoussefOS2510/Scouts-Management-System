@@ -12,7 +12,6 @@ import {
   Package,
   ShieldCheck,
   UploadCloud,
-  Globe,
   LayoutDashboard,
   BarChart3,
   History,
@@ -22,7 +21,7 @@ import {
 } from 'lucide-react';
 
 export function Navbar() {
-  const { language, toggleLanguage, t } = useLanguage();
+  const { language, t } = useLanguage();
   const { currentUser, currentRole, currentUnit, isSuperAdmin, can, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
@@ -163,16 +162,6 @@ export function Navbar() {
                 <span>{language === 'ar' ? 'تسجيل الدخول' : 'Sign In'}</span>
               </Link>
             )}
-
-            {/* Language Switcher */}
-            <button
-              onClick={toggleLanguage}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-white dark:bg-[#161D1A] hover:bg-[#F1EFEA] dark:hover:bg-[#1E2723] text-stone-800 dark:text-stone-200 border border-[#E2DED6] dark:border-[#27342F] transition-colors cursor-pointer shadow-2xs"
-              title="Toggle Language & Direction"
-            >
-              <Globe className="w-3.5 h-3.5 text-stone-600 dark:text-stone-400" strokeWidth={1.75} />
-              <span>{language.toUpperCase()}</span>
-            </button>
           </div>
         </div>
       </div>

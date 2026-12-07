@@ -249,8 +249,8 @@ async function renderTamamPageToJpeg(
   const tableH = headerH + totalRows * rowH;
 
   // Column proportions scaled cleanly to cw (1434px)
-  // Order (Right -> Left): م | الدور الكشفي | الأسم | الاجتماع الكشفى | قداس | مدارس احد | الزي
-  const rawWidths = [70, 185, 585, 178, 128, 158, 130];
+  // Order (Right -> Left): م | الدور الكشفي | الأسم | الاجتماع الكشفى | قداس | مدارس احد | الزي | متأخر
+  const rawWidths = [65, 175, 495, 165, 120, 148, 122, 124];
   const widthSum = rawWidths.reduce((acc, v) => acc + v, 0);
   const colWidths = rawWidths.map((w, idx) =>
     idx === rawWidths.length - 1
@@ -315,6 +315,7 @@ async function renderTamamPageToJpeg(
     ['قداس'],
     ['مدارس', 'احد'],
     ['الزي'],
+    ['متأخر'],
   ];
 
   ctx.save();
