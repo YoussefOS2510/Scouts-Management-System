@@ -32,14 +32,7 @@ function TamamPrintContent() {
   // State controls for date & day
   const [selectedPatrolId, setSelectedPatrolId] = useState<number | 'all'>(initialPatrolId || 'all');
   const [dayName, setDayName] = useState<string>('الجمعة');
-  const [customDate, setCustomDate] = useState<string>(() => {
-    const d = new Date();
-    // Default to the next upcoming Friday or today if Friday
-    const day = d.getDay();
-    const diff = (5 - day + 7) % 7;
-    d.setDate(d.getDate() + diff);
-    return d.toISOString().split('T')[0];
-  });
+  const [customDate, setCustomDate] = useState<string>('');
 
   const unitPatrols = useMemo(() => {
     return patrols
@@ -66,7 +59,7 @@ function TamamPrintContent() {
         patrolNameAr: patrol.name_ar,
         members: members.filter((m) => m.patrol_id === patrol.id),
         dayName,
-        dateStr: customDate.replace(/-/g, ' / '),
+        dateStr: customDate ? customDate.replace(/-/g, ' / ') : '',
         minRows: 8,
       }));
       const fileName =
@@ -210,7 +203,7 @@ function TamamPrintContent() {
                   patrolNameEn={patrol.name_en}
                   members={pMembers}
                   dayName={dayName}
-                  dateStr={customDate.replace(/-/g, ' / ')}
+                  dateStr={customDate ? customDate.replace(/-/g, ' / ') : ''}
                   minRows={8}
                 />
               </div>

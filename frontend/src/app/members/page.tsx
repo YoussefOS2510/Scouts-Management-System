@@ -131,13 +131,7 @@ export default function MembersDirectoryPage() {
 
   // Tamam PDF Download State & Handlers (downloads directly, no preview step)
   const [downloadingTamamId, setDownloadingTamamId] = useState<number | 'all' | null>(null);
-  const [tamamDate, setTamamDate] = useState<string>(() => {
-    const d = new Date();
-    const day = d.getDay();
-    const diff = (5 - day + 7) % 7;
-    d.setDate(d.getDate() + diff);
-    return d.toISOString().split('T')[0];
-  });
+  const [tamamDate, setTamamDate] = useState<string>('');
   const [tamamDay, setTamamDay] = useState<string>('الجمعة');
 
   const handleDownloadPatrolTamam = async (patrol: any) => {
@@ -151,7 +145,7 @@ export default function MembersDirectoryPage() {
           patrolNameAr: patrol.name_ar,
           members: pMembers,
           dayName: tamamDay,
-          dateStr: tamamDate.replace(/-/g, ' / '),
+          dateStr: tamamDate ? tamamDate.replace(/-/g, ' / ') : '',
           minRows: 8,
         },
         `تمام_${patrol.name_ar}`
@@ -176,7 +170,7 @@ export default function MembersDirectoryPage() {
         patrolNameAr: patrol.name_ar,
         members: members.filter((m) => m.patrol_id === patrol.id),
         dayName: tamamDay,
-        dateStr: tamamDate.replace(/-/g, ' / '),
+        dateStr: tamamDate ? tamamDate.replace(/-/g, ' / ') : '',
         minRows: 8,
       }));
       await downloadTamamPdf(sheets, `تمام_${boardUnit?.name_ar || 'الطلائع'}`);

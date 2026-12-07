@@ -49,11 +49,7 @@ export default function TamamSheet({
     return (member.patrol_role ?? member.rank ?? '').trim();
   };
 
-  const formattedDate = dateStr || new Date().toLocaleDateString('ar-EG', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
+  const formattedDate = (dateStr ?? '').trim();
 
   return (
     <div
@@ -104,7 +100,11 @@ export default function TamamSheet({
                 </div>
                 <div className="flex items-center justify-end gap-1.5">
                   <span className="font-semibold">التاريخ:</span>
-                  <span className="font-mono text-sm sm:text-base">{formattedDate}</span>
+                  {formattedDate ? (
+                    <span className="font-mono text-sm sm:text-base">{formattedDate}</span>
+                  ) : (
+                    <span className="inline-block w-24 border-b border-black"></span>
+                  )}
                 </div>
               </div>
             </div>

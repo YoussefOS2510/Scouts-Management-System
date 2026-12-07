@@ -50,14 +50,6 @@ function dataUrlToUint8Array(dataUrl: string): Uint8Array {
   return bytes;
 }
 
-function formatDefaultArabicDate(): string {
-  return new Date().toLocaleDateString('ar-EG', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-}
-
 function drawRoundedRectPath(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -125,7 +117,7 @@ async function renderTamamPageToJpeg(
   const minRows = sheet.minRows ?? 8;
   const totalRows = Math.max(sortedMembers.length, minRows);
   const dayName = sheet.dayName || 'الجمعة';
-  const formattedDate = sheet.dateStr || formatDefaultArabicDate();
+  const formattedDate = (sheet.dateStr ?? '').trim();
 
   // ---------------- 1. TOP HEADER (3 columns RTL) ----------------
   const colW = cw / 3;
@@ -192,7 +184,20 @@ async function renderTamamPageToJpeg(
   ctx.textBaseline = 'top';
   ctx.font = `bold 33px ${ARABIC_FONT_FAMILY}`;
   ctx.fillText(`اليوم: ${dayName}`, cx + 10, cy + 44);
-  ctx.fillText(`التاريخ: ${formattedDate}`, cx + 10, cy + 104);
+  if (formattedDate) {
+    ctx.fillText(`التاريخ: ${formattedDate}`, cx + 10, cy + 104);
+  } else {
+    const lineW = 160;
+    const lineX = cx + 10;
+    const lineY = cy + 134;
+    ctx.fillText('التاريخ:', lineX + lineW + 14, cy + 104);
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(lineX, lineY);
+    ctx.lineTo(lineX + lineW, lineY);
+    ctx.stroke();
+  }
   ctx.restore();
 
   // ---------------- 2. ROLL-CALL SUMMARY (Stacked Vertically Below Logo) ----------------
