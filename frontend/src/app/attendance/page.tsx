@@ -506,18 +506,31 @@ function AttendancePageContent() {
     return result;
   }, [activeMembers, searchQuery, statusFilter, records]);
 
-  // Filter patrols for selected unit
+  // Filter patrols for selected unit (ordered identically to Tamam)
   const activePatrols = useMemo(() => {
-    return patrols.filter((p) => p.unit_id === selectedUnitId);
+    return patrols
+      .filter((p) => p.unit_id === selectedUnitId)
+      .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0) || a.id - b.id);
   }, [patrols, selectedUnitId]);
 
-  // Group scouts by patrol / six / clan
+  // Group scouts by patrol / six / clan (ordered identically to TamamSheet & tamam-pdf)
   const groupedScouts = useMemo(() => {
+    const getTamamRolePriority = (m: { patrol_role?: string | null }) => {
+      const r = (m.patrol_role ?? '').trim().toUpperCase();
+      if (r === 'CP') return 1;
+      if (r === 'CG') return 2;
+      if (r === '3RD') return 3;
+      if (r.length > 0) return 4;
+      return 5;
+    };
+
     const groups: { patrolName: string; members: typeof filteredMembers }[] = [];
     const unitTerms = getSubdivisionTerms(selectedUnitId);
 
     activePatrols.forEach((patrol) => {
-      const pMembers = filteredMembers.filter((m) => m.patrol_id === patrol.id);
+      const pMembers = filteredMembers
+        .filter((m) => m.patrol_id === patrol.id)
+        .sort((a, b) => getTamamRolePriority(a) - getTamamRolePriority(b));
       if (pMembers.length > 0) {
         groups.push({
           patrolName: language === 'ar' ? patrol.name_ar : patrol.name_en,
@@ -526,9 +539,9 @@ function AttendancePageContent() {
       }
     });
 
-    const unassigned = filteredMembers.filter(
-      (m) => !m.patrol_id || !activePatrols.some((p) => p.id === m.patrol_id)
-    );
+    const unassigned = filteredMembers
+      .filter((m) => !m.patrol_id || !activePatrols.some((p) => p.id === m.patrol_id))
+      .sort((a, b) => getTamamRolePriority(a) - getTamamRolePriority(b));
     if (unassigned.length > 0) {
       groups.push({
         patrolName: language === 'ar' ? unitTerms.unassignedAr : unitTerms.unassignedEn,
