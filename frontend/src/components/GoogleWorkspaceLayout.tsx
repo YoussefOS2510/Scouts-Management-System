@@ -359,7 +359,7 @@ export function GoogleWorkspaceLayout({
   }
 
   return (
-    <div className="min-h-screen flex flex-col text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased print:min-h-0 print:block print:bg-white print:text-black">
+    <div className="h-[100dvh] overflow-hidden md:h-auto md:min-h-screen md:overflow-visible flex flex-col text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased print:h-auto print:min-h-0 print:overflow-visible print:block print:bg-white print:text-black">
       {/* 1. TOP APP BAR (SaaS Standard Header) */}
       <header className="h-16 shrink-0 bg-gradient-to-b from-white via-white to-sky-50/60 dark:from-[#111827]/95 dark:via-[#111827]/95 dark:to-[#111827]/95 backdrop-blur-md shadow-[0_1px_2px_rgba(15,23,42,0.05)] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 z-40 border-b border-sky-200/70 dark:border-neutral-800/60 sticky top-0 print:hidden">
         <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-sky-600 via-emerald-500 to-amber-500" />
@@ -730,7 +730,7 @@ export function GoogleWorkspaceLayout({
       </header>
 
       {/* 2. BODY WORKSPACE (Collapsible Drawer + Main Canvas) */}
-      <div className="flex-1 flex overflow-hidden print:block print:overflow-visible">
+      <div className="flex-1 min-h-0 flex overflow-hidden print:block print:overflow-visible">
         {/* Navigation Drawer (Sidebar) */}
         <aside
           className={`${
@@ -1092,7 +1092,7 @@ export function GoogleWorkspaceLayout({
         )}
 
         {/* 3. MAIN CANVAS */}
-        <main className="flex-1 overflow-y-auto p-3.5 sm:p-6 lg:p-8 pb-24 md:pb-8 print:p-0 print:m-0 print:bg-white print:overflow-visible">
+        <main className="flex-1 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-3.5 sm:p-6 lg:p-8 pb-6 md:pb-8 print:p-0 print:m-0 print:bg-white print:overflow-visible">
           <div className="max-w-7xl mx-auto w-full print:max-w-none print:p-0 print:m-0">
             {children}
           </div>
@@ -1100,7 +1100,7 @@ export function GoogleWorkspaceLayout({
       </div>
 
       {/* 4. MOBILE BOTTOM APP BAR (Native iOS / Android experience) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-t border-neutral-200/80 dark:border-neutral-800/80 z-40 px-1.5 py-1 pb-safe flex items-center justify-around gap-0.5 select-none print:hidden">
+      <nav className="md:hidden shrink-0 relative bg-white dark:bg-[#111827] border-t border-neutral-200/80 dark:border-neutral-800/80 z-40 px-1.5 py-1 pb-safe flex items-center justify-around gap-0.5 select-none print:hidden">
         {bottomBarItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href || (item.href === '/' && pathname.startsWith('/units')) || (item.href === '/events' && pathname.startsWith('/attendance'));

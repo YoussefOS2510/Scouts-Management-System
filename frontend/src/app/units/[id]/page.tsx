@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -250,6 +250,8 @@ function UnitHubContent() {
   const [patrolScoutSearch, setPatrolScoutSearch] = useState('');
   const [selectedScoutIds, setSelectedScoutIds] = useState<string[]>([]);
   const [isSubmittingPatrol, setIsSubmittingPatrol] = useState(false);
+  const addPatrolSearchRef = useRef<HTMLInputElement>(null);
+  const editPatrolSearchRef = useRef<HTMLInputElement>(null);
 
   const filteredUnassignedForModal = useMemo(() => {
     if (!patrolScoutSearch.trim()) return unassignedMembers;
@@ -2439,6 +2441,7 @@ function UnitHubContent() {
                       <div className="relative">
                         <Search className="w-3.5 h-3.5 absolute top-1/2 -translate-y-1/2 start-3 text-neutral-400 pointer-events-none" />
                         <input
+                          ref={addPatrolSearchRef}
                           type="text"
                           value={patrolScoutSearch}
                           onChange={(e) => setPatrolScoutSearch(e.target.value)}
@@ -2452,7 +2455,11 @@ function UnitHubContent() {
                         {patrolScoutSearch && (
                           <button
                             type="button"
-                            onClick={() => setPatrolScoutSearch('')}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              setPatrolScoutSearch('');
+                              addPatrolSearchRef.current?.focus({ preventScroll: true });
+                            }}
                             className="absolute top-1/2 -translate-y-1/2 end-2.5 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -2471,10 +2478,17 @@ function UnitHubContent() {
                             return (
                               <div
                                 key={member.id}
+                                onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => {
+                                  const wasSearchFocused =
+                                    document.activeElement === addPatrolSearchRef.current ||
+                                    patrolScoutSearch.length > 0;
                                   setSelectedScoutIds((prev) =>
                                     isSelected ? prev.filter((id) => id !== member.id) : [...prev, member.id]
                                   );
+                                  if (wasSearchFocused) {
+                                    addPatrolSearchRef.current?.focus({ preventScroll: true });
+                                  }
                                 }}
                                 className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-colors text-xs ${
                                   isSelected
@@ -2486,7 +2500,8 @@ function UnitHubContent() {
                                   <input
                                     type="checkbox"
                                     checked={isSelected}
-                                    onChange={() => {}}
+                                    readOnly
+                                    tabIndex={-1}
                                     className="w-3.5 h-3.5 rounded text-amber-600 border-neutral-300 focus:ring-amber-500 cursor-pointer pointer-events-none"
                                   />
                                   <div className="min-w-0 truncate">
@@ -2712,6 +2727,7 @@ function UnitHubContent() {
                       <div className="relative">
                         <Search className="w-3.5 h-3.5 absolute top-1/2 -translate-y-1/2 start-3 text-neutral-400 pointer-events-none" />
                         <input
+                          ref={editPatrolSearchRef}
                           type="text"
                           value={editPatrolScoutSearch}
                           onChange={(e) => setEditPatrolScoutSearch(e.target.value)}
@@ -2725,7 +2741,11 @@ function UnitHubContent() {
                         {editPatrolScoutSearch && (
                           <button
                             type="button"
-                            onClick={() => setEditPatrolScoutSearch('')}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              setEditPatrolScoutSearch('');
+                              editPatrolSearchRef.current?.focus({ preventScroll: true });
+                            }}
                             className="absolute top-1/2 -translate-y-1/2 end-2.5 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -2744,10 +2764,17 @@ function UnitHubContent() {
                             return (
                               <div
                                 key={member.id}
+                                onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => {
+                                  const wasSearchFocused =
+                                    document.activeElement === editPatrolSearchRef.current ||
+                                    editPatrolScoutSearch.length > 0;
                                   setEditSelectedScoutIds((prev) =>
                                     isSelected ? prev.filter((id) => id !== member.id) : [...prev, member.id]
                                   );
+                                  if (wasSearchFocused) {
+                                    editPatrolSearchRef.current?.focus({ preventScroll: true });
+                                  }
                                 }}
                                 className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-colors text-xs ${
                                   isSelected
@@ -2759,7 +2786,8 @@ function UnitHubContent() {
                                   <input
                                     type="checkbox"
                                     checked={isSelected}
-                                    onChange={() => {}}
+                                    readOnly
+                                    tabIndex={-1}
                                     className="w-3.5 h-3.5 rounded text-sky-600 border-neutral-300 focus:ring-sky-500 cursor-pointer pointer-events-none"
                                   />
                                   <div className="min-w-0 truncate">
