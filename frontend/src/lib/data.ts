@@ -139,7 +139,8 @@ export const ROLE_PRESETS_METADATA: RolePresetMeta[] = [
 
 export const INITIAL_PERMISSIONS: Permission[] = [
   { id: 1, key: 'members.view', category: 'members', description_en: 'View member roster and basic contact info for assigned scope', description_ar: 'عرض كشف الأعضاء وبيانات الاتصال الأساسية' },
-  { id: 2, key: 'members.create_edit', category: 'members', description_en: 'Add and edit member profiles and church details (no delete)', description_ar: 'إضافة وتعديل بيانات الأعضاء وبيانات الكنيسة (بدون حذف)' },
+  { id: 2, key: 'members.create_edit', category: 'members', description_en: 'Edit member profiles and church details (no add/delete)', description_ar: 'تعديل بيانات الأعضاء وبيانات الكنيسة (بدون إضافة أو حذف)' },
+  { id: 28, key: 'members.create', category: 'members', description_en: 'Add new scout members to rosters', description_ar: 'إضافة أعضاء كشافة جدد إلى كشوف الفرق' },
   { id: 25, key: 'members.delete', category: 'members', description_en: 'Permanently delete scout members from rosters', description_ar: 'حذف الأعضاء نهائياً من كشوف الفرق' },
   { id: 3, key: 'members.view_confidential', category: 'members', description_en: 'View father of confession, spiritual notes, and medical alerts', description_ar: 'الاطلاع على أب الاعتراف والملاحظات الروحية والطبية السرية' },
   { id: 4, key: 'members.promote', category: 'members', description_en: 'Execute annual stage promotions', description_ar: 'تنفيذ حركة التصعيد السنوي للمراحل' },
@@ -168,10 +169,10 @@ export const INITIAL_PERMISSIONS: Permission[] = [
 ];
 
 export const INITIAL_ROLE_PERMISSIONS: { roleId: number; permissionId: number }[] = [
-  // 1. system_admin: All 1..27
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27].map((pId) => ({ roleId: 1, permissionId: pId })),
-  // 2. general_leader: Operational 1..26 (no #27 admin.system_logs, no youth-only 18..20)
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26].map((pId) => ({ roleId: 2, permissionId: pId })),
+  // 1. system_admin: All 1..28
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28].map((pId) => ({ roleId: 1, permissionId: pId })),
+  // 2. general_leader: Operational 1..26, 28 (no #27 admin.system_logs, no youth-only 18..20)
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 28].map((pId) => ({ roleId: 2, permissionId: pId })),
   // 8. sector_leader
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 21, 22, 25, 26].map((pId) => ({ roleId: 8, permissionId: pId })),
   // 4. general_group_leader
@@ -185,7 +186,7 @@ export const INITIAL_ROLE_PERMISSIONS: { roleId: number; permissionId: number }[
   // 9. handicrafts_leader (Pattern A default)
   ...[1, 21, 22].map((pId) => ({ roleId: 9, permissionId: pId })),
   // 10. secretary_leader
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 16, 17, 21, 22, 25].map((pId) => ({ roleId: 10, permissionId: pId })),
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 16, 17, 21, 22, 25, 28].map((pId) => ({ roleId: 10, permissionId: pId })),
   // 11. secretary (strictly NO delete #25)
   ...[1, 2, 4, 5, 6, 7, 8, 9, 10, 21, 22].map((pId) => ({ roleId: 11, permissionId: pId })),
   // 7. scout

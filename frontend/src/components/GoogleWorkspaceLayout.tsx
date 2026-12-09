@@ -147,7 +147,7 @@ export function GoogleWorkspaceLayout({
   const canAccessMedia = !isScout && (isSuperAdmin || can('media.upload') || can('media.view_all'));
 
   const canNewAttendance = !isScout && (isSuperAdmin || can('attendance.take'));
-  const canNewMemberOrLeader = !isScout && (isSuperAdmin || can('members.create_edit') || can('users.manage_roles'));
+  const canNewMemberOrLeader = !isScout && (isSuperAdmin || can('members.create') || can('users.manage_roles'));
   const canNewGear = !isScout && (isSuperAdmin || can('inventory.book'));
   const canNewHandicrafts = !isScout && (isSuperAdmin || can('handicrafts.book'));
   const canNewMedia = !isScout && (isSuperAdmin || can('media.upload'));

@@ -73,6 +73,7 @@ function UnitHubContent() {
 
   const {
     currentUser,
+    currentRole,
     currentUserScope,
     isSuperAdmin,
     can,
@@ -94,8 +95,13 @@ function UnitHubContent() {
   } = useAuth();
 
   const canViewAllUnits = isSuperAdmin || currentUserScope?.scope_type === 'global';
+  const canViewLeadersUnit =
+    isSuperAdmin ||
+    currentRole?.name === 'general_leader' ||
+    currentRole?.name === 'secretary_leader';
   const canManageEvents = isSuperAdmin || can('attendance.take', unitId);
   const canManageMembers = isSuperAdmin || can('members.create_edit', unitId);
+  const canAddMembers = isSuperAdmin || can('members.create', unitId);
   const canDeleteMembers = isSuperAdmin || can('members.delete', unitId);
   const canTakeAttendance = isSuperAdmin || can('attendance.take', unitId);
 
@@ -759,6 +765,26 @@ function UnitHubContent() {
     );
   };
 
+  if (unitObj.is_leadership && !canViewLeadersUnit) {
+    return (
+      <div className="max-w-lg mx-auto my-12 p-6 bg-white dark:bg-[#121214] rounded-xl border border-zinc-200 dark:border-zinc-800 text-center space-y-3">
+        <ShieldAlert className="w-10 h-10 text-rose-500 mx-auto" />
+        <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+          غير مصرح لك بعرض بيانات القادة
+        </h2>
+        <p className="text-xs text-zinc-500">
+          عرض وحدة القادة متاح فقط لمدير النظام والقائد العام وقائد السكرتارية.
+        </p>
+        <Link
+          href="/"
+          className="inline-flex items-center px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold"
+        >
+          العودة للرئيسية
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-fadeIn pb-16 print:pb-0 print:space-y-0 print:m-0 print:p-0">
       <div className="print:hidden space-y-6">
@@ -844,7 +870,7 @@ function UnitHubContent() {
               </button>
             )}
 
-            {canManageMembers && (
+            {canAddMembers && (
               <button
                 onClick={() => setIsAddMemberModalOpen(true)}
                 className="flex-1 sm:flex-initial justify-center min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
@@ -1294,7 +1320,7 @@ function UnitHubContent() {
                 </button>
               </div>
 
-              {canManageMembers && (
+              {canAddMembers && (
                 <button
                   onClick={() => setIsAddMemberModalOpen(true)}
                   className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"

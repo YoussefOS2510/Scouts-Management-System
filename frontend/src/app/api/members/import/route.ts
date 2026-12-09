@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { query, checkLeaderPermission } from '@/lib/db';
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { members } = body;
+
+    const actorUserId = body.actorUserId || req.headers.get('x-user-id') || null;
+    if (actorUserId) {
+      const canCreate = await checkLeaderPermission(String(actorUserId), 'members.create', null);
+      if (!canCreate) {
+        return NextResponse.json(
+          { success: false, error: 'Forbidden: Missing members.create permission' },
+          { status: 403 }
+        );
+      }
+    }
 
     if (!Array.isArray(members) || members.length === 0) {
       return NextResponse.json(

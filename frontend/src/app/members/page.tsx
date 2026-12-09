@@ -222,9 +222,19 @@ export default function MembersDirectoryPage() {
   }, [accessibleUnits, canViewAllUnits]);
 
   const canViewConfidential = isSuperAdmin || can('members.view_confidential', typeof selectedUnitId === 'number' ? selectedUnitId : currentUnit?.id);
-  const canAddMember = isSuperAdmin || can('members.create_edit');
-  const canAddLeader = isSuperAdmin || can('users.manage_roles');
+  const canAddMember = isSuperAdmin || can('members.create');
+  const canViewLeaders =
+    isSuperAdmin ||
+    currentRole?.name === 'general_leader' ||
+    currentRole?.name === 'secretary_leader';
+  const canAddLeader = canViewLeaders && (isSuperAdmin || can('users.manage_roles'));
   const canAccessMembers = isSuperAdmin || can('members.view') || can('members.create_edit');
+
+  useEffect(() => {
+    if (!canViewLeaders && activeDirectoryTab === 'leaders') {
+      setActiveDirectoryTab('scouts');
+    }
+  }, [canViewLeaders, activeDirectoryTab]);
 
   // Filtered members
   const incompleteMembersCount = useMemo(() => {
@@ -250,6 +260,7 @@ export default function MembersDirectoryPage() {
 
   // Filtered leaders
   const filteredLeaders = useMemo(() => {
+    if (!canViewLeaders) return [];
     return allUsers.filter((u) => {
       const leaderUserRoles = userRoles.filter((ur) => ur.user_id === u.id);
       const assignedUnits = leaderUserRoles.map((ur) => ur.unit_id);
@@ -265,7 +276,7 @@ export default function MembersDirectoryPage() {
         (u.university_faculty && u.university_faculty.toLowerCase().includes(searchTerm.toLowerCase()));
       return matchUnit && matchSearch;
     });
-  }, [allUsers, userRoles, selectedUnitId, searchTerm]);
+  }, [canViewLeaders, allUsers, userRoles, selectedUnitId, searchTerm]);
 
   // Handle Scout Deletion
   const handleConfirmDeleteMember = async () => {
@@ -711,38 +722,40 @@ export default function MembersDirectoryPage() {
       {/* Search & Scope Filters Bar */}
       <div className="flex flex-col sm:flex-row gap-2.5">
         {/* Category Switcher Tab */}
-        <div className="inline-flex rounded-lg p-1 bg-[#F0F4F9] dark:bg-[#282A2C] border border-zinc-200/60 dark:border-zinc-800 shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveDirectoryTab('scouts')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-              activeDirectoryTab === 'scouts'
-                ? 'bg-white dark:bg-[#1F1F1F] text-[#0B57D0] shadow-xs'
-                : 'text-[#444746] dark:text-[#C4C7C5] hover:text-[#1F1F1F]'
-            }`}
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span>{language === 'ar' ? 'الكشافة والأشبال' : 'Scouts'}</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-mono">
-              {filteredMembers.length}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveDirectoryTab('leaders')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-              activeDirectoryTab === 'leaders'
-                ? 'bg-white dark:bg-[#1F1F1F] text-purple-600 dark:text-purple-400 shadow-xs'
-                : 'text-[#444746] dark:text-[#C4C7C5] hover:text-[#1F1F1F]'
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{language === 'ar' ? 'القادة والمساعدين' : 'Leaders'}</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-mono">
-              {filteredLeaders.length}
-            </span>
-          </button>
-        </div>
+        {canViewLeaders && (
+          <div className="inline-flex rounded-lg p-1 bg-[#F0F4F9] dark:bg-[#282A2C] border border-zinc-200/60 dark:border-zinc-800 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveDirectoryTab('scouts')}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                activeDirectoryTab === 'scouts'
+                  ? 'bg-white dark:bg-[#1F1F1F] text-[#0B57D0] shadow-xs'
+                  : 'text-[#444746] dark:text-[#C4C7C5] hover:text-[#1F1F1F]'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>{language === 'ar' ? 'الكشافة والأشبال' : 'Scouts'}</span>
+              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-mono">
+                {filteredMembers.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveDirectoryTab('leaders')}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                activeDirectoryTab === 'leaders'
+                  ? 'bg-white dark:bg-[#1F1F1F] text-purple-600 dark:text-purple-400 shadow-xs'
+                  : 'text-[#444746] dark:text-[#C4C7C5] hover:text-[#1F1F1F]'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>{language === 'ar' ? 'القادة والمساعدين' : 'Leaders'}</span>
+              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-mono">
+                {filteredLeaders.length}
+              </span>
+            </button>
+          </div>
+        )}
 
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-stone-500 absolute start-3 top-2.5" strokeWidth={2} />
@@ -807,7 +820,7 @@ export default function MembersDirectoryPage() {
       </div>
 
       {/* Main Content: Data Table View (Directive 4.A) */}
-      {activeDirectoryTab === 'leaders' ? (
+      {activeDirectoryTab === 'leaders' && canViewLeaders ? (
         /* Leaders Directory Table View */
         <div className="bg-white dark:bg-[#121214] rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">

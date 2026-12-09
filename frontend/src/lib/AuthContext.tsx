@@ -754,6 +754,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!currentUserId && !isScout) {
       return [];
     }
+    const canViewLeadersUnit =
+      isSuperAdmin ||
+      currentRole?.name === 'general_leader' ||
+      currentRole?.name === 'secretary_leader';
+
     if (isSuperAdmin) {
       return INITIAL_UNITS;
     }
@@ -762,8 +767,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     if (!currentUserScope) return [];
     const allowedIds = resolveScopeUnitIds(currentUserScope, INITIAL_UNITS);
-    return INITIAL_UNITS.filter((u) => allowedIds.includes(u.id));
-  }, [isSuperAdmin, isScout, currentMember, currentUserId, currentUserScope]);
+    return INITIAL_UNITS.filter(
+      (u) => allowedIds.includes(u.id) && (canViewLeadersUnit || !u.is_leadership)
+    );
+  }, [isSuperAdmin, isScout, currentMember, currentUserId, currentUserScope, currentRole]);
 
   // Update Permission Override with live Database persistence (supports single unit or array of units)
   const updatePermissionOverride = async (

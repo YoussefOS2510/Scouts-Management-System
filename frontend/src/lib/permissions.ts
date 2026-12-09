@@ -156,9 +156,9 @@ export function getPresetDefaultPermissionIds(
   switch (roleName) {
     case 'system_admin':
     case 'admin':
-      return Array.from({ length: 27 }, (_, i) => i + 1);
+      return Array.from({ length: 28 }, (_, i) => i + 1);
     case 'general_leader':
-      return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26];
+      return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 28];
     case 'sector_leader':
       return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 21, 22, 25, 26];
     case 'general_group_leader':
@@ -172,7 +172,7 @@ export function getPresetDefaultPermissionIds(
     case 'handicrafts_leader':
       return [1, 21, 22];
     case 'secretary_leader':
-      return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 16, 17, 21, 22, 25];
+      return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 16, 17, 21, 22, 25, 28];
     case 'secretary':
       return [1, 2, 4, 5, 6, 7, 8, 9, 10, 21, 22];
     case 'scout':

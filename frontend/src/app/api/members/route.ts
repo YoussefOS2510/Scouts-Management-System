@@ -198,10 +198,10 @@ export async function POST(req: NextRequest) {
 
     const createActorId = body.actorUserId || req.headers.get('x-user-id') || null;
     if (createActorId) {
-      const canCreate = await checkLeaderPermission(String(createActorId), 'members.create_edit', cleanUnitId);
+      const canCreate = await checkLeaderPermission(String(createActorId), 'members.create', cleanUnitId);
       if (!canCreate) {
         return NextResponse.json(
-          { success: false, error: 'Forbidden: Missing members.create_edit permission for this unit' },
+          { success: false, error: 'Forbidden: Missing members.create permission for this unit' },
           { status: 403 }
         );
       }

@@ -404,6 +404,7 @@ export default function PermissionsMatrixPage() {
   // Compute current states of the 8 simplified toggles
   const t1RosterView = checkPermission(selectedPermContext, 'members.view');
   const t2MemberEdit = checkPermission(selectedPermContext, 'members.create_edit');
+  const tMemberCreate = checkPermission(selectedPermContext, 'members.create');
   const t3DeleteRecords = checkPermission(selectedPermContext, 'members.delete');
   const t4Confidential = checkPermission(selectedPermContext, 'members.view_confidential');
   const t5Attendance = checkPermission(selectedPermContext, 'attendance.take');
@@ -423,10 +424,11 @@ export default function PermissionsMatrixPage() {
   const hasMedia = checkPermission(selectedPermContext, 'media.upload') || checkPermission(selectedPermContext, 'media.view_all');
   const hasManagePermissions = checkPermission(selectedPermContext, 'users.manage_roles');
 
-  // 9 capability toggle cards (used for rendering & count validation)
+  // 10 capability toggle cards (used for rendering & count validation)
   const QUICK_TOGGLE_IDS = [
     'team_roster_view',
     'member_edit_promote',
+    'member_create',
     'delete_records',
     'confidential_medical',
     'attendance_reports',
@@ -1002,13 +1004,13 @@ export default function PermissionsMatrixPage() {
         </div>
       </div>
 
-      {/* Section 2: 9 Simplified Quick-Toggle Capability Modules */}
+      {/* Section 2: 10 Simplified Quick-Toggle Capability Modules */}
       <div className="bg-white dark:bg-[#121214] p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
           <div>
             <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>{language === 'ar' ? 'الصلاحيات المبسطة (٩ مفاتيح تحكم)' : 'Quick-Toggle Capabilities (9 Controls)'}</span>
+              <span>{language === 'ar' ? 'الصلاحيات المبسطة (١٠ مفاتيح تحكم)' : 'Quick-Toggle Capabilities (10 Controls)'}</span>
             </h2>
             <p className="text-xs text-zinc-500 mt-0.5">
               {language === 'ar'
@@ -1017,7 +1019,7 @@ export default function PermissionsMatrixPage() {
             </p>
           </div>
           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
-            {QUICK_TOGGLE_IDS.length} / 9
+            {QUICK_TOGGLE_IDS.length} / 10
           </span>
         </div>
 
@@ -1096,7 +1098,7 @@ export default function PermissionsMatrixPage() {
                     t2MemberEdit ? [] : [2, 4],
                     t2MemberEdit ? [2, 4] : [],
                     'Member Edit & Promotions',
-                    'إضافة وتعديل الأعضاء'
+                    'تعديل الأعضاء والتصعيد'
                   )
                 }
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
@@ -1107,6 +1109,47 @@ export default function PermissionsMatrixPage() {
               >
                 {t2MemberEdit ? <Check className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
                 <span>{t2MemberEdit ? (language === 'ar' ? 'مفتوحة' : 'Enabled') : (language === 'ar' ? 'مقفولة' : 'Disabled')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 2b. Add New Members (members.create) */}
+          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-col justify-between gap-3" data-toggle-id="member_create">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+                <UserPlus className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  {language === 'ar' ? 'إضافة أعضاء جدد (Add New Members)' : 'Add New Members'}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {language === 'ar'
+                    ? 'تسجيل كشافة جدد في الكشوف (مخصصة لقائد السكرتارية والإدارة العليا افتراضياً).'
+                    : 'Add new scout members to rosters (Secretary Leader & Admins by default).'}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <button
+                type="button"
+                disabled={isSelectedUserSystemAdmin || !canActorTogglePerm('members.create')}
+                onClick={() =>
+                  applyToggleBatch(
+                    tMemberCreate ? [] : [28],
+                    tMemberCreate ? [28] : [],
+                    'Add New Members',
+                    'إضافة أعضاء جدد'
+                  )
+                }
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  tMemberCreate
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                }`}
+              >
+                {tMemberCreate ? <Check className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                <span>{tMemberCreate ? (language === 'ar' ? 'مفتوحة' : 'Enabled') : (language === 'ar' ? 'مقفولة' : 'Disabled')}</span>
               </button>
             </div>
           </div>
@@ -1417,8 +1460,8 @@ export default function PermissionsMatrixPage() {
             <Sliders className="w-4 h-4" />
             <span>
               {language === 'ar'
-                ? 'عرض المفاتيح المتقدمة (1–27)'
-                : 'Advanced Keys Drawer (Individual Keys 1–27)'}
+                ? 'عرض المفاتيح المتقدمة (1–28)'
+                : 'Advanced Keys Drawer (Individual Keys 1–28)'}
             </span>
           </div>
           {showAdvancedMatrix ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
