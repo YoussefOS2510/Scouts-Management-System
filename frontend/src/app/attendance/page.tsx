@@ -26,6 +26,9 @@ import {
   LayoutGrid,
   List,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  SlidersHorizontal,
   Folder,
   ShieldAlert,
   RefreshCw,
@@ -43,7 +46,6 @@ import {
   ArrowLeft,
   Camera,
   Upload,
-  KeyRound,
   Image as ImageIcon,
   ScanLine,
   AlertCircle,
@@ -281,9 +283,8 @@ function AttendancePageContent() {
   const [scanImages, setScanImages] = useState<ScannedTamamImage[]>([]);
   const [isScanningTamam, setIsScanningTamam] = useState<boolean>(false);
   const [scanError, setScanError] = useState<string | null>(null);
-  const [hasServerGeminiKey, setHasServerGeminiKey] = useState<boolean>(false);
   const [userGeminiApiKey, setUserGeminiApiKey] = useState<string>('');
-  const [showApiKeyInput, setShowApiKeyInput] = useState<boolean>(false);
+  const [showScanSettings, setShowScanSettings] = useState<boolean>(false);
   const [includeSubColumnsInNotes, setIncludeSubColumnsInNotes] = useState<boolean>(true);
   const [replaceExistingMarks, setReplaceExistingMarks] = useState<boolean>(true);
   const [scanResponse, setScanResponse] = useState<TamamScanResponse | null>(null);
@@ -297,18 +298,6 @@ function AttendancePageContent() {
       }
     } catch {}
   }, []);
-
-  useEffect(() => {
-    if (!isScanModalOpen) return;
-    fetch('/api/attendance/scan-tamam')
-      .then((r) => r.json())
-      .then((data) => {
-        if (data?.success) {
-          setHasServerGeminiKey(Boolean(data.hasServerApiKey));
-        }
-      })
-      .catch(() => {});
-  }, [isScanModalOpen]);
 
   // New Event Form State
   const [newEventTitle, setNewEventTitle] = useState<string>('اجتماع كشفي أسبوعي');
@@ -674,19 +663,6 @@ function AttendancePageContent() {
     setScanResponse(null);
   };
 
-  const handleSaveUserApiKey = (val: string) => {
-    setUserGeminiApiKey(val);
-    try {
-      if (typeof window !== 'undefined') {
-        if (val.trim()) {
-          localStorage.setItem('scouts_gemini_api_key', val.trim());
-        } else {
-          localStorage.removeItem('scouts_gemini_api_key');
-        }
-      }
-    } catch {}
-  };
-
   const handleRunTamamScan = async () => {
     if (scanImages.length === 0) {
       setScanError(
@@ -740,9 +716,6 @@ function AttendancePageContent() {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        if (data?.errorCode === 'MISSING_API_KEY') {
-          setShowApiKeyInput(true);
-        }
         setScanError(
           data?.error ||
             (language === 'ar' ? 'معرفناش نقرأ صور التمام من Gemini API.' : 'Failed to analyze Tamam images.')
@@ -2444,23 +2417,23 @@ function AttendancePageContent() {
       {/* ========================================================================= */}
       {isScanModalOpen && activeEvent && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center pt-3 pb-3 px-2.5 sm:p-4 bg-black/65 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-3xl max-h-[92dvh] rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col animate-scaleUp">
+          <div
+            className={`bg-white dark:bg-[#111827] w-full ${
+              scanResponse ? 'max-w-2xl' : 'max-w-xl'
+            } max-h-[92dvh] rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col animate-scaleUp transition-all`}
+          >
             {/* Modal Header */}
-            <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-gradient-to-r from-violet-500/10 via-indigo-500/5 to-transparent dark:from-violet-500/15 dark:via-indigo-500/5 dark:to-transparent shrink-0">
+            <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-gradient-to-r from-violet-500/10 via-indigo-500/5 to-transparent dark:from-violet-500/15 dark:via-indigo-500/5 dark:to-transparent shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-xs shrink-0">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="font-bold text-sm sm:text-base text-neutral-900 dark:text-neutral-100">
-                    {language === 'ar'
-                      ? 'قراءة كشوف التمام بالـ AI (Gemini)'
-                      : 'Scan Tamam Attendance Sheets (Gemini AI)'}
+                    {language === 'ar' ? 'قراءة كشوف التمام' : 'Scan Tamam Attendance Sheets'}
                   </h3>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    {language === 'ar'
-                      ? `صور أو ارفع ورق تمام ${currentUnitObj?.name_ar || 'الفريق'} لنشاط "${activeEvent.session_title}"`
-                      : `Take or upload photos of Tamam sheets for all patrols in ${currentUnitObj?.name_en || 'the unit'} for "${activeEvent.session_title}"`}
+                    {`${currentUnitObj?.name_ar || 'الفريق'} • ${activeEvent.session_title}`}
                   </p>
                 </div>
               </div>
@@ -2474,19 +2447,19 @@ function AttendancePageContent() {
             </div>
 
             {/* Scrollable Body */}
-            <div className="p-3.5 sm:p-5 space-y-3 sm:space-y-4 overflow-y-auto flex-1">
-              {/* Camera Capture + Multi-Upload Controls (First at top for instant mobile access) */}
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                <label className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-2.5 p-3 sm:p-4 rounded-xl border-2 border-dashed border-violet-300 dark:border-violet-800/80 bg-violet-50/60 dark:bg-violet-950/20 hover:bg-violet-100/60 dark:hover:bg-violet-900/30 text-violet-800 dark:text-violet-300 cursor-pointer transition-colors">
-                  <Camera className="w-5 h-5 shrink-0" />
-                  <div className="text-center sm:text-start">
+            <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+              {/* Camera Capture + Multi-Upload Controls */}
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col items-center justify-center gap-2 py-5 px-3 rounded-2xl border-2 border-dashed border-violet-300/90 dark:border-violet-800/70 bg-violet-50/50 dark:bg-violet-950/20 hover:bg-violet-100/50 dark:hover:bg-violet-900/30 text-violet-800 dark:text-violet-300 cursor-pointer transition-colors">
+                  <div className="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
+                    <Camera className="w-5 h-5" />
+                  </div>
+                  <div className="text-center space-y-0.5">
                     <div className="text-xs font-bold">
-                      {language === 'ar' ? 'تصوير بالكاميرا' : 'Take Photo with Camera'}
+                      {language === 'ar' ? 'تصوير بالكاميرا' : 'Take Photo'}
                     </div>
-                    <div className="text-[10px] opacity-80 hidden sm:block">
-                      {language === 'ar'
-                        ? 'صوّر كشف طليعة وأضف التالي بسهولة'
-                        : 'Snap a patrol Tamam sheet one by one'}
+                    <div className="text-[11px] opacity-75">
+                      {language === 'ar' ? 'التقط صورة الكشف' : 'Capture sheet'}
                     </div>
                   </div>
                   <input
@@ -2501,16 +2474,16 @@ function AttendancePageContent() {
                   />
                 </label>
 
-                <label className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-2.5 p-3 sm:p-4 rounded-xl border-2 border-dashed border-sky-300 dark:border-sky-800/80 bg-sky-50/60 dark:bg-sky-950/20 hover:bg-sky-100/60 dark:hover:bg-sky-900/30 text-sky-800 dark:text-sky-300 cursor-pointer transition-colors">
-                  <Upload className="w-5 h-5 shrink-0" />
-                  <div className="text-center sm:text-start">
+                <label className="flex flex-col items-center justify-center gap-2 py-5 px-3 rounded-2xl border-2 border-dashed border-sky-300/90 dark:border-sky-800/70 bg-sky-50/50 dark:bg-sky-950/20 hover:bg-sky-100/50 dark:hover:bg-sky-900/30 text-sky-800 dark:text-sky-300 cursor-pointer transition-colors">
+                  <div className="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-900/50 flex items-center justify-center">
+                    <Upload className="w-5 h-5" />
+                  </div>
+                  <div className="text-center space-y-0.5">
                     <div className="text-xs font-bold">
-                      {language === 'ar' ? 'رفع صور التمام' : 'Upload Tamam Photos (Multiple)'}
+                      {language === 'ar' ? 'رفع صور التمام' : 'Upload Photos'}
                     </div>
-                    <div className="text-[10px] opacity-80 hidden sm:block">
-                      {language === 'ar'
-                        ? 'اختار صور تمام كل الطلائع مرة واحدة'
-                        : 'Select photos of all patrol sheets at once'}
+                    <div className="text-[11px] opacity-75">
+                      {language === 'ar' ? 'اختر صورة أو أكثر' : 'Select one or more'}
                     </div>
                   </div>
                   <input
@@ -2578,109 +2551,53 @@ function AttendancePageContent() {
                 </div>
               )}
 
-              {/* Scan Options */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 text-xs">
-                <label className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={includeSubColumnsInNotes}
-                    onChange={(e) => setIncludeSubColumnsInNotes(e.target.checked)}
-                    className="rounded border-neutral-300 text-violet-600 focus:ring-violet-500 cursor-pointer"
-                  />
-                  <span>
-                    {language === 'ar'
-                      ? 'تضمين علامات (قداس / مدارس أحد / الزي) في الملاحظات'
-                      : 'Include Mass / Sunday School / Uniform marks in notes'}
-                  </span>
-                </label>
-
-                <label className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={replaceExistingMarks}
-                    onChange={(e) => setReplaceExistingMarks(e.target.checked)}
-                    className="rounded border-neutral-300 text-violet-600 focus:ring-violet-500 cursor-pointer"
-                  />
-                  <span>
-                    {language === 'ar'
-                      ? 'استبدال التحضير المسجل مسبقاً للمطابقين'
-                      : 'Overwrite existing marks for matched scouts'}
-                  </span>
-                </label>
-              </div>
-
-              {/* Gemini API Key Status / Input (Moved below upload controls for fast mobile access) */}
-              <div className="rounded-xl p-2.5 sm:p-3 bg-neutral-50 dark:bg-[#0B0F17] border border-neutral-200/80 dark:border-neutral-800 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs">
-                    <KeyRound className="w-4 h-4 text-violet-500 shrink-0" />
-                    {hasServerGeminiKey && !userGeminiApiKey ? (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        {language === 'ar'
-                          ? 'مفتاح Gemini شغال على السيرفر'
-                          : 'Gemini AI key configured on server'}
-                      </span>
-                    ) : userGeminiApiKey.trim() ? (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        {language === 'ar'
-                          ? 'شغال بمفتاح Gemini المحفوظ عندك'
-                          : 'Using your saved Gemini API key'}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-400">
-                        <AlertCircle className="w-3.5 h-3.5" />
-                        {language === 'ar'
-                          ? 'مطلوب مفتاح Gemini API'
-                          : 'Gemini API key required (or set GEMINI_API_KEY on server)'}
-                      </span>
-                    )}
+              {/* Collapsible Scan Options Drawer */}
+              <div className="rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#0B0F17]/70 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowScanSettings((v) => !v)}
+                  className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100/70 dark:hover:bg-neutral-800/40 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-neutral-400" />
+                    <span>{language === 'ar' ? 'خيارات القراءة' : 'Scan Options'}</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowApiKeyInput((v) => !v)}
-                    className="text-[11px] font-medium text-violet-600 dark:text-violet-400 hover:underline cursor-pointer"
-                  >
-                    {showApiKeyInput
-                      ? language === 'ar'
-                        ? 'إخفاء المفتاح'
-                        : 'Hide API key input'
-                      : language === 'ar'
-                      ? 'إضافة / تغيير مفتاح Gemini API'
-                      : 'Enter / Change Gemini API Key'}
-                  </button>
-                </div>
+                  {showScanSettings ? (
+                    <ChevronUp className="w-4 h-4 text-neutral-400" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-neutral-400" />
+                  )}
+                </button>
 
-                {(showApiKeyInput || (!hasServerGeminiKey && !userGeminiApiKey.trim())) && (
-                  <div className="pt-1 space-y-1.5">
-                    <div className="flex flex-col sm:flex-row gap-2">
+                {showScanSettings && (
+                  <div className="px-3.5 pb-3.5 pt-2 border-t border-neutral-200/70 dark:border-neutral-800 space-y-2 text-xs">
+                    <label className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 cursor-pointer">
                       <input
-                        type="password"
-                        value={userGeminiApiKey}
-                        onChange={(e) => handleSaveUserApiKey(e.target.value)}
-                        placeholder={
-                          language === 'ar'
-                            ? 'الصق مفتاح Gemini API هنا (AIza...)'
-                            : 'Paste your Gemini API key here (AIza...)'
-                        }
-                        className="flex-1 bg-white dark:bg-[#111827] border border-neutral-300 dark:border-neutral-700 rounded-lg px-3 py-1.5 text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-violet-500"
-                        dir="ltr"
+                        type="checkbox"
+                        checked={includeSubColumnsInNotes}
+                        onChange={(e) => setIncludeSubColumnsInNotes(e.target.checked)}
+                        className="rounded border-neutral-300 text-violet-600 focus:ring-violet-500 cursor-pointer"
                       />
-                      <a
-                        href="https://aistudio.google.com/apikey"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-lg text-[11px] font-medium bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-colors text-center shrink-0"
-                      >
-                        {language === 'ar' ? 'الحصول على مفتاح Gemini' : 'Get Gemini API Key'}
-                      </a>
-                    </div>
-                    <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
-                      {language === 'ar'
-                        ? 'المفتاح بيتحفظ على جهازك بس وبيستخدم لقراءة صور التمام.'
-                        : 'Saved locally in your browser and used only to analyze uploaded Tamam photos via Gemini Vision.'}
-                    </p>
+                      <span>
+                        {language === 'ar'
+                          ? 'تضمين علامات (قداس / مدارس أحد / الزي) في الملاحظات'
+                          : 'Include Mass / Sunday School / Uniform marks in notes'}
+                      </span>
+                    </label>
+
+                    <label className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={replaceExistingMarks}
+                        onChange={(e) => setReplaceExistingMarks(e.target.checked)}
+                        className="rounded border-neutral-300 text-violet-600 focus:ring-violet-500 cursor-pointer"
+                      />
+                      <span>
+                        {language === 'ar'
+                          ? 'استبدال التحضير المسجل مسبقاً للمطابقين'
+                          : 'Overwrite existing marks for matched scouts'}
+                      </span>
+                    </label>
                   </div>
                 )}
               </div>

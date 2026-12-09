@@ -14,6 +14,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  KeyRound,
+  Sparkles,
 } from 'lucide-react';
 
 export default function SystemLogsPage() {
@@ -23,8 +25,33 @@ export default function SystemLogsPage() {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [hasServerGeminiKey, setHasServerGeminiKey] = useState<boolean>(false);
+  const [userGeminiApiKey, setUserGeminiApiKey] = useState<string>('');
+  const [showApiKeyInput, setShowApiKeyInput] = useState<boolean>(false);
 
   const canViewSystemLogs = isSuperAdmin || can('admin.system_logs');
+
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const storedKey = localStorage.getItem('scouts_gemini_api_key') || '';
+        if (storedKey) setUserGeminiApiKey(storedKey);
+      }
+    } catch {}
+  }, []);
+
+  const handleSaveUserApiKey = (val: string) => {
+    setUserGeminiApiKey(val);
+    try {
+      if (typeof window !== 'undefined') {
+        if (val.trim()) {
+          localStorage.setItem('scouts_gemini_api_key', val.trim());
+        } else {
+          localStorage.removeItem('scouts_gemini_api_key');
+        }
+      }
+    } catch {}
+  };
 
   const fetchLogs = async () => {
     if (!currentUser?.id || !canViewSystemLogs) {
@@ -53,6 +80,14 @@ export default function SystemLogsPage() {
   useEffect(() => {
     if (!isLoadingPermissions) {
       fetchLogs();
+      if (canViewSystemLogs) {
+        fetch('/api/attendance/scan-tamam')
+          .then((r) => r.json())
+          .then((res) => {
+            if (res?.success) setHasServerGeminiKey(Boolean(res.hasServerApiKey));
+          })
+          .catch(() => {});
+      }
     }
   }, [isLoadingPermissions, currentUser?.id, canViewSystemLogs]);
 
@@ -178,6 +213,75 @@ export default function SystemLogsPage() {
                 <div>Uptime: {data.runtime?.uptimeSeconds}s</div>
               </div>
             </div>
+          </div>
+
+          {/* Gemini API Key Status & Config (Admin Only) */}
+          <div className="bg-white dark:bg-[#121214] p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 text-xs">
+                <div className="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="font-bold text-zinc-900 dark:text-zinc-100">
+                    إعدادات مفتاح Gemini API (قراءة كشوف التمام)
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <KeyRound className="w-3.5 h-3.5 text-violet-500" />
+                    {hasServerGeminiKey && !userGeminiApiKey ? (
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        مفتاح Gemini شغال على السيرفر
+                      </span>
+                    ) : userGeminiApiKey.trim() ? (
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        شغال بمفتاح Gemini المحفوظ على هذا الجهاز
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-400">
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        مطلوب مفتاح Gemini API
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowApiKeyInput((v) => !v)}
+                className="px-3 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 text-xs font-semibold hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-colors cursor-pointer"
+              >
+                {showApiKeyInput ? 'إخفاء المفتاح' : 'إضافة / تغيير المفتاح'}
+              </button>
+            </div>
+
+            {(showApiKeyInput || (!hasServerGeminiKey && !userGeminiApiKey.trim())) && (
+              <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="password"
+                    value={userGeminiApiKey}
+                    onChange={(e) => handleSaveUserApiKey(e.target.value)}
+                    placeholder="الصق مفتاح Gemini API هنا (AIza...)"
+                    className="flex-1 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                    dir="ltr"
+                  />
+                  <a
+                    href="https://aistudio.google.com/apikey"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-colors text-center shrink-0"
+                  >
+                    الحصول على مفتاح Gemini
+                  </a>
+                </div>
+                <p className="text-[11px] text-zinc-500">
+                  المفتاح بيتحفظ محلياً في المتصفح وبيُستخدم لقراءة صور التمام عبر Gemini Vision.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Auth & Security Events */}
