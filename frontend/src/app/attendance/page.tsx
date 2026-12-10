@@ -283,21 +283,11 @@ function AttendancePageContent() {
   const [scanImages, setScanImages] = useState<ScannedTamamImage[]>([]);
   const [isScanningTamam, setIsScanningTamam] = useState<boolean>(false);
   const [scanError, setScanError] = useState<string | null>(null);
-  const [userGeminiApiKey, setUserGeminiApiKey] = useState<string>('');
   const [showScanSettings, setShowScanSettings] = useState<boolean>(false);
   const [includeSubColumnsInNotes, setIncludeSubColumnsInNotes] = useState<boolean>(true);
   const [replaceExistingMarks, setReplaceExistingMarks] = useState<boolean>(true);
   const [scanResponse, setScanResponse] = useState<TamamScanResponse | null>(null);
   const didAutoOpenScanRef = useRef<boolean>(false);
-
-  useEffect(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const storedKey = localStorage.getItem('scouts_gemini_api_key') || '';
-        if (storedKey) setUserGeminiApiKey(storedKey);
-      }
-    } catch {}
-  }, []);
 
   // New Event Form State
   const [newEventTitle, setNewEventTitle] = useState<string>('اجتماع كشفي أسبوعي');
@@ -710,7 +700,6 @@ function AttendancePageContent() {
           })),
           members: rosterPayload,
           includeSubColumnsInNotes,
-          apiKey: userGeminiApiKey.trim() || undefined,
         }),
       });
 

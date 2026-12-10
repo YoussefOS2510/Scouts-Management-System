@@ -29,7 +29,8 @@ const INITIAL_EVENTS = [
   'Nady Kashfy'
 ];
 
-const KEY_FILE = path.resolve('backend/scouts-management-510520-5f3aa6d7bc4d.json');
+const KEY_FILE = process.env.GOOGLE_APPLICATION_CREDENTIALS ? path.resolve(process.env.GOOGLE_APPLICATION_CREDENTIALS) : '';
+if (!KEY_FILE) throw new Error('GOOGLE_APPLICATION_CREDENTIALS environment variable is required.');
 
 async function getClient() {
   const auth = new google.auth.GoogleAuth({

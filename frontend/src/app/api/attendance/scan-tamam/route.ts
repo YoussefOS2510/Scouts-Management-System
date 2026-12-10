@@ -42,7 +42,6 @@ function getServerGeminiApiKey(): string {
   return (
     process.env.GEMINI_API_KEY?.trim() ||
     process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() ||
-    process.env.NEXT_PUBLIC_GEMINI_API_KEY?.trim() ||
     ''
   );
 }
@@ -345,8 +344,7 @@ export async function POST(request: NextRequest) {
     const images: InputImage[] = Array.isArray(body?.images) ? body.images : [];
     const members: InputMember[] = Array.isArray(body?.members) ? body.members : [];
     const includeSubColumnsInNotes = body?.includeSubColumnsInNotes !== false;
-    const providedKey = typeof body?.apiKey === 'string' ? body.apiKey.trim() : '';
-    const apiKey = providedKey || getServerGeminiApiKey();
+    const apiKey = getServerGeminiApiKey();
 
     if (!apiKey) {
       return NextResponse.json(
@@ -354,9 +352,9 @@ export async function POST(request: NextRequest) {
           success: false,
           errorCode: 'MISSING_API_KEY',
           error:
-            'لم يتم العثور على مفتاح Gemini API. يرجى إدخال المفتاح للمتابعة أو إضافته في GEMINI_API_KEY.',
+            'مفتاح Gemini API غير مضبوط على السيرفر. يرجى إضافته في متغير البيئة GEMINI_API_KEY.',
         },
-        { status: 400 }
+        { status: 500 }
       );
     }
 

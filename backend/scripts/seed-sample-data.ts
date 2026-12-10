@@ -3,9 +3,10 @@ import pg from 'pg';
 const { Client } = pg;
 
 async function seedSampleData() {
-  const connectionString =
-    process.env.DATABASE_URL ||
-    'postgresql://user:pass@localhost:5432/scouts_db';
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error('DATABASE_URL environment variable is required.');
+  }
 
   console.log('🔄 Connecting to Neon Cloud PostgreSQL...');
   const client = new Client({

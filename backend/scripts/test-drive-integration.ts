@@ -1,7 +1,9 @@
 import path from 'path';
 import { MediaUploadWorker } from '../workers/media-worker.ts';
 
-process.env.GOOGLE_APPLICATION_CREDENTIALS = path.resolve('backend/scouts-management-510520-5f3aa6d7bc4d.json');
+if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+  throw new Error('GOOGLE_APPLICATION_CREDENTIALS environment variable is required.');
+}
 process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID = '16J2dvQglurhedNtC6BdwOek6bNcLiAMn';
 process.env.GOOGLE_DRIVE_YEAR_FOLDER_ID = '1Rr5ZjtUESEgZBYHnL83n5jxi_x_kCrKY';
 process.env.SCOUTS_CURRENT_YEAR = '2026-2027';

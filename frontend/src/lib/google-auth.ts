@@ -3,7 +3,7 @@ import path from 'path';
 import { google } from 'googleapis';
 
 const TOKENS_PATH = path.resolve('backend/google-oauth-tokens.json');
-const SERVICE_ACCOUNT_PATH = process.env.GOOGLE_APPLICATION_CREDENTIALS || path.resolve('backend/service-account.json');
+const SERVICE_ACCOUNT_PATH = process.env.GOOGLE_APPLICATION_CREDENTIALS || '';
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
@@ -81,13 +81,9 @@ export function loadOAuthTokens(): any | null {
   return null;
 }
 
-const DEFAULT_SERVICE_ACCOUNT: any = null;
-
 export function getDriveClient() {
-  // 1. Direct Backend user OAuth2 refresh token (uses youssefosamame@gmail.com quota: 5 TB!)
-  const envRefreshToken =
-    process.env.GOOGLE_DRIVE_REFRESH_TOKEN ||
-    '';
+  // 1. Direct Backend user OAuth2 refresh token
+  const envRefreshToken = process.env.GOOGLE_DRIVE_REFRESH_TOKEN || '';
 
   if (envRefreshToken) {
     const oauth2Client = getOAuth2Client();
@@ -116,14 +112,15 @@ export function getDriveClient() {
     };
   }
 
-  // 3. Permanent Service Account fallback (for shared drives or read operations)
+  // 3. Service Account fallback (loaded strictly from server env or local secret file)
   try {
-    let serviceAccountCredentials: any = DEFAULT_SERVICE_ACCOUNT;
-    if (process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
+    let serviceAccountCredentials: any = null;
+    const envSaJson = process.env.GOOGLE_SERVICE_ACCOUNT_KEY || process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
+    if (envSaJson) {
       try {
-        serviceAccountCredentials = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
+        serviceAccountCredentials = JSON.parse(envSaJson);
       } catch {}
-    } else if (fs.existsSync(SERVICE_ACCOUNT_PATH)) {
+    } else if (SERVICE_ACCOUNT_PATH && fs.existsSync(SERVICE_ACCOUNT_PATH)) {
       try {
         const fileContent = fs.readFileSync(SERVICE_ACCOUNT_PATH, 'utf8');
         serviceAccountCredentials = JSON.parse(fileContent);

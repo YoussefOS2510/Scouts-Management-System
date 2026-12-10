@@ -2,7 +2,8 @@ import { google } from 'googleapis';
 import fs from 'fs';
 import path from 'path';
 
-const keyFile = path.resolve('backend/scouts-management-510520-5f3aa6d7bc4d.json');
+const keyFile = process.env.GOOGLE_APPLICATION_CREDENTIALS ? path.resolve(process.env.GOOGLE_APPLICATION_CREDENTIALS) : '';
+if (!keyFile) throw new Error('GOOGLE_APPLICATION_CREDENTIALS environment variable is required.');
 const auth = new google.auth.GoogleAuth({
   keyFile,
   scopes: ['https://www.googleapis.com/auth/drive'],

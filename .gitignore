@@ -8,16 +8,16 @@ build/
 
 # Environment & secrets
 .env
-.env*.local
-.env.production
-.env.development
-.env.test
+.env.*
 !.env.example
 
 # Service account keys, OAuth secrets & tokens
 *.pem
 *.key
 *service-account*.json
+**/service-account*.json
+*credentials*.json
+*-credentials.json
 scouts-management-*.json
 client_secret*.json
 *oauth-tokens*.json
