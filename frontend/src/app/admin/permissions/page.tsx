@@ -606,11 +606,11 @@ export default function PermissionsMatrixPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 bg-zinc-50 dark:bg-zinc-900 p-2 rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto bg-zinc-50 dark:bg-zinc-900 p-2 rounded-xl border border-zinc-200 dark:border-zinc-800">
           <select
             value={selectedUser.id}
             onChange={(e) => setSelectedUserId(e.target.value)}
-            className="bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer"
+            className="w-full sm:w-auto max-w-full min-w-0 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 cursor-pointer"
           >
             {(manageableUsers.length > 0 ? manageableUsers : allUsers).map((u) => {
               const uRole = userRoles.find((ur) => isSameUser(ur.user_id, u.id));
@@ -1543,8 +1543,8 @@ export default function PermissionsMatrixPage() {
 
       {/* Add Leader Modal */}
       {isAddLeaderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl max-w-md w-full p-5 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full max-h-[88dvh] overflow-y-auto p-5 pb-modal-safe sm:pb-5 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
               <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
                 <UserCog className="w-4 h-4 text-purple-600" />
@@ -1626,8 +1626,8 @@ export default function PermissionsMatrixPage() {
 
       {/* Delete Leader Confirmation Modal */}
       {isDeleteLeaderModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#121214] rounded-2xl border border-red-200 dark:border-red-900/60 p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#121214] rounded-t-3xl sm:rounded-2xl border border-red-200 dark:border-red-900/60 p-6 pb-modal-safe sm:pb-6 max-w-md w-full shadow-2xl space-y-4">
             <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
               {language === 'ar' ? 'تأكيد حذف حساب القائد' : 'Confirm Leader Deletion'}
             </h3>

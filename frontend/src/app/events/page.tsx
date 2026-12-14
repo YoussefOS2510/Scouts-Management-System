@@ -777,8 +777,8 @@ function EventsPageContent() {
       {/* 4. MODAL: CREATE NEW EVENT */}
       {/* ========================================================================= */}
       {isNewEventModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp pb-modal-safe sm:pb-0">
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20">
@@ -950,8 +950,8 @@ function EventsPageContent() {
       {/* 5. MODAL: EDIT EVENT */}
       {/* ========================================================================= */}
       {isEditEventModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp pb-modal-safe sm:pb-0">
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60">
               <div className="flex items-center gap-2">
                 <Pencil className="w-4 h-4 text-sky-500" />

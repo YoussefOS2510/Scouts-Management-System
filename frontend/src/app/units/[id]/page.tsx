@@ -739,7 +739,7 @@ function UnitHubContent() {
           }
         }}
         title={language === 'ar' ? 'الدور الكشفي في التشكيل' : 'Scout Role in Formation'}
-        className={`text-[10px] font-bold rounded-md px-1.5 py-0.5 border cursor-pointer shrink-0 max-w-[115px] ${
+        className={`text-xs sm:text-[10px] font-bold rounded-lg sm:rounded-md px-2 py-1.5 sm:px-1.5 sm:py-0.5 border cursor-pointer shrink-0 w-full sm:w-auto sm:max-w-[115px] min-h-[38px] sm:min-h-0 ${
           m.patrol_role
             ? getScoutRoleBadgeClass(m.patrol_role)
             : 'bg-white dark:bg-[#111827] border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 font-medium'
@@ -1774,7 +1774,7 @@ function UnitHubContent() {
                       </div>
 
                       {/* Scouts List inside Patrol Card */}
-                      <div className="space-y-1.5 max-h-64 overflow-y-auto mt-2.5 pe-1 no-scrollbar">
+                      <div className="space-y-2 md:space-y-1.5 md:max-h-64 md:overflow-y-auto mt-2.5 pe-1 no-scrollbar">
                         {membersInPatrol.length === 0 ? (
                           <div className="py-6 text-center text-xs text-neutral-400">
                             {language === 'ar' ? 'مفيش كشافة متضافين لسه' : 'No scouts assigned yet'}
@@ -1783,19 +1783,19 @@ function UnitHubContent() {
                           membersInPatrol.map((m) => (
                             <div
                               key={m.id}
-                              className="p-2 rounded-xl bg-neutral-50 dark:bg-[#161F30]/60 hover:bg-neutral-100 dark:hover:bg-[#161F30] flex flex-wrap items-center justify-between text-xs transition-colors gap-1.5"
+                              className="p-2.5 sm:p-2 rounded-xl bg-neutral-50 dark:bg-[#161F30]/60 hover:bg-neutral-100 dark:hover:bg-[#161F30] flex flex-col items-stretch sm:flex-row sm:items-center justify-between text-xs transition-colors gap-2 sm:gap-1.5"
                             >
                               <div
                                 className="min-w-0 flex-1 cursor-pointer"
                                 onClick={() => setSelectedMemberDetails(m)}
                               >
-                                <div className="font-semibold text-neutral-800 dark:text-neutral-200 truncate" dir="auto">
+                                <div className="font-semibold text-neutral-800 dark:text-neutral-200 truncate text-sm sm:text-xs" dir="auto">
                                   {language === 'ar' ? m.full_name_ar : (m.full_name_en || m.full_name_ar)}
                                 </div>
-                                <div className="text-[10px] font-mono text-neutral-400">{m.member_code}</div>
+                                <div className="text-[11px] sm:text-[10px] font-mono text-neutral-400">{m.member_code}</div>
                               </div>
 
-                              <div className="flex items-center gap-1 shrink-0">
+                              <div className="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-1 w-full sm:w-auto shrink-0">
                                 {renderRoleSelector(m)}
 
                                 {canManageMembers && (
@@ -1805,7 +1805,7 @@ function UnitHubContent() {
                                       const val = e.target.value === 'none' ? null : Number(e.target.value);
                                       handleAssignScout(m.id, val);
                                     }}
-                                    className="text-[10px] font-medium bg-white dark:bg-[#111827] border border-neutral-200 dark:border-neutral-700 rounded-md px-1.5 py-0.5 text-neutral-700 dark:text-neutral-300 cursor-pointer shrink-0 max-w-[95px]"
+                                    className="text-xs sm:text-[10px] font-medium bg-white dark:bg-[#111827] border border-neutral-200 dark:border-neutral-700 rounded-lg sm:rounded-md px-2 py-1.5 sm:px-1.5 sm:py-0.5 text-neutral-700 dark:text-neutral-300 cursor-pointer shrink-0 w-full sm:w-auto sm:max-w-[95px] min-h-[38px] sm:min-h-0"
                                     title={language === 'ar' ? 'نقل الكشاف' : 'Move Scout'}
                                   >
                                     {unitPatrols.map((p) => (
@@ -1832,8 +1832,8 @@ function UnitHubContent() {
 
       {/* 6. CREATE EVENT MODAL */}
       {isNewEventModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp">
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-lg max-h-[88dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] rounded-t-3xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-scaleUp pb-modal-safe sm:pb-0">
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20">
@@ -2023,8 +2023,8 @@ function UnitHubContent() {
 
       {/* 7. ADD MEMBER MODAL */}
       {isAddMemberModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp max-h-[88dvh] sm:max-h-[90dvh] flex flex-col">
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20">
@@ -2047,7 +2047,7 @@ function UnitHubContent() {
               </button>
             </div>
 
-            <form onSubmit={handleAddMemberSubmit} className="p-5 space-y-3.5 overflow-y-auto flex-1">
+            <form onSubmit={handleAddMemberSubmit} className="p-4 sm:p-5 pb-modal-safe sm:pb-5 space-y-3.5 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] flex-1 min-h-0">
               {/* Arabic Name */}
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
@@ -2239,8 +2239,8 @@ function UnitHubContent() {
 
       {/* 8. MEMBER DETAILS MODAL */}
       {selectedMemberDetails && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-md rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp">
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-md max-h-[88dvh] sm:max-h-[90dvh] rounded-t-3xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col animate-scaleUp pb-modal-safe sm:pb-0">
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
@@ -2336,8 +2336,8 @@ function UnitHubContent() {
 
       {/* 9. ADD PATROL MODAL */}
       {isAddPatrolOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp flex flex-col max-h-[88dvh] sm:max-h-[90dvh]">
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20">
@@ -2366,7 +2366,7 @@ function UnitHubContent() {
             </div>
 
             <form onSubmit={handleAddPatrolSubmit} className="flex flex-col flex-1 min-h-0">
-              <div className="p-5 space-y-4 overflow-y-auto flex-1">
+              <div className="p-4 sm:p-5 space-y-4 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] flex-1 min-h-0">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                     {language === 'ar' ? `اسم الـ${subdivisionTerms.singularAr} (بالعربية)` : 'Name (Arabic)'} <span className="text-rose-500">*</span>
@@ -2540,7 +2540,7 @@ function UnitHubContent() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 p-4 border-t border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-[#161F30]/40 shrink-0">
+              <div className="flex items-center justify-end gap-2.5 p-4 pb-modal-safe sm:pb-4 border-t border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-[#161F30]/40 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -2578,8 +2578,8 @@ function UnitHubContent() {
 
       {/* 10. EDIT PATROL MODAL */}
       {editingPatrol && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp flex flex-col max-h-[88dvh] sm:max-h-[90dvh]">
             <div className="px-5 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/60 dark:bg-[#161F30]/60 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20">
@@ -2608,7 +2608,7 @@ function UnitHubContent() {
             </div>
 
             <form onSubmit={handleUpdatePatrolSubmit} className="flex flex-col flex-1 min-h-0">
-              <div className="p-5 space-y-4 overflow-y-auto flex-1">
+              <div className="p-4 sm:p-5 space-y-4 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] flex-1 min-h-0">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                     {language === 'ar' ? `اسم الـ${subdivisionTerms.singularAr} (بالعربية)` : 'Name (Arabic)'} <span className="text-rose-500">*</span>
@@ -2826,7 +2826,7 @@ function UnitHubContent() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 p-4 border-t border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-[#161F30]/40 shrink-0">
+              <div className="flex items-center justify-end gap-2.5 p-4 pb-modal-safe sm:pb-4 border-t border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-[#161F30]/40 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -2864,8 +2864,8 @@ function UnitHubContent() {
 
       {/* 11. DELETE PATROL CONFIRMATION MODAL */}
       {patrolToDelete && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111827] w-full max-w-md rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp">
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#111827] w-full max-w-md rounded-t-3xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-scaleUp pb-modal-safe sm:pb-0">
             <div className="p-5 space-y-3">
               <div className="w-10 h-10 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
                 <AlertCircle className="w-5 h-5" />

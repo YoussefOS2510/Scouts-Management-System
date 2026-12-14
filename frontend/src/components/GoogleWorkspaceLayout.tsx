@@ -1092,7 +1092,7 @@ export function GoogleWorkspaceLayout({
         )}
 
         {/* 3. MAIN CANVAS */}
-        <main className="flex-1 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-3.5 sm:p-6 lg:p-8 pb-6 md:pb-8 print:p-0 print:m-0 print:bg-white print:overflow-visible">
+        <main className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-3.5 sm:p-6 lg:p-8 pb-6 md:pb-8 print:p-0 print:m-0 print:bg-white print:overflow-visible">
           <div className="max-w-7xl mx-auto w-full print:max-w-none print:p-0 print:m-0">
             {children}
           </div>

@@ -1730,9 +1730,9 @@ export default function MembersDirectoryPage() {
       {/* 2. ADD MEMBER MODAL                                      */}
       {/* ======================================================== */}
       {isAddMemberOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-2xl max-w-xl w-full p-4 sm:p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150 my-auto sm:my-8 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-xl w-full p-4 sm:p-5 space-y-4 animate-scaleUp max-h-[88dvh] sm:max-h-[90dvh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400">
                   <UserPlus className="w-5 h-5" />
@@ -1755,7 +1755,7 @@ export default function MembersDirectoryPage() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateMemberSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto pe-1">
+            <form onSubmit={handleCreateMemberSubmit} className="space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] pb-modal-safe sm:pb-0 pe-1">
               {/* Section: Names */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -2012,9 +2012,9 @@ export default function MembersDirectoryPage() {
       {/* 3. ADD LEADER MODAL                                      */}
       {/* ======================================================== */}
       {isAddLeaderOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-2xl max-w-md w-full p-4 sm:p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150 my-auto sm:my-8 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+          <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full p-4 sm:p-5 pb-modal-safe sm:pb-5 space-y-4 animate-scaleUp max-h-[88dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-600 dark:text-purple-400">
                   <UserPlus className="w-5 h-5" />
@@ -2176,8 +2176,8 @@ export default function MembersDirectoryPage() {
 
       {/* Delete Member Confirmation Modal */}
       {memberToDelete && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-[#121214] rounded-2xl border border-red-200 dark:border-red-900/60 p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn">
+          <div className="bg-white dark:bg-[#121214] rounded-t-3xl sm:rounded-2xl border border-red-200 dark:border-red-900/60 p-5 sm:p-6 pb-modal-safe sm:pb-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-950/50 flex items-center justify-center text-red-600 dark:text-red-400">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -2217,8 +2217,8 @@ export default function MembersDirectoryPage() {
 
       {/* Delete Leader Confirmation Modal */}
       {leaderToDelete && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-[#121214] rounded-2xl border border-red-200 dark:border-red-900/60 p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn">
+          <div className="bg-white dark:bg-[#121214] rounded-t-3xl sm:rounded-2xl border border-red-200 dark:border-red-900/60 p-5 sm:p-6 pb-modal-safe sm:pb-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-950/50 flex items-center justify-center text-red-600 dark:text-red-400">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -2263,8 +2263,8 @@ export default function MembersDirectoryPage() {
         const terms = getSubdivisionTerms(boardUnitId);
 
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-            <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full p-5 pb-modal-safe sm:pb-5 space-y-4 max-h-[88dvh] overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] animate-scaleUp">
               <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-[#0B57D0] flex items-center justify-center">
@@ -2347,8 +2347,8 @@ export default function MembersDirectoryPage() {
       {editingPatrol && (() => {
         const editTerms = getSubdivisionTerms(editingPatrol.unit_id);
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-            <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full p-5 pb-modal-safe sm:pb-5 space-y-4 max-h-[88dvh] overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] animate-scaleUp">
               <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-[#0B57D0] flex items-center justify-center">
@@ -2429,8 +2429,8 @@ export default function MembersDirectoryPage() {
       {patrolToDelete && (() => {
         const delTerms = getSubdivisionTerms(patrolToDelete.unit_id);
         return (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-            <div className="bg-white dark:bg-[#121214] rounded-2xl border border-red-200 dark:border-red-900/60 p-6 max-w-md w-full shadow-2xl space-y-4">
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn">
+            <div className="bg-white dark:bg-[#121214] rounded-t-3xl sm:rounded-2xl border border-red-200 dark:border-red-900/60 p-5 sm:p-6 pb-modal-safe sm:pb-6 max-w-md w-full shadow-2xl space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-950/50 flex items-center justify-center text-red-600 dark:text-red-400">
                 <Trash2 className="w-6 h-6" />
               </div>
